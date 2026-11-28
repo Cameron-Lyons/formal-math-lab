@@ -1,4 +1,4 @@
-# Graham’s rearrangement problem modulo 41, 43, and 47
+# Graham’s rearrangement problem modulo 41, 43, 47, and 53
 
 Given a prime $p$, take any subset $A$ of the nonzero residues modulo $p$ ($\mathbb{F}_p^\times = \{1, 2, \ldots, p-1\}$). **Graham’s rearrangement conjecture** ([Erdős problem #475](https://www.erdosproblems.com/475)) asks whether the elements of $A$ can always be placed in some order $a_1, a_2, \ldots, a_m$ so that all nonempty partial sums
 $$a_1, \quad a_1 + a_2, \quad \ldots, \quad a_1 + a_2 + \cdots + a_m$$
@@ -6,10 +6,11 @@ are pairwise distinct modulo $p$.
 
 Think of the $p$ residues as points around a circle. An ordering of $A$ is a walk starting at $0$ that steps by $a_1$, then $a_2$, and so on, visiting the partial sums as vertices. Having distinct nonempty partial sums means the walk never revisits a vertex — except that when $\sum A \equiv 0 \pmod p$, the final step closes a **simple cycle** back at $0$.
 
-This directory proves the conjecture completely for **$p = 41$, $43$, and $47$**, and gives an elementary constructive proof at **every prime $p$** whenever $A$ omits at most four nonzero residues.
+This directory proves the conjecture completely for **$p = 41$, $43$, $47$, and $53$**, and gives an elementary constructive proof at **every prime $p$** whenever $A$ omits at most four nonzero residues.
 
 | Result | Scope | Proof method | Write-up |
 | --- | --- | --- | --- |
+| Complete verification at $p = 53$ | All subsets of $\mathbb{F}_{53}^\times$ | Quadratic-character split + 3-partition (2-of-3) gluing + C++23 replayed half-path verifier | [modulo-53.md](modulo-53.md) |
 | Complete verification at $p = 47$ | All subsets of $\mathbb{F}_{47}^\times$ | Quadratic-residue split + 15-region pigeonhole gluing + C++ half-path verifier | [modulo-47.md](modulo-47.md) |
 | Complete verification at $p = 43$ | All subsets of $\mathbb{F}_{43}^\times$ | Zero-sum & reciprocal-sum reduction + C++ meet-in-the-middle verifier | [modulo-43.md](modulo-43.md) |
 | Complete verification at $p = 41$ | All subsets of $\mathbb{F}_{41}^\times$ | Zero-sum & reciprocal-sum reduction + C++ meet-in-the-middle verifier | [Below](#the-finite-check-at-41) |
@@ -51,7 +52,10 @@ c++ -std=c++23 -O3 -march=native -fopenmp verify_reciprocal.cpp -o /tmp/graham41
 /tmp/graham41
 ~~~
 
+* [Modulo-53 proof and reproduction commands](modulo-53.md)
 * [Modulo-47 proof and reproduction commands](modulo-47.md)
 * [Modulo-43 verification](modulo-43.md)
 * [Constructive proof for at most 4 omissions](paired-quartet.md)
-* [Complete C++ verifier](verify_reciprocal.cpp)
+* [Complete C++ verifier (mod 41 and 43)](verify_reciprocal.cpp)
+* [Half-path C++ verifier (mod 47)](verify_half_paths.cpp)
+* [Half-path C++ verifier (mod 53)](verify_half_paths_53.cpp)

@@ -10,9 +10,9 @@ In particular (`Queens48/Gamma48.lean`):
         (H : ∀ cs ∈ QueenDomSat.enumCases 48 24, (QueenDomSat.caseFormula 48 24 cs).Unsat) :
         gamma 48 = 25
 
-The hypothesis `H` (47,580 explicit CNF formulas, defined in Lean in `lean-sat`, are unsatisfiable) is
+The hypothesis `H` (47,580 explicit CNF formulas, defined in Lean in `../sat-encoder`, are unsatisfiable) is
 NOT proved in the kernel: the certificates are 148 GB of LRAT text.  It was established by running the
-compiled Lean program `qdcheck` (`lean-check`), which checks an LRAT certificate of every formula
+compiled Lean program `qdcheck` (`../sat-checker`), which checks an LRAT certificate of every formula
 with the verified LRAT checker of Lean's standard library and can only report success by constructing a
 value of type `PLift H`:
 

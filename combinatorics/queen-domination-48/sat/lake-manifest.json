@@ -20,7 +20,7 @@
    "name": "queen_dom_sat",
    "manifestFile": "lake-manifest.json",
    "inherited": false,
-   "dir": "lean-sat",
+   "dir": "../sat-encoder",
    "copy": false,
    "configFile": "lakefile.toml"
   },

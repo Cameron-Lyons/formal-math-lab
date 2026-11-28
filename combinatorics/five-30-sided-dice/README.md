@@ -10,25 +10,25 @@ The Lean 4 proofs here establish two structural obstructions for `5 d30`—a nec
 | --- | --- |
 | Problem | Five 30-sided Go First Dice (`5 d30`, labels `1..150`, all 120 rankings occurring 202,500 times), Harshbarger open questions (`#d30`), Gavenčiak, Haeupler, and Rozhoň (`arXiv:2610.15421`, §1.2) |
 | Status | Partial results (modulo-4 condition and mirrored-block exclusion). Unrestricted existence of five 30-sided Go First Dice remains open. |
-| Main theorems | `FiveDice.EqualCuts.needs_distinct_residues` ([EqualCuts.lean](src/EqualCuts.lean)), `FiveDice.Mirrored.no_fifteen_mirrored` ([MirroredObstruction.lean](src/MirroredObstruction.lean)), `FiveDice.check30_iff` ([FiveDice.lean](src/FiveDice.lean)), `FiveDice.meyer60_fair` ([Meyer60.lean](src/Meyer60.lean)) |
+| Main theorems | `FiveDice.EqualCuts.needs_distinct_residues` ([EqualCuts.lean](FiveDice/EqualCuts.lean)), `FiveDice.Mirrored.no_fifteen_mirrored` ([MirroredObstruction.lean](FiveDice/MirroredObstruction.lean)), `FiveDice.check30_iff` ([FiveDice.lean](FiveDice/Basic.lean)), `FiveDice.meyer60_fair` ([Meyer60.lean](FiveDice/Meyer60.lean)) |
 | Verification | `lake build` (Lean 4.36.0, stdlib only; `check30_iff`, `needs_distinct_residues`, and `meyer60_fair` are kernel-checked; `no_fifteen_mirrored` uses `native_decide` for 5,400 finite inequalities) |
 | Prior art | Checked 24 November 2026: an earlier exhaustive search by the Go First Dice team already ruled out all column-grouped labelings (which include the 15 mirrored blocks); priority of the modulo-4 cut condition is unconfirmed. |
 
 ## Lean results
 
-### 1. Exact fairness checker (`FiveDice.check30_iff`, [FiveDice.lean](src/FiveDice.lean))
+### 1. Exact fairness checker (`FiveDice.check30_iff`, [FiveDice.lean](FiveDice/Basic.lean))
 
 Because only the relative order of the rolled faces matters, a labeling of five dice with $1, \ldots, 150$ is completely encoded by listing the **owner** of each label in increasing order using die indices $0, 1, 2, 3, 4$ (a length-150 sequence containing each index 30 times). A roll that produces the ascending ranking `[2, 0, 1, 4, 3]` (die 2 rolled lowest, then die 0, then 1, then 4, then 3 highest) corresponds precisely to choosing one occurrence of `2`, then `0`, then `1`, then `4`, then `3` from left to right in that owner sequence. Lean's kernel proves that the checker accepts a labeling if and only if each of the 120 rankings occurs exactly 202,500 times.
 
-### 2. Necessary modulo-4 condition (`FiveDice.EqualCuts.needs_distinct_residues`, [EqualCuts.lean](src/EqualCuts.lean))
+### 2. Necessary modulo-4 condition (`FiveDice.EqualCuts.needs_distinct_residues`, [EqualCuts.lean](FiveDice/EqualCuts.lean))
 
 Pick any face on a given die and count how many *higher* labels belong to each of the four rival dice. One might hope for a highly uniform labeling where those four rival counts are always congruent modulo 4 at every face of a die. Lean proves in the kernel that this is impossible: in any permutation-fair labeling of five 30-sided dice, **every** die must have at least one face where two opponents' higher-label counts are not congruent modulo 4.
 
-### 3. Mirrored permutation blocks ruled out (`FiveDice.Mirrored.no_fifteen_mirrored`, [MirroredObstruction.lean](src/MirroredObstruction.lean))
+### 3. Mirrored permutation blocks ruled out (`FiveDice.Mirrored.no_fifteen_mirrored`, [MirroredObstruction.lean](FiveDice/MirroredObstruction.lean))
 
 A natural symmetry ansatz builds the 150-label owner sequence from 15 consecutive 10-label blocks, where each block is a permutation of the 5 dice immediately followed by its reverse (for example, `[0, 1, 2, 3, 4, 4, 3, 2, 1, 0]`, which automatically balances the mean of every die). Using `native_decide` to verify 5,400 finite inequalities, Lean proves that no choice of 15 mirrored blocks can yield a fair labeling. (This is a special case of the Go First Dice team's earlier exclusion of all column-grouped labelings.)
 
-### 4. Kernel-verified 60-sided example (`FiveDice.meyer60_fair`, [Meyer60.lean](src/Meyer60.lean))
+### 4. Kernel-verified 60-sided example (`FiveDice.meyer60_fair`, [Meyer60.lean](FiveDice/Meyer60.lean))
 
 Lean's kernel directly verifies Paul Meyer's five 60-sided Go First Dice, confirming that all 120 strict rankings occur exactly $60^5 / 120 = 6{,}480{,}000$ times.
 

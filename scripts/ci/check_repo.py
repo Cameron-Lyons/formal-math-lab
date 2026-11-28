@@ -62,6 +62,14 @@ ALLOWED_AXIOMS: frozenset[tuple[str, str]] = frozenset(
     }
 )
 
+# Heavy legacy package permitted to keep `srcDir = "src"`; all other packages
+# use Lake's default root layout (`Pkg.lean` + `Pkg/`).
+ALLOWED_SRC_DIR_PACKAGES: frozenset[str] = frozenset(
+    {
+        "combinatorics/three-color-t-boards",
+    }
+)
+
 FORBIDDEN_ARTIFACT_SUFFIXES: tuple[str, ...] = (
     ".olean",
     ".ilean",
@@ -322,17 +330,7 @@ def check_native_decide_disclosure(
     tracked_lean = [rel for rel in tracked if rel.endswith(".lean")]
 
     for pkg_rel in sorted(packages):
-        nested_pkgs = [
-            other
-            for other in packages
-            if other != pkg_rel and other.startswith(f"{pkg_rel}/")
-        ]
-        pkg_lean = [
-            rel
-            for rel in tracked_lean
-            if rel.startswith(f"{pkg_rel}/")
-            and not any(rel.startswith(f"{np}/") for np in nested_pkgs)
-        ]
+        pkg_lean = [rel for rel in tracked_lean if rel.startswith(f"{pkg_rel}/")]
         uses_native = False
         for rel in pkg_lean:
             stripped = strip_lean_comments_and_strings(
@@ -372,17 +370,7 @@ def check_lean_reachability(
     for pkg_rel in sorted(packages):
         pkg_dir = repo_root / pkg_rel
         lf_data = tomllib.loads((pkg_dir / "lakefile.toml").read_text(encoding="utf-8"))
-        nested_pkgs = [
-            other
-            for other in packages
-            if other != pkg_rel and other.startswith(f"{pkg_rel}/")
-        ]
-        pkg_lean = [
-            rel
-            for rel in tracked_lean
-            if rel.startswith(f"{pkg_rel}/")
-            and not any(rel.startswith(f"{np}/") for np in nested_pkgs)
-        ]
+        pkg_lean = [rel for rel in tracked_lean if rel.startswith(f"{pkg_rel}/")]
 
         src_dirs: set[str] = {str(lf_data.get("srcDir", ""))}
         libs = lf_data.get("lean_lib", [])
@@ -466,13 +454,8 @@ def check_lean_reachability(
         for other_rel, other_pkg in packages.items():
             if pkg_rel not in other_pkg.local_deps:
                 continue
-            other_nested = [
-                o for o in packages if o != other_rel and o.startswith(f"{other_rel}/")
-            ]
             for rel in tracked_lean:
-                if rel.startswith(f"{other_rel}/") and not any(
-                    rel.startswith(f"{np}/") for np in other_nested
-                ):
+                if rel.startswith(f"{other_rel}/"):
                     src = (repo_root / rel).read_text(
                         encoding="utf-8", errors="replace"
                     )
@@ -590,6 +573,18 @@ def check_repository(repo_root: Path = REPO_ROOT) -> list[str]:
                 errors.append(
                     f"{pkg_rel}/lakefile.toml: must set `[leanOptions] warningAsError = true`"
                 )
+            if pkg_rel not in ALLOWED_SRC_DIR_PACKAGES:
+                has_src_dir = "srcDir" in lf_data or any(
+                    isinstance(entry, dict) and "srcDir" in entry
+                    for section in ("lean_lib", "lean_exe")
+                    for entry in lf_data.get(section, [])
+                    if isinstance(lf_data.get(section, []), list)
+                )
+                if has_src_dir:
+                    errors.append(
+                        f"{pkg_rel}/lakefile.toml: custom `srcDir` is disallowed; "
+                        "use Lake's default root layout"
+                    )
         except tomllib.TOMLDecodeError as exc:
             errors.append(f"{pkg_rel}/lakefile.toml: invalid TOML ({exc})")
 
@@ -626,10 +621,13 @@ def check_repository(repo_root: Path = REPO_ROOT) -> list[str]:
             if not (pkg_dir / extra_file).is_file()
         )
 
-        is_nested_subpkg = any(
-            other != pkg_rel and pkg_rel.startswith(f"{other}/") for other in packages
+        errors.extend(
+            f"{pkg_rel}: nested Lean package inside `{other}` is forbidden"
+            for other in packages
+            if other != pkg_rel and pkg_rel.startswith(f"{other}/")
         )
-        if not is_nested_subpkg and not (pkg_dir / "README.md").is_file():
+
+        if not (pkg_dir / "README.md").is_file():
             errors.append(f"{pkg_rel}/README.md: missing package README")
 
         domain = pkg_rel.split("/", 1)[0]

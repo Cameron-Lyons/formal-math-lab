@@ -1,6 +1,5 @@
 name = "consecutive_squares_21"
 version = "0.1.0"
-srcDir = "src"
 defaultTargets = ["Squares42"]
 
 [leanOptions]
@@ -8,4 +7,3 @@ warningAsError = true
 
 [[lean_lib]]
 name = "Squares42"
-roots = ["Squares", "Width43", "Projection", "Bridge", "Guillotine"]

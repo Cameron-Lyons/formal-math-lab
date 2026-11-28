@@ -8,7 +8,7 @@ Caleb Ashton published an explicit 27-block covering design, establishing $C(61,
 | --- | --- |
 | Problem | Covering design $C(61, 25, 3)$ ($26 \le C(61, 25, 3) \le 27$), Caleb Ashton's 27-block construction (`covering-C61-25-3-27`) |
 | Status | Partial result (local-repair obstructions). Any 26-block cover keeps at most 20 of the 27 published blocks; unrestricted existence of a 26-block cover remains open. |
-| Main theorems | `Covering61.RepairSearch.published_six_for_five_screen` (plus `published_five_for_four_screen`, `published_four_for_three_screen`, `candidate_three_group_screen`) in [RepairSearch.lean](src/RepairSearch.lean); two-replacement proofs in [Repairs.lean](src/Repairs.lean) |
+| Main theorems | `Covering61.RepairSearch.published_six_for_five_screen` (plus `published_five_for_four_screen`, `published_four_for_three_screen`, `candidate_three_group_screen`) in [RepairSearch.lean](CoveringProofs/RepairSearch.lean); two-replacement proofs in [Repairs.lean](CoveringProofs/Repairs.lean) |
 | Verification | `lake build` (Lean 4.36.0, stdlib only; `native_decide` for the 296,010-case screen) |
 | Prior art | Checked 23-24 November 2026: Caleb Ashton published the 27-block construction; unrestricted existence of a 26-block cover remains open. |
 
@@ -37,7 +37,7 @@ Across all $\binom{27}{6} = 296{,}010$ ways to drop 6 published blocks and try t
 
 ### 2. The 26-block candidate missing 84 triples
 
-[Covering.lean](src/Covering.lean) verifies an explicit 26-block candidate that covers 35,906 of the 35,990 triples (missing only 84). [Repairs.lean](src/Repairs.lean) proves directly in Lean that any 2-block replacement of this candidate requires at least 52 seats, whereas 2 blocks supply only $2 \times 25 = 50$ seats. Finally, `candidate_three_group_screen` rules out every 3-block replacement under the same counting screen.
+[Covering.lean](CoveringProofs/Covering.lean) verifies an explicit 26-block candidate that covers 35,906 of the 35,990 triples (missing only 84). [Repairs.lean](CoveringProofs/Repairs.lean) proves directly in Lean that any 2-block replacement of this candidate requires at least 52 seats, whereas 2 blocks supply only $2 \times 25 = 50$ seats. Finally, `candidate_three_group_screen` rules out every 3-block replacement under the same counting screen.
 
 ## Verification and trust boundary
 
@@ -48,10 +48,10 @@ lake build
 ```
 
 - **Lean files:**
-  - [RepairSearch.lean](src/RepairSearch.lean): proves that the surviving-case list is empty using `native_decide` (which trusts Lean's compiler and runtime for the 296,010-case finite evaluation).
-  - [RepairCount.lean](src/RepairCount.lean): implementation and soundness of the counting and forced-set screen.
-  - [Repairs.lean](src/Repairs.lean): direct two-replacement proofs for the 84-triple candidate.
-  - [Covering.lean](src/Covering.lean): the published 27-block cover and the 26-block near-miss candidate.
+  - [RepairSearch.lean](CoveringProofs/RepairSearch.lean): proves that the surviving-case list is empty using `native_decide` (which trusts Lean's compiler and runtime for the 296,010-case finite evaluation).
+  - [RepairCount.lean](CoveringProofs/RepairCount.lean): implementation and soundness of the counting and forced-set screen.
+  - [Repairs.lean](CoveringProofs/Repairs.lean): direct two-replacement proofs for the 84-triple candidate.
+  - [Covering.lean](CoveringProofs/Covering.lean): the published 27-block cover and the 26-block near-miss candidate.
 
 ## References
 

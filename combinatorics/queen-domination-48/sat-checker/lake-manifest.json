@@ -1,0 +1,19 @@
+{
+ "version": "1.3.0",
+ "packagesDir": ".lake/packages",
+ "packages": [
+  {
+   "type": "path",
+   "scope": "",
+   "name": "queen_dom_sat",
+   "manifestFile": "lake-manifest.json",
+   "inherited": false,
+   "dir": "../sat-encoder",
+   "copy": false,
+   "configFile": "lakefile.toml"
+  }
+ ],
+ "name": "queen_dom_check",
+ "lakeDir": ".lake",
+ "fixedToolchain": false
+}

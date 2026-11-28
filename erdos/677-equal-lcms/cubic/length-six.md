@@ -5,7 +5,7 @@ $$(n, m) \in \{(3, 4),\, (5, 6),\, (13, 15)\}.$$
 Every one of these three pairs overlaps, so **disjoint blocks of length six never have equal LCMs**.
 
 **Trust boundary and proof architecture.** The proof combines Lean 4 with a computer-assisted integral-point calculation:
-* **Inside Lean 4 ([SixCubics.lean](../src/SixCubics.lean), [SixElliptic.lean](../src/SixElliptic.lean)):** the reduction of equal length-6 LCMs to integral points on four plane cubics, the birational maps to four elliptic curves, the deduction of the disjoint-block theorem from the global affine bound, and all finite LCM checks.
+* **Inside Lean 4 ([SixCubics.lean](../Erdos677/SixCubics.lean), [SixElliptic.lean](../Erdos677/SixElliptic.lean)):** the reduction of equal length-6 LCMs to integral points on four plane cubics, the birational maps to four elliptic curves, the deduction of the disjoint-block theorem from the global affine bound, and all finite LCM checks.
 * **Outside Lean 4:** full Mordell–Weil bases from `eclib`/`mwrank` and PARI/GP, David’s theorem on linear forms in elliptic logarithms, two-stage LLL lattice reduction using Arb interval arithmetic, and an exact integer-arithmetic point search over the surviving affine box.
 
 An [earlier public write-up](https://erdosproblemaday.com/day/677-lcm-bridge) identified the four cubics and the three overlapping pairs.
@@ -20,11 +20,11 @@ A direct polynomial expansion shows that the six-term product $(n+1)(n+2)\cdots(
 
 Because $F(a)$ strictly increases with $n$, an equality $M(n, 6) = M(m, 6)$ with $n < m$ forces $F(b)/F(a) = c(m)/c(n) > 1$. Since $c(n) \in \{1, 2, 5, 10\}$, the ratio $u/v = c(m)/c(n) > 1$ can take only **four** values:
 $$\frac{u}{v} \in \left\{2,\; \frac{5}{2},\; 5,\; 10\right\}$$
-(verified in [SixCubics.lean](../src/SixCubics.lean)).
+(verified in [SixCubics.lean](../Erdos677/SixCubics.lean)).
 
 ## Step 2: From plane cubics to an initial coefficient bound ($M < 10^{400}$)
 
-For each of the four ratios, exact birational formulas send every affine point $(a, b)$ with $ab \ne 0$ to a rational point $P$ on a Weierstrass elliptic curve $E$ ([SixElliptic.lean](../src/SixElliptic.lean)). All four curves have trivial rational torsion and rank $3$, with a certified full Mordell–Weil basis $G_1, G_2, G_3$.
+For each of the four ratios, exact birational formulas send every affine point $(a, b)$ with $ab \ne 0$ to a rational point $P$ on a Weierstrass elliptic curve $E$ ([SixElliptic.lean](../Erdos677/SixElliptic.lean)). All four curves have trivial rational torsion and rank $3$, with a certified full Mordell–Weil basis $G_1, G_2, G_3$.
 
 Write $P = n_1 G_1 + n_2 G_2 + n_3 G_3$ and set $M = \max_i |n_i|$. For any integral point with $|a| \ge 10^8$, $P$ lies close on the real curve to a fixed nonrational algebraic point $Q_\infty$. Measuring distance with the elliptic logarithm (differential $dx/y$), the logarithm difference $L$ satisfies two simultaneous bounds at both ends ($a \ge 10^8$ and $a \le -10^8$) of the real branch ([elliptic-geometry.md](elliptic-geometry.md)):
 $$
@@ -87,7 +87,7 @@ At both stages below, the certified lower bound on $\operatorname{dist}(t, \Lamb
 
 ## Step 4: Closing the finite part
 
-* **Disjoint blocks (pure Lean finish):** Given the affine bound alone, Lean converts it into an upper bound on the earlier start $n$ and invokes its finite theorem — requiring no upper bound on the later start $m$ ([SixCubics.lean](../src/SixCubics.lean), [Height.lean](../src/Height.lean)).
+* **Disjoint blocks (pure Lean finish):** Given the affine bound alone, Lean converts it into an upper bound on the earlier start $n$ and invokes its finite theorem — requiring no upper bound on the later start $m$ ([SixCubics.lean](../Erdos677/SixCubics.lean), [Height.lean](../Erdos677/Height.lean)).
 * **Full classification (exact integer search):** The script [search/six_points.py](../search/six_points.py) exhaustively searches the signed affine range $|a| \le 10^{21}$ (comfortably covering $13000 \cdot 10^{16}$) in exact integer arithmetic. For each sign of $a$, it bounds a rational approximation to $\sqrt[3]{u/v}$, enumerates every integer pair $(a, b)$ in the resulting strips, and tests the original cubic directly.
 
 Every curve contains the nine trivial root pairs $(a, b) \in \{0, 1, 3\}^2$ (where $F(a) = F(b) = 0$). The complete list of all other integral points is:
@@ -102,7 +102,7 @@ Every curve contains the nine trivial root pairs $(a, b) \in \{0, 1, 3\}^2$ (whe
 To recover valid block parameters, $a = \binom{n+4}{2}$ requires $8a + 1 = (2n + 7)^2$ to be a perfect square and $a \ge \binom{4}{2} = 6$:
 * $a = 13$ ($8a + 1 = 105$) and $a = 17$ ($8a + 1 = 137$) fail the square test $8a + 1 = \text{square}$.
 * The nine root pairs from $\{0, 1, 3\}^2$ fail $\binom{n + 4}{2} \ge 6$.
-* The three surviving points $(21, 28)$, $(36, 45)$, and $(136, 171)$ yield precisely $(n, m) \in \{(3, 4), (5, 6), (13, 15)\}$, all of which overlap ([SixCubics.lean](../src/SixCubics.lean)). $\square$
+* The three surviving points $(21, 28)$, $(36, 45)$, and $(136, 171)$ yield precisely $(n, m) \in \{(3, 4), (5, 6), (13, 15)\}$, all of which overlap ([SixCubics.lean](../Erdos677/SixCubics.lean)). $\square$
 
 ## Reproduction
 

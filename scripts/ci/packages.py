@@ -65,6 +65,11 @@ FRESH_LEANCHECKER_ROOTS: dict[str, tuple[str, ...]] = {
     for pkg, cfg in _PKG_OVERRIDES.items()
     if cfg.get("fresh_leanchecker_roots")
 }
+NON_LEAN_DIRS: dict[str, tuple[str, ...]] = {
+    pkg: tuple(str(d).strip("/") for d in cfg["non_lean_dirs"])
+    for pkg, cfg in _PKG_OVERRIDES.items()
+    if cfg.get("non_lean_dirs")
+}
 
 CI_TRIGGER_PATHS: tuple[str, ...] = (
     ".github/actions/build-lean-package/",
@@ -98,8 +103,6 @@ NON_LEAN_FILENAMES: frozenset[str] = frozenset(
         "LICENSE_SCOPE.txt",
         "CC-BY-4.0.txt",
         "SHA256SUMS",
-        "deletions.txt",
-        "n19-projection-columns.txt",
     }
 )
 ZERO_SHA = "0" * 40
@@ -119,6 +122,7 @@ class LeanPackage:
     prebuild_targets: tuple[str, ...]
     extra_check_files: tuple[str, ...]
     fresh_leanchecker_roots: tuple[str, ...]
+    non_lean_dirs: tuple[str, ...]
     lib_roots: tuple[str, ...]
 
 
@@ -199,6 +203,7 @@ def _load_package(repo_root: Path, pkg_rel: str) -> LeanPackage:
         prebuild_targets=SEQUENTIAL_PREBUILD_TARGETS.get(pkg_rel, ()),
         extra_check_files=EXTRA_LEAN_CHECK_FILES.get(pkg_rel, ()),
         fresh_leanchecker_roots=FRESH_LEANCHECKER_ROOTS.get(pkg_rel, ()),
+        non_lean_dirs=NON_LEAN_DIRS.get(pkg_rel, ()),
         lib_roots=_extract_lib_roots(lakefile_data),
     )
 
@@ -297,6 +302,12 @@ def affected_packages(
             continue
         owner = _owner_package(changed, packages)
         if owner is not None:
+            rel_in_pkg = changed[len(owner) + 1 :]
+            if any(
+                rel_in_pkg == d or rel_in_pkg.startswith(f"{d}/")
+                for d in packages[owner].non_lean_dirs
+            ):
+                continue
             direct.add(owner)
 
     if not direct:

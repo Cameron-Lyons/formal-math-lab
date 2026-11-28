@@ -5,7 +5,7 @@
 For $n = 13$, this directory proves that the exact maximum is **82**:
 
 * **Lower bound ($\ge 82$) — Lean 4:** `Erdos272.exists_family_82` in [Erdos272.lean](Erdos272.lean) verifies Szabó's 82-set construction (distinctness and all $\binom{82}{2} = 3,321$ pairwise intersections) using only Lean's built-in `Init` prelude.
-* **Upper bound ($\le 82$) — Written proof + exhaustive C++23 computation:** the [one-page proof](proof.md) establishes a linear-algebraic dimension bound, and the standalone [C++ verifier](scripts/verify.cpp) exhaustively rules out every candidate 83-set family.
+* **Upper bound ($\le 82$) — Written proof + exhaustive C++23 computation:** the [one-page proof](notes/proof.md) establishes a linear-algebraic dimension bound, and the standalone [C++ verifier](scripts/verify.cpp) exhaustively rules out every candidate 83-set family.
 
 ## At a glance
 
@@ -14,7 +14,7 @@ For $n = 13$, this directory proves that the exact maximum is **82**:
 | Problem | [Erdős Problem #272](https://www.erdosproblems.com/272) at $n = 13$ |
 | Theorem | Maximum family size on $\{1, \ldots, 13\}$ is **82** |
 | Lower bound (Lean 4) | `Erdos272.exists_family_82` in [Erdos272.lean](Erdos272.lean) (`Init` prelude only) |
-| Upper bound (Proof + C++) | [One-page proof](proof.md) + [C++ verifier](scripts/verify.cpp) |
+| Upper bound (Proof + C++) | [One-page proof](notes/proof.md) + [C++ verifier](scripts/verify.cpp) |
 
 ## Why 82 is attainable
 
@@ -37,7 +37,7 @@ Any hypothetical family of size 83 either shares a common point across all membe
 
 ### Case 2: Families with no common element
 
-1. **Linear-algebraic dimension bound:** Set aside the **300** subsets of $\{1, \ldots, 13\}$ that contain a 7-term arithmetic progression. For each remaining member of the family, record a 79-entry vector consisting of a constant $1$ plus the indicator bits of all $\binom{13}{2} = 78$ pairs of points. A squared-norm identity and an explicit analysis of the 15 five-term progression relations in the [one-page proof](proof.md) prove that these vectors are linearly independent—so at most **79** non-distinguished members can appear.
+1. **Linear-algebraic dimension bound:** Set aside the **300** subsets of $\{1, \ldots, 13\}$ that contain a 7-term arithmetic progression. For each remaining member of the family, record a 79-entry vector consisting of a constant $1$ plus the indicator bits of all $\binom{13}{2} = 78$ pairs of points. A squared-norm identity and an explicit analysis of the 15 five-term progression relations in the [one-page proof](notes/proof.md) prove that these vectors are linearly independent—so at most **79** non-distinguished members can appear.
 2. **Reduction to 3,224 canonical starting pairs:** Any 83-set counterexample must therefore contain at least $83 - 79 = 4$ of the 300 distinguished sets. Ordering those 300 sets in reflection pairs under $i \mapsto 14 - i$ leaves **3,224** canonical compatible choices for the first two distinguished sets.
 3. **Exhaustive C++ check:** The [C++ verifier](scripts/verify.cpp) checks the 7,891-mask score bound, the direct starred bound at 13, and every one of the 3,224 initial pairs for an 83-clique with empty total intersection. None exists.
 

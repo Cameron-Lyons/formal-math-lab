@@ -14,7 +14,7 @@ subDir = "lean"
 
 [[require]]
 name = "queen_dom_sat"
-path = "lean-sat"
+path = "../sat-encoder"
 
 [[require]]
 name = "mathlib"

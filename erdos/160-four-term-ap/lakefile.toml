@@ -1,6 +1,5 @@
 name = "erdos_160"
 version = "0.1.0"
-srcDir = "src"
 defaultTargets = ["Erdos160Growth"]
 
 [leanOptions]
@@ -13,8 +12,3 @@ rev = "v4.36.0"
 
 [[lean_lib]]
 name = "Erdos160Growth"
-roots = [
-  "ShortLift", "CyclicTransfer", "CyclicProduct", "PaletteMinima", "GrowthLimit",
-  "SymmetricTransfer", "SymmetricProduct", "SymmetricMinima",
-  "Critical54", "Deletions", "ProgressionFamilies"
-]

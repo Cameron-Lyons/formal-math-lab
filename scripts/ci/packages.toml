@@ -11,6 +11,9 @@ extra_check_files = ["Certified48.lean"]
 [packages."combinatorics/three-color-t-boards"]
 heavy = true
 
+[packages."combinatorics/three-stacks"]
+non_lean_dirs = ["evidence"]
+
 [packages."combinatorics/union-closed-sets"]
 heavy = true
 prebuild_targets = [

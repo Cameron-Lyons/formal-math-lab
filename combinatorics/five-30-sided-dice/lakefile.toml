@@ -1,6 +1,5 @@
 name = "five_30_sided_dice"
 version = "0.1.0"
-srcDir = "src"
 defaultTargets = ["FiveDice"]
 
 [leanOptions]
@@ -8,4 +7,3 @@ warningAsError = true
 
 [[lean_lib]]
 name = "FiveDice"
-roots = ["FiveDice", "Marginal", "Meyer60", "EqualCuts", "MirroredBlocks", "MirroredObstruction"]

@@ -22,7 +22,7 @@ The Lean 4 proofs here establish a sharp limitation of the **full $\mathbb{Z}[\s
 | --- | --- |
 | Problem | Sum of three cubes $x^3 + y^3 + z^3 = 114$, Booker and Sutherland (`arXiv:2007.01209`), Grantham and Walsh (`arXiv:2211.12149`), Welsh (`arXiv:2008.00538`) |
 | Status | Partial results (norm-method obstruction, Lean-verified sieve filters, and finite negative searches). Existence of an integer solution remains open. |
-| Main theorems | `ThreeCubes114.TernaryNorm.unbounded_normalized_moduli`, `family_cube_root`, `family_noncubes` ([TernaryFamily.lean](src/TernaryFamily.lean)); `ThreeCubes114.ramified19_of_solution`, `even_pair_sieve`, `progression_congruences`, `recoverPair_complete` ([ThreeCubes114.lean](src/ThreeCubes114.lean)) |
+| Main theorems | `ThreeCubes114.TernaryNorm.unbounded_normalized_moduli`, `family_cube_root`, `family_noncubes` ([TernaryFamily.lean](CubeSearch/TernaryFamily.lean)); `ThreeCubes114.ramified19_of_solution`, `even_pair_sieve`, `progression_congruences`, `recoverPair_complete` ([ThreeCubes114.lean](CubeSearch/ThreeCubes114.lean)) |
 | Verification | `lake exe cache get && lake build` (Lean 4.36.0 + mathlib v4.36.0) |
 | Prior art | Checked 23 November 2026: Booker-Sutherland and Grantham-Walsh give earlier search methods and Welsh gives the cubic-ideal correspondence; priority of the elementary mod-19 norm obstruction is unverified. |
 
@@ -41,11 +41,11 @@ One algebraic way to generate candidate moduli $M$ with a cube root of 114 is to
 - Meanwhile, because $19 \mid 114$, the norm of $u + v\sqrt[3]{114} + w(\sqrt[3]{114})^2$ collapses modulo 19 to $u^3 \pmod{19}$. Every absolute norm from $\mathbb{Z}[\sqrt[3]{114}]$ must therefore be a cube modulo 19—namely one of $0, \pm 1, \pm 7, \pm 8 \pmod{19}$.
 - Yet $M = 19^2 n^3 + 6 \equiv 6 \pmod{19}$ (and $-M \equiv -6 \pmod{19}$), neither of which is a cube modulo 19 (`family_noncubes`).
 
-Hence arbitrarily large candidate moduli $M$ having a cube root of 114 lie completely outside the full norm family (`ThreeCubes114.TernaryNorm.unbounded_normalized_moduli` in [TernaryFamily.lean](src/TernaryFamily.lean); norm formula in [TernaryNorm.lean](src/TernaryNorm.lean)).
+Hence arbitrarily large candidate moduli $M$ having a cube root of 114 lie completely outside the full norm family (`ThreeCubes114.TernaryNorm.unbounded_normalized_moduli` in [TernaryFamily.lean](CubeSearch/TernaryFamily.lean); norm formula in [TernaryNorm.lean](CubeSearch/TernaryNorm.lean)).
 
 ### 2. Kernel-checked modular sieves and exact pair recovery
 
-In [ThreeCubes114.lean](src/ThreeCubes114.lean), Lean's kernel verifies the modular filters used when searching by pair sum $a = x + y$:
+In [ThreeCubes114.lean](CubeSearch/ThreeCubes114.lean), Lean's kernel verifies the modular filters used when searching by pair sum $a = x + y$:
 
 - `progression_congruences`: $(x + y) \equiv 1 \pmod 3$ and $x + y + z \equiv 0 \pmod{18}$.
 - `ramified19_of_solution`: whenever $19 \mid (x + y)$, the quotient $(x + y)/19 \bmod 19$ must lie in 9 of the 19 residue classes (`[2, 3, 8, 10, 12, 13, 14, 15, 18]`); `ramified19_local_witness` proves this characterizes the mod-$19^2$ obstruction exactly.
@@ -66,7 +66,7 @@ lake build
 
 ### 2. Discriminant certificates
 
-[NormCertificates.lean](src/NormCertificates.lean) checks in Lean's kernel that each of the 73 surviving candidate discriminants (59 norm-search, 2 upper-band, 4 low-band, and 8 ternary-norm candidates) lies strictly between two consecutive perfect squares (and hence yields no integer solution), together with a positive control recovering a solution for $42$.
+[NormCertificates.lean](CubeSearch/NormCertificates.lean) checks in Lean's kernel that each of the 73 surviving candidate discriminants (59 norm-search, 2 upper-band, 4 low-band, and 8 ternary-norm candidates) lies strictly between two consecutive perfect squares (and hence yields no integer solution), together with a positive control recovering a solution for $42$.
 
 ## References
 

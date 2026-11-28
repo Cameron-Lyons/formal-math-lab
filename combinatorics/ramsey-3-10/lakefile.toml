@@ -1,6 +1,5 @@
 name = "ramsey_3_10"
 version = "0.1.0"
-srcDir = "src"
 defaultTargets = ["Ramsey310"]
 
 [leanOptions]
@@ -8,4 +7,3 @@ warningAsError = true
 
 [[lean_lib]]
 name = "Ramsey310"
-roots = ["Ramsey39", "RamseyNumber", "RamseySAT", "Extension", "Circulants", "TwoOrbits", "CertVerify", "Structural", "R39LowerBound", "DenseWitness39"]

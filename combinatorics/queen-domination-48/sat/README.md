@@ -8,13 +8,13 @@ We prove that no 24 queens can dominate the $48 \times 48$ board (even if allowe
 
 This provides a second proof of $\gamma(Q_{48}) = 25$, independent of the non-SAT enumeration in [queen-domination-48](../combinatorial/), and adds an explicit formal proof of $i(Q_{48}) = 25$. It builds on Jason Davies' [queen-domination](https://github.com/jasondavies/queen-domination) **frame method** and Boolean satisfiability (SAT) encoding:
 1. **Lean's kernel** proves the complete reduction from a 24-queen dominating set to **47,580** explicit Conjunctive Normal Form (CNF) formulas, including full soundness of the CNF encoding for *every* board size.
-2. **Certified computation outside the kernel** refutes all 47,580 formulas: a SAT solver (CaDiCaL) and proof trimmer (`drat-trim`) emit **LRAT certificates** (step-by-step refutation logs with clause hints), which are then replayed and verified by a proof-carrying compiled Lean checker ([lean-check](lean-check/)).
+2. **Certified computation outside the kernel** refutes all 47,580 formulas: a SAT solver (CaDiCaL) and proof trimmer (`drat-trim`) emit **LRAT certificates** (step-by-step refutation logs with clause hints), which are then replayed and verified by a proof-carrying compiled Lean checker ([sat-checker](../sat-checker/)).
 
 | Field | Summary |
 | --- | --- |
 | Problem & identifiers | `gamma(Q_48)` and `i(Q_48)`, queen's graph $Q_{48}$; Östergård and Weakley (Electron. J. Combin. 8 (2001) #R29) showed both lie in $\{24, 25\}$; Davies §9 (`hexagonmath.org/pdf/2611.00830v1`) |
 | Kernel-checked | `gamma_48_le`, `igamma_48_le` ($\le 25$, unconditional); `gamma_48_eq_25_of_formulas_unsat`, `igamma_48_eq_25_of_formulas_unsat` ($= 25$ assuming the 47,580 formulas are unsatisfiable). Axioms: `propext`, `Classical.choice`, `Quot.sound`. |
-| Outside the kernel | Unsatisfiability of all 47,580 formulas, refuted by CaDiCaL + `drat-trim` and verified from LRAT certificates by a compiled Lean checker ([lean-check](lean-check/)). |
+| Outside the kernel | Unsatisfiability of all 47,580 formulas, refuted by CaDiCaL + `drat-trim` and verified from LRAT certificates by a compiled Lean checker ([sat-checker](../sat-checker/)). |
 | Closed statement | `gamma_48 : gamma 48 = 25` in [Certified48.lean](Certified48.lean), assuming one named axiom for the certificate check. |
 | Prior art | Re-audited 26 November 2026: Aleksej Đukić proved $\gamma(Q_{48}) = 25$ on 22 November 2026 (OEIS A075458, `10.5281/zenodo.24537292`) using the same 47,580-case Davies frame split, which together with Östergård and Weakley's (2001) independent 25-queen set implied $i(Q_{48}) = 25$. This folder adds Lean kernel soundness for the CNF encoding, compiled Lean LRAT verification, and an explicit proof of $i(Q_{48}) = 25$. |
 | Review | Produced and re-checked by AI agents; no human has reviewed it. |
@@ -34,7 +34,7 @@ theorem igamma_48_eq_25_of_formulas_unsat
 Here:
 - `gamma n` is the minimum size of a dominating set of the queen's graph on `Fin n × Fin n`,
 - `igamma n` is the minimum size of an independent (pairwise non-attacking) dominating set, and
-- `QueenDomSat.caseFormula n k cs : Std.Sat.CNF Nat` is the CNF formula for case `cs`, defined in [lean-sat](lean-sat/QueenDomSat/Formula.lean).
+- `QueenDomSat.caseFormula n k cs : Std.Sat.CNF Nat` is the CNF formula for case `cs`, defined in [sat-encoder](../sat-encoder/QueenDomSat/Formula.lean).
 
 In full generality, for every board size $n$ and every $k \le n - 2$, `lt_gamma_of_formulas_unsat` proves that if all case formulas are unsatisfiable, then $\gamma(Q_n) > k$.
 
@@ -86,8 +86,8 @@ Reproducing the SAT refutations and certificate checks requires `zstd`, CaDiCaL,
 # about 10 CPU hours, 25 GB
 python3 -m code.frame.run_cases48 48 24 --jobs 6 --tl 1800 --out runs/d_48_24.jsonl
 # about 55 CPU minutes
-cd lean-sat && lake build && cd ../lean-check && lake build
-python3 -I scripts/run_check.py 48 24 ../runs/d_48_24.jsonl.lrat --jobs 5 \
+cd ../sat-encoder && lake build && cd ../sat-checker && lake build
+python3 -I scripts/run_check.py 48 24 ../sat/runs/d_48_24.jsonl.lrat --jobs 5 \
     --log LOG.jsonl --summary SUMMARY.json --out STDOUT.txt
 ```
 
@@ -104,9 +104,9 @@ Breakdown of the 47,580 cases in the recorded SAT run:
 ## Files
 
 - `Queens48/`: Layer 2 and the main theorems.
-- `lean-sat/` and `lean-check/`: the Mathlib-free Lean CNF encoder and proof-carrying LRAT certificate checker.
+- `../sat-encoder/` and `../sat-checker/`: the Mathlib-free Lean CNF encoder and proof-carrying LRAT certificate checker.
 - `code/frame/`: the run driver (`run_cases48.py`) and Davies' unmodified `enc.py` and `geom.py`.
 
 ## Source and license
 
-Davies' Lean development (Layer 1) is a Lake dependency pinned at commit `bc37cb0`. The files `enc.py`, `geom.py`, and `scripts/get_tools.sh` are taken from his repository unmodified. `code/frame/run_cases48.py` is modified from his version, and `lean-sat` transcribes his encoder and case list into Lean. His repository uses the Apache-2.0 license, and this directory keeps that license (see [LICENSE](LICENSE)).
+Davies' Lean development (Layer 1) is a Lake dependency pinned at commit `bc37cb0`. The files `enc.py`, `geom.py`, and `scripts/get_tools.sh` are taken from his repository unmodified. `code/frame/run_cases48.py` is modified from his version, and `../sat-encoder` transcribes his encoder and case list into Lean. His repository uses the Apache-2.0 license, and this directory keeps that license (see [LICENSE](LICENSE)).

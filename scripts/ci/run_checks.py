@@ -10,6 +10,8 @@ from scripts.ci.packages import REPO_ROOT
 
 FAST_VERIFIERS: tuple[tuple[tuple[str, ...], str], ...] = (
     ((sys.executable, "-m", "evidence.verify.replay"), "combinatorics/three-stacks"),
+    ((sys.executable, "combinatorics/grid-snakes/height-13/construct_snake.py"), "."),
+    ((sys.executable, "combinatorics/grid-snakes/height-15/construct_snake.py"), "."),
     ((sys.executable, "erdos/311-unit-fractions/scripts/verify_four_records.py"), "."),
     ((sys.executable, "erdos/311-unit-fractions/scripts/verify_grid.py"), "."),
     ((sys.executable, "erdos/160-four-term-ap/scripts/verify_deletions.py"), "."),
@@ -21,6 +23,7 @@ FAST_VERIFIERS: tuple[tuple[tuple[str, ...], str], ...] = (
         ".",
     ),
     ((sys.executable, "erdos/160-four-term-ap/scripts/verify_growth.py"), "."),
+    ((sys.executable, "erdos/475-graham-rearrangement/scripts/paired_triple.py"), "."),
     ((sys.executable, "erdos/677-equal-lcms/cubic/elliptic_height.py"), "."),
 )
 

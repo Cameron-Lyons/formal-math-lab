@@ -52,7 +52,7 @@ See each domain README for the complete tables of partial results, bounds, build
 | [Reciprocal Rado numbers](number-theory/unit-fractions/) | $f_2(k) = 3k^2$ for **all even $k \ge 4$** and for **$k = 33$** in pure Lean 4 stdlib (Gaiser–Ramezanpour Conjecture 1.3). | [Number theory](number-theory/) |
 | [ETP Equations 1486, 670, 677](etp/) | Settles all five open finite orders of E1486 ($12, 14, 15, 17, 26$), rules out order 10 for E670 and E677, and proves `E677 -> E255` at order 9. | [ETP](etp/) |
 | [Erdős #602, #708 ($n=6$), and Formal Conjectures variants](erdos/) | Proves #602 in full (ZFC), #708 ($g(6)=8$), #344 ($\sqrt{2N}$), #387 (Schinzel, large $k$), #338 (restricted order), and disproves #211 ($1/6$) and #1066 (higher dim). | [Erdős](erdos/) |
-| [Erdős #160, #272, #311, #475, #64](erdos/) | Existence of the #160 growth exponent; exact #272 maxima on $13, 14, 15$ points; #311 prime congruences, $\liminf < 0.812741$, and exact values through $N=200$; #475 at primes $41, 43, 47$ and $\le 4$ omissions; #64 through 41 vertices. | [Erdős](erdos/) |
+| [Erdős #160, #272, #311, #475, #64](erdos/) | Existence of the #160 growth exponent; exact #272 maxima on $13, 14, 15$ points; #311 prime congruences, $\liminf < 0.812741$, and exact values through $N=200$; #475 at primes $41, 43, 47, 53$ and $\le 4$ omissions; #64 through 41 vertices. | [Erdős](erdos/) |
 | [OEIS A026019, A176755, A401159](oeis/) | Lean 4 proofs of Mathar's recurrences and exact degree-6 formula for three-column binary matrices. | [OEIS](oeis/) |
 
 ---

@@ -7,6 +7,6 @@ import E670.Encoding
 
 namespace E670
 
-export Order10Sat (Cube Unsat units negCube Refutes checkCubes refutes_of_check unsat_of_cubes)
+export Order10Sat (Cube Unsat units negCube Refutes Refutes.flatten checkCubes refutes_of_check unsat_of_cubes)
 
 end E670

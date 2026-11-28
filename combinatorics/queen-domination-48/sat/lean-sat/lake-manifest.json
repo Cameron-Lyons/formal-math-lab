@@ -1,6 +1,8 @@
-{"version": "1.3.0",
+{
+ "version": "1.3.0",
  "packagesDir": ".lake/packages",
  "packages": [],
- "name": "QueenDomSat",
+ "name": "queen_dom_sat",
  "lakeDir": ".lake",
- "fixedToolchain": false}
+ "fixedToolchain": false
+}

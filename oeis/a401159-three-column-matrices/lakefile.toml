@@ -1,6 +1,9 @@
-name = "three-column-matrices"
+name = "oeis_a401159"
 version = "0.1.0"
 defaultTargets = ["ThreeColumnMatrices"]
+
+[leanOptions]
+warningAsError = true
 
 [[require]]
 name = "mathlib"

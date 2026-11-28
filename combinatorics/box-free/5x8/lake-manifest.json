@@ -1,6 +1,8 @@
-{"version": "1.3.0",
+{
+ "version": "1.3.0",
  "packagesDir": ".lake/packages",
  "packages": [],
- "name": "BoxFree5x8",
+ "name": "box_free_5x8",
  "lakeDir": ".lake",
- "fixedToolchain": false}
+ "fixedToolchain": false
+}

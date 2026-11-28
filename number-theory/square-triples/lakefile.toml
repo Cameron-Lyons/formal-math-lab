@@ -2,5 +2,8 @@ name = "square_triples"
 version = "0.1.0"
 defaultTargets = ["SquareTriples"]
 
+[leanOptions]
+warningAsError = true
+
 [[lean_lib]]
 name = "SquareTriples"

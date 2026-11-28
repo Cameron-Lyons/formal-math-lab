@@ -115,7 +115,7 @@ Run from this directory on a POSIX system with GCC or Clang and Python 3.10 or l
 
 ```sh
 build_dir=$(mktemp -d)
-c++ -std=c++17 -O3 frontier.cpp -o "$build_dir/frontier"
+c++ -std=c++23 -O3 frontier.cpp -o "$build_dir/frontier"
 "$build_dir/frontier"
 python3 construct_snake.py
 ```

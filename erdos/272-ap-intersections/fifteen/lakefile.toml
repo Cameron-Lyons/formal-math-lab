@@ -1,6 +1,9 @@
-name = "erdos-272-fifteen"
+name = "erdos_272_fifteen"
 version = "0.1.0"
 defaultTargets = ["Erdos272Fifteen"]
+
+[leanOptions]
+warningAsError = true
 
 [[lean_lib]]
 name = "Erdos272Fifteen"

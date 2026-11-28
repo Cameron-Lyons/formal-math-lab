@@ -128,7 +128,7 @@ printf '%s\n' 'import E670' '#print axioms E670.no_model_of_order_ten' | lake en
 | `E670/Part/`, [E670/Parts.lean](E670/Parts.lean) | One three-line module per group plus their summary. |
 | [E670/Main.lean](E670/Main.lean) | The covering certificate and final theorem. |
 
-The renaming, table encoding, case-split machinery, and finite surjection-is-injection lemma do not depend on Equation 670. The [Equation 677 project](../e677-e255-order-9/) imports them from `E670/Basic.lean`, `E670/Normal.lean`, `E670/Encoding.lean`, and `E670/Cubes.lean` for its own 10-element proof.
+The renaming, table encoding, case-split machinery, and finite surjection-is-injection lemma do not depend on Equation 670 and live in the shared [order-10 SAT library](../common/) (`Order10Sat`), which both this project and [Equation 677](../e677-e255-order-9/) import.
 
 ## Related work
 

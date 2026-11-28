@@ -14,8 +14,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from coverage.replay import validate
+from .replay import validate
 
 EVIDENCE_DIR = Path(__file__).resolve().parents[1]
 ROOT = Path(__file__).resolve().parent / "results"

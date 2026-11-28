@@ -1,6 +1,10 @@
-name = "equation17260"
+name = "etp_e17260"
 version = "0.1.0"
+srcDir = "src"
 defaultTargets = ["Equation17260"]
+
+[leanOptions]
+warningAsError = true
 
 [[require]]
 name = "mathlib"

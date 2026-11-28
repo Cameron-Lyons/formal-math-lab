@@ -1,6 +1,9 @@
-name = "seven-cycle"
+name = "seven_cycle"
 version = "0.1.0"
 defaultTargets = ["SevenCycle"]
+
+[leanOptions]
+warningAsError = true
 
 [[lean_lib]]
 name = "SevenCycle"

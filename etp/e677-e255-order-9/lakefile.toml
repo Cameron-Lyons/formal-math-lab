@@ -1,12 +1,14 @@
-name = "magmaNine"
+name = "etp_e677"
 version = "0.1.0"
 defaultTargets = ["Nine", "Ten"]
 
-# The order-ten proof uses the ten-element table encoding and the case-by-case
-# refutation of the neighbouring Equation 670 project.
+[leanOptions]
+warningAsError = true
+
+# The order-ten proof uses the shared order-10 table encoding and cube refutation library.
 [[require]]
-name = "e670_order10"
-path = "../e670-order-10"
+name = "etp_common"
+path = "../common"
 
 [[lean_lib]]
 name = "Nine"

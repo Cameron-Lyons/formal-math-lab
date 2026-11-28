@@ -1,8 +1,9 @@
-name = "queens48sat"
+name = "queen_domination_48_sat"
 version = "0.1.0"
 defaultTargets = ["Queens48"]
 
 [leanOptions]
+warningAsError = true
 autoImplicit = false
 
 [[require]]
@@ -12,7 +13,7 @@ rev = "bc37cb0a1c0d1f70ba93fe1c6c7eb04d6773e25e"
 subDir = "lean"
 
 [[require]]
-name = "QueenDomSat"
+name = "queen_dom_sat"
 path = "lean-sat"
 
 [[require]]

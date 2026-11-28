@@ -123,7 +123,7 @@
    "configFile": "lakefile.toml"
   }
  ],
- "name": "intervalProductsSix",
+ "name": "erdos_708",
  "lakeDir": ".lake",
  "fixedToolchain": false
 }

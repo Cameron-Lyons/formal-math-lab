@@ -1,5 +1,6 @@
-name = "intervalProductsSix"
+name = "erdos_708"
 version = "0.1.0"
+srcDir = "src"
 defaultTargets = ["IntervalProductsSix"]
 
 [leanOptions]

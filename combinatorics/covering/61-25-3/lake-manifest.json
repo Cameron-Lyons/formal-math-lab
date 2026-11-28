@@ -1,6 +1,8 @@
-{"version": "1.3.0",
+{
+ "version": "1.3.0",
  "packagesDir": ".lake/packages",
  "packages": [],
- "name": "covering61",
+ "name": "covering_61_25_3",
  "lakeDir": ".lake",
- "fixedToolchain": false}
+ "fixedToolchain": false
+}

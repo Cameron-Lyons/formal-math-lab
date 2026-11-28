@@ -1,4 +1,4 @@
-name = "wall133"
+name = "written_on_the_wall_133"
 version = "0.1.0"
 defaultTargets = ["Wall133"]
 

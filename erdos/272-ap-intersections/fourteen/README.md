@@ -5,8 +5,8 @@
 **Theorem.** On $\{1, \ldots, 14\}$, the exact maximum family size is **95**.
 
 - **Lower bound ($\ge 95$) — Lean 4:** [Erdos272Fourteen.lean](Erdos272Fourteen.lean) certifies Szabó's 95-set construction by checking distinctness and all $\binom{95}{2} = 4{,}465$ pairwise intersections directly in Lean.
-- **Upper bound ($\le 95$) — Exhaustive C++20 clique search:** [upper.cpp](upper.cpp) exhaustively proves that no 96-set family exists across all **8,255** symmetry-reduced starting sets.
-- **General-$N$ restricted theorem:** A companion linear-algebraic rank proof establishes Szabó's conjectured formula $1 + \binom{N}{2} + \lfloor (N - 1)/4 \rfloor$ for *every* $N \ge 1$ whenever at most $\lfloor (N - 1)/4 \rfloor$ members contain a seven-term progression ([General theorem](rank.md)).
+- **Upper bound ($\le 95$) — Exhaustive C++20 clique search:** [scripts/upper.cpp](scripts/upper.cpp) exhaustively proves that no 96-set family exists across all **8,255** symmetry-reduced starting sets.
+- **General-$N$ restricted theorem:** A companion linear-algebraic rank proof establishes Szabó's conjectured formula $1 + \binom{N}{2} + \lfloor (N - 1)/4 \rfloor$ for *every* $N \ge 1$ whenever at most $\lfloor (N - 1)/4 \rfloor$ members contain a seven-term progression ([General theorem](notes/rank.md)).
 
 ## At a glance
 
@@ -15,8 +15,8 @@
 | Problem | [Erdős Problem #272](https://www.erdosproblems.com/272) at $n = 14$ (plus general-$N$ rank theorem) |
 | Theorem | Exact maximum on $\{1, \ldots, 14\}$ is **95** |
 | Lower bound (Lean 4) | `Erdos272Fourteen.exists_family_95` in [Erdos272Fourteen.lean](Erdos272Fourteen.lean) (4,465 pairs checked) |
-| Upper bound (C++20) | [Exhaustive clique verifier](upper.cpp) (8,255 reflection-reduced starting sets) |
-| General-$N$ rank proof | [rank.md](rank.md), [score.md](score.md), [rank.cpp](rank.cpp), [Rank-based verifier](../thirteen/clique_search/verify.cpp) |
+| Upper bound (C++20) | [Exhaustive clique verifier](scripts/upper.cpp) (8,255 reflection-reduced starting sets) |
+| General-$N$ rank proof | [rank.md](notes/rank.md), [score.md](notes/score.md), [scripts/rank.cpp](scripts/rank.cpp), [Rank-based verifier](../thirteen/scripts/verify.cpp) |
 | Reference | [Szabó's construction, §5](https://page.mi.fu-berlin.de/szabo/PDF/aps.pdf) |
 
 ---
@@ -49,7 +49,7 @@ Two simple ideas make an exhaustive clique search fast:
    $$
    canonical starting vertices.
 
-The [exhaustive verifier](upper.cpp) rules out a 96-clique at all **8,255** starting vertices. Because any larger family would contain a 96-member subfamily, the exact maximum is **95**.
+The [exhaustive verifier](scripts/upper.cpp) rules out a 96-clique at all **8,255** starting vertices. Because any larger family would contain a 96-member subfamily, the exact maximum is **95**.
 
 ---
 
@@ -58,10 +58,10 @@ The [exhaustive verifier](upper.cpp) rules out a 96-clique at all **8,255** star
 Run from this directory with a C++20 compiler and Lean 4.36.0. OpenMP parallelizes the independent starting cases; Lean checks the 95-set construction.
 
 ```sh
-c++ -std=c++20 -O3 -march=native -fopenmp -DREPORT_PROGRESS upper.cpp -o /tmp/erdos272-upper
+c++ -std=c++23 -O3 -march=native -fopenmp -DREPORT_PROGRESS scripts/upper.cpp -o /tmp/erdos272-upper
 OMP_NUM_THREADS=7 /tmp/erdos272-upper
 lake --wfail build
 lake env leanchecker --fresh Erdos272Fourteen
 ```
 
-For general $N$, Szabó's conjectured maximum is $1 + \binom{N}{2} + \lfloor (N - 1)/4 \rfloor$. A companion linear-algebraic rank argument proves this exact value for every $N$ whenever at most $\lfloor (N - 1)/4 \rfloor$ members contain a seven-term progression (and also speeds up the 14-point search), while the unrestricted formula remains open. [General theorem](rank.md) · [Rank-based verifier](../thirteen/clique_search/verify.cpp)
+For general $N$, Szabó's conjectured maximum is $1 + \binom{N}{2} + \lfloor (N - 1)/4 \rfloor$. A companion linear-algebraic rank argument proves this exact value for every $N$ whenever at most $\lfloor (N - 1)/4 \rfloor$ members contain a seven-term progression (and also speeds up the 14-point search), while the unrestricted formula remains open. [General theorem](notes/rank.md) · [Rank-based verifier](../thirteen/scripts/verify.cpp)

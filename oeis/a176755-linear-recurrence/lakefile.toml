@@ -1,6 +1,9 @@
-name = "a176755"
+name = "oeis_a176755"
 version = "0.1.0"
 defaultTargets = ["A176755"]
+
+[leanOptions]
+warningAsError = true
 
 [[require]]
 name = "mathlib"

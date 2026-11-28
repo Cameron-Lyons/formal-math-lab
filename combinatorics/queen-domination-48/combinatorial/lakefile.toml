@@ -1,6 +1,9 @@
-name = "queens48short"
+name = "queen_domination_48_combinatorial"
 version = "0.1.0"
 defaultTargets = ["queens48"]
+
+[leanOptions]
+warningAsError = true
 
 [[lean_lib]]
 name = "Local"

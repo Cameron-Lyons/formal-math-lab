@@ -1,0 +1,45 @@
+name: Build and verify Lean package
+description: Install the pinned Lean toolchain and strictly build/verify a Lake package.
+
+inputs:
+  pkg:
+    description: Relative path to the Lake package.
+    required: true
+  heavy:
+    description: Whether to free runner disk space before a heavy certificate build.
+    required: false
+    default: 'false'
+  leanchecker:
+    description: Whether to run leanchecker on non-heavy library roots.
+    required: false
+    default: 'true'
+  github-token:
+    description: GitHub token for authenticated elan downloads.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Free runner disk space for heavy certificate build
+      if: inputs.heavy == 'true'
+      shell: bash
+      run: |
+        sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /usr/local/share/boost
+        df -h
+    - name: Install pinned Lean toolchain
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        PKG: ${{ inputs.pkg }}
+      run: bash scripts/ci/install_elan.sh "$PKG"
+    - name: Build and verify Lean package
+      shell: bash
+      env:
+        PKG: ${{ inputs.pkg }}
+        RUN_LEANCHECKER: ${{ inputs.leanchecker }}
+      run: |
+        if [[ "$RUN_LEANCHECKER" == true ]]; then
+          python3 -m scripts.ci.packages build "$PKG" --leanchecker
+        else
+          python3 -m scripts.ci.packages build "$PKG"
+        fi

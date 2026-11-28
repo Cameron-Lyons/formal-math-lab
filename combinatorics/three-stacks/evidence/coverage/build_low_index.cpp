@@ -1,0 +1,4 @@
+#include "../verify/quadrant_code_file.hpp"
+#include <fstream>
+#include <iostream>
+int main(int argc,char** argv){if(argc!=3)throw std::runtime_error("usage: build_low_index codes11 output");using namespace quadrant_codes;constexpr auto f=factorials<11>();File<11> codes(argv[1]);std::ofstream out(argv[2],std::ios::binary);std::vector<unsigned> words(f[11]);for(unsigned b=2;b<=7;b++){unsigned span=f[11]/f[b];std::vector<unsigned> filled(f[b]);for(unsigned h=0;h<f[11];h++){unsigned pat=codes[h].low%f[b];auto& cnt=filled[pat];if(cnt>=span)throw std::runtime_error("Bad low-pattern class");words[pat*span+cnt++]=h;}for(auto cnt:filled)if(cnt!=span)throw std::runtime_error("Incomplete low-pattern class");out.write((char*)words.data(),words.size()*4);std::cerr<<"b "<<b<<" classes "<<f[b]<<" each "<<span<<'\n';}if(!out)throw std::runtime_error("Incomplete index write");}

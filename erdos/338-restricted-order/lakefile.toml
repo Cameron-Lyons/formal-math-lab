@@ -1,6 +1,9 @@
-name = "erdos338"
+name = "erdos_338"
 version = "0.1.0"
 defaultTargets = ["Erdos338"]
+
+[leanOptions]
+warningAsError = true
 
 [[require]]
 name = "formal_conjectures"

@@ -1,0 +1,45 @@
+# Declarative CI overrides for Lean 4 Lake packages.
+# Packages with no entry here use defaults: standard timeout (45 min),
+# `lake --wfail build`, and `leanchecker` on all library roots.
+
+canary = "number-theory/unit-fractions"
+
+[packages."combinatorics/queen-domination-48/sat"]
+extended_timeout = true
+extra_check_files = ["Certified48.lean"]
+
+[packages."combinatorics/three-color-t-boards"]
+heavy = true
+
+[packages."combinatorics/union-closed-sets"]
+heavy = true
+prebuild_targets = [
+    "UCBound.CertCovChk",
+    "UCBound.CertFRChk1",
+    "UCBound.CertFRChk2",
+    "UCBound.CertFvChk1",
+    "UCBound.CertFvChk2",
+    "UCBound.CertFsimChk1",
+    "UCBound.CertFsimChk2",
+]
+
+[packages."combinatorics/written-on-the-wall-133"]
+third_party_warnings = true
+
+[packages."erdos/556-cycle-ramsey"]
+extended_timeout = true
+
+[packages."erdos/64-power-of-two-cycles"]
+fresh_leanchecker_roots = ["Erdos64"]
+
+[packages."erdos/708-six"]
+third_party_warnings = true
+
+[packages."etp/e1486-order-15"]
+heavy = true
+
+[packages."etp/e670-order-10"]
+heavy = true
+
+[packages."etp/e677-e255-order-9"]
+heavy = true

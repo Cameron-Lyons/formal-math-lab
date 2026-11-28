@@ -13,7 +13,7 @@ entries of the first column until CaDiCaL refuted each case within 60000 conflic
 
 namespace Ten
 
-open E670
+open Order10Sat
 
 set_option maxRecDepth 100000 in
 def parts : List (List Cube) := [

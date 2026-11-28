@@ -15,7 +15,7 @@ C. Bergström proved $g(6) = 8$ on 19 November 2026 (`10.5281/zenodo.24366897`).
 | --- | --- |
 | Problem | Erdős Problem #708 (`erdosproblems.com/708`), interval products for $n = 6$ integers, $g(6) = 8$ |
 | Status | Case $n = 6$ proved in Lean 4 ($g(6) = 8$). General bound $g(n) \le 2n$ is still open. |
-| Main theorems | `Erdos708.isLeast_six`, `Erdos708.erdos_708.variants.g_six`, `IntervalSix.six_upper`, `IntervalSix.six_integer` in [Six.lean](Six.lean) |
+| Main theorems | `Erdos708.isLeast_six`, `Erdos708.erdos_708.variants.g_six`, `IntervalSix.six_upper`, `IntervalSix.six_integer` in [Six.lean](src/Six.lean) |
 | Verification | `lake exe cache get && lake build && lake env lean Six.lean` (Lean 4.36.0 + mathlib + pinned Tripodo development) |
 | Prior art | Checked 23 November 2026: C. Bergström (19 November 2026, `10.5281/zenodo.24366897`) proved $g(6) = 8$. This Lean proof adapts Bergström's lower-bound witness and cumulative-gcd rule and imports John Tripodo's Lean bounds for $n = 4, 5$. |
 
@@ -45,7 +45,7 @@ Every entry other than $h$ therefore supplies at most one factor from $\{13, 17,
 * **Choose $h$:** $h$ contributes $13 \cdot 17 \cdot 19^2 \cdot 23$, leaving $13, 17, 19, 19, 19, 23, 23$ still needed — 7 separate entries, for **8 entries** in total.
 * **Omit $h$:** just supplying the five copies of $19$ and three copies of $23$ already forces **8 distinct entries**.
 
-Eight entries *do* succeed at offsets $0, 13, 17, 19, 38, 57, 23, 46$. This swaps 17 and 19 in Bergström's Proposition 3 construction and uses a smaller center ([SixLower.lean](SixLower.lean), [Bergström Proposition 3](https://doi.org/10.5281/zenodo.24366897)).
+Eight entries *do* succeed at offsets $0, 13, 17, 19, 38, 57, 23, 46$. This swaps 17 and 19 in Bergström's Proposition 3 construction and uses a smaller center ([SixLower.lean](src/SixLower.lean), [Bergström Proposition 3](https://doi.org/10.5281/zenodo.24366897)).
 
 ## Why eight always suffice ($g(6) \le 8$)
 
@@ -53,7 +53,7 @@ Eight entries *do* succeed at offsets $0, 13, 17, 19, 38, 57, 23, 46$. This swap
 
 ### Step 1: The splitting trick (for $M \ge 70$)
 
-Tripodo's pinned Lean development covers any 5 integers in at most 6 entries and any 4 integers in at most 5 ([preprint](https://hexagonmath.org/pdf/2611.00694v1), [PriorBounds.lean](PriorBounds.lean)). Suppose some sixth integer splits as $a = uv$ with $7u \le M$ and $8v \le M$. Cover the other five integers in at most 6 entries. Because a block of $M$ consecutive integers holds at least $\lfloor M/u \rfloor \ge 7$ multiples of $u$ and at least $\lfloor M/v \rfloor \ge 8$ multiples of $v$, we can greedily append one unused multiple of $u$ and then one unused multiple of $v$, reaching at most $6 + 2 = 8$ entries.
+Tripodo's pinned Lean development covers any 5 integers in at most 6 entries and any 4 integers in at most 5 ([preprint](https://hexagonmath.org/pdf/2611.00694v1), [PriorBounds.lean](src/PriorBounds.lean)). Suppose some sixth integer splits as $a = uv$ with $7u \le M$ and $8v \le M$. Cover the other five integers in at most 6 entries. Because a block of $M$ consecutive integers holds at least $\lfloor M/u \rfloor \ge 7$ multiples of $u$ and at least $\lfloor M/v \rfloor \ge 8$ multiples of $v$, we can greedily append one unused multiple of $u$ and then one unused multiple of $v$, reaching at most $6 + 2 = 8$ entries.
 
 ### Step 2: What resists splitting ($M \ge 70$)
 
@@ -62,13 +62,13 @@ When $M \ge 70$, **every** integer $a \le M$ that fails to split as above must h
 * $75$ (when $M \le 104$), and
 * $125$ (when $125 \le M \le 174$).
 
-*Why?* Any divisor $u$ of $a$ in $[8, M/7]$ immediately gives a split (with $v = a/u \le M/8$), and divisibility by $7$ also gives a split ($7(a/7) = a \le M$ and $8 \cdot 7 = 56 \le 70 \le M$). Without a prime factor $> M/8$ (and hence without any prime $\ge 7$), only the primes $2, 3, 5$ remain, and neither $8$ nor $9$ can divide $a$ (since both lie in $[8, M/7]$ for $M \ge 70$). Thus $a$ divides $60 = 10 \cdot 6$ and splits unless $25 \mid a$. If $25 \mid a$, keeping $25 \notin [8, M/7]$ forces $M < 175$, leaving only the six multiples $25, 50, 75, 100, 125, 150$ to check in [Exceptions.lean](Exceptions.lean).
+*Why?* Any divisor $u$ of $a$ in $[8, M/7]$ immediately gives a split (with $v = a/u \le M/8$), and divisibility by $7$ also gives a split ($7(a/7) = a \le M$ and $8 \cdot 7 = 56 \le 70 \le M$). Without a prime factor $> M/8$ (and hence without any prime $\ge 7$), only the primes $2, 3, 5$ remain, and neither $8$ nor $9$ can divide $a$ (since both lie in $[8, M/7]$ for $M \ge 70$). Thus $a$ divides $60 = 10 \cdot 6$ and splits unless $25 \mid a$. If $25 \mid a$, keeping $25 \notin [8, M/7]$ forces $M < 175$, leaving only the six multiples $25, 50, 75, 100, 125, 150$ to check in [Exceptions.lean](src/Exceptions.lean).
 
 ### Step 3: Grouping by large primes and overlap repair
 
 For each large prime $p > M/8$, group the elements of $A$ divisible by $p$. Each member has the form $p \cdot c$ with distinct **cofactors** $c \in \{1, \ldots, 7\}$. A finite check on these cofactors inside the interval of multiples of $p$ shows that a group of size $d \le 3$ can be covered in at most $d$ entries.
 
-**Overlap repair:** Suppose we combine a cover of a $p$-group with a cover of the remaining elements. If the two covers are disjoint, their union's product already works. If they overlap (saving at least 1 entry from the sum of their sizes), their union covers the LCM rather than the full product; the missing factor divides the $\gcd$ of the two targets, which divides the product of the $p$-group's cofactors (since $p$ does not divide the remaining elements). Appending at most one fresh multiple per cofactor finishes the product ([SixStructure.lean](SixStructure.lean), [SixGroups.lean](SixGroups.lean)).
+**Overlap repair:** Suppose we combine a cover of a $p$-group with a cover of the remaining elements. If the two covers are disjoint, their union's product already works. If they overlap (saving at least 1 entry from the sum of their sizes), their union covers the LCM rather than the full product; the missing factor divides the $\gcd$ of the two targets, which divides the product of the $p$-group's cofactors (since $p$ does not divide the remaining elements). Appending at most one fresh multiple per cofactor finishes the product ([SixStructure.lean](src/SixStructure.lean), [SixGroups.lean](src/SixGroups.lean)).
 
 This leaves three exhaustive cases for $M \ge 70$:
 
@@ -77,11 +77,11 @@ This leaves three exhaustive cases for $M \ge 70$:
   * size 2 + remaining 4: $2 + 5 - 1 + 2 = 8$,
   * two triples: $3 + 3 - 1 + 3 = 8$.
 * **One large prime divides all six:** Take all $s = \lfloor M/p \rfloor \le 7$ consecutive multiples of $p$ in the block. Their quotients by $p$ are $s$ consecutive integers, so their product is divisible by $s!$, covering every distinct cofactor in at most $s \le 7$ entries.
-* **Five share a large prime $p$ and the sixth is an exception $e \in \{75, 125\}$:** Cover the five in at most 6 entries and add one multiple of $e$. If that multiple overlaps the first 6 entries, the missing $\gcd$ divides $\gcd(7!, 375) = 15$, so appending fresh multiples of $3$ and $5$ finishes the cover in at most $6 + 1 - 1 + 2 = 8$ entries ([SixLarge.lean](SixLarge.lean)).
+* **Five share a large prime $p$ and the sixth is an exception $e \in \{75, 125\}$:** Cover the five in at most 6 entries and add one multiple of $e$. If that multiple overlaps the first 6 entries, the missing $\gcd$ divides $\gcd(7!, 375) = 15$, so appending fresh multiples of $3$ and $5$ finishes the cover in at most $6 + 1 - 1 + 2 = 8$ entries ([SixLarge.lean](src/SixLarge.lean)).
 
 ### Step 4: Small cases ($M < 70$)
 
-For $M < 70$, Lean constructs factor sequences using Bergström's **cumulative-gcd rule**: append a factor $d \le M$ to a product $t$ already covered in $k$ entries whenever $(k + 1)\gcd(t, d) \le M$ (so any overlap can be repaired by picking an unused multiple of $\gcd(t, d)$). Two targets use direct greedy selection over every residue start modulo 180 or 120 ([SixFinite.lean](SixFinite.lean), [SixResidues.lean](SixResidues.lean)).
+For $M < 70$, Lean constructs factor sequences using Bergström's **cumulative-gcd rule**: append a factor $d \le M$ to a product $t$ already covered in $k$ entries whenever $(k + 1)\gcd(t, d) \le M$ (so any overlap can be repaired by picking an unused multiple of $\gcd(t, d)$). Two targets use direct greedy selection over every residue start modulo 180 or 120 ([SixFinite.lean](src/SixFinite.lean), [SixResidues.lean](src/SixResidues.lean)).
 
 ## Reproduce
 

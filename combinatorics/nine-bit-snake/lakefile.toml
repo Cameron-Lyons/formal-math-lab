@@ -1,6 +1,10 @@
-name = "nine-bit-snake"
+name = "nine_bit_snake"
 version = "0.1.0"
+srcDir = "src"
 defaultTargets = ["Snake"]
+
+[leanOptions]
+warningAsError = true
 
 [[lean_lib]]
 name = "Snake"

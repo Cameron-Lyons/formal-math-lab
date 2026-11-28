@@ -8,7 +8,7 @@ from fractions import Fraction
 from math import lcm
 from typing import Any
 
-from ellipticHeight import MODELS
+from elliptic_height import MODELS
 from flint import acb, arb, ctx, fmpq_mat, fmpz_mat, fmpz_poly
 
 

@@ -13,61 +13,61 @@ import tomllib
 from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-CANARY_PACKAGE = "number-theory/unit-fractions/even"
+PACKAGES_CONFIG_PATH = Path(__file__).resolve().with_name("packages.toml")
 EXCLUDED_ROOT_DIRS: frozenset[str] = frozenset(
-    {".git", ".lake", ".ruff_cache", ".venv", "lake-compat"}
+    {".git", ".lake", ".ruff_cache", ".venv"}
 )
+
+
+def load_package_config(path: Path = PACKAGES_CONFIG_PATH) -> dict[str, Any]:
+    """Load declarative CI package overrides from ``packages.toml``."""
+    return tomllib.loads(path.read_text(encoding="utf-8"))
+
+
+_CONFIG = load_package_config()
+_PKG_OVERRIDES: dict[str, dict[str, Any]] = {
+    str(k): dict(v)
+    for k, v in _CONFIG.get("packages", {}).items()
+    if isinstance(v, dict)
+}
+
+CANARY_PACKAGE: str = str(_CONFIG["canary"])
+CONFIGURED_PACKAGES: frozenset[str] = frozenset(_PKG_OVERRIDES)
 HEAVY_PACKAGES: frozenset[str] = frozenset(
-    {
-        "etp/e1486-order-15",
-        "etp/e670-order-10",
-        "etp/e677-e255-order-9",
-        "combinatorics/three-color-t-boards",
-        "combinatorics/union-closed-sets",
-    }
+    pkg for pkg, cfg in _PKG_OVERRIDES.items() if cfg.get("heavy") is True
 )
-# Non-heavy packages whose Lean 4.36 `leanchecker --fresh` replay can approach
-# or exceed the default 45-minute CI timeout.
 EXTENDED_TIMEOUT_PACKAGES: frozenset[str] = frozenset(
-    {
-        "erdos/556-cycle-ramsey",
-        "combinatorics/queen-domination-48/sat",
-    }
+    pkg for pkg, cfg in _PKG_OVERRIDES.items() if cfg.get("extended_timeout") is True
 )
-# Packages whose pinned third-party Git dependencies emit upstream warnings;
-# each sets `[leanOptions] warningAsError = true` in `lakefile.toml` so all
-# first-party modules still fail the build on any warning.
 THIRD_PARTY_WARNING_PACKAGES: frozenset[str] = frozenset(
-    {
-        "erdos/708-six",
-        "combinatorics/written-on-the-wall-133",
-    }
+    pkg
+    for pkg, cfg in _PKG_OVERRIDES.items()
+    if cfg.get("third_party_warnings") is True
 )
-# Heavy kernel-reduction modules that must be built sequentially before the
-# final `lake build` so 16 GiB CI runners do not OOM during parallel checking.
 SEQUENTIAL_PREBUILD_TARGETS: dict[str, tuple[str, ...]] = {
-    "combinatorics/union-closed-sets": (
-        "UCBound.CertCovChk",
-        "UCBound.CertFRChk1",
-        "UCBound.CertFRChk2",
-        "UCBound.CertFvChk1",
-        "UCBound.CertFvChk2",
-        "UCBound.CertFsimChk1",
-        "UCBound.CertFsimChk2",
-    ),
+    pkg: tuple(str(t) for t in cfg["prebuild_targets"])
+    for pkg, cfg in _PKG_OVERRIDES.items()
+    if cfg.get("prebuild_targets")
 }
-# Standalone Lean files intentionally excluded from the package library
-# (e.g., axiom-wrapping entrypoints) that CI must still typecheck strictly.
 EXTRA_LEAN_CHECK_FILES: dict[str, tuple[str, ...]] = {
-    "combinatorics/queen-domination-48/sat": ("Certified48.lean",),
+    pkg: tuple(str(f) for f in cfg["extra_check_files"])
+    for pkg, cfg in _PKG_OVERRIDES.items()
+    if cfg.get("extra_check_files")
 }
+FRESH_LEANCHECKER_ROOTS: dict[str, tuple[str, ...]] = {
+    pkg: tuple(str(r) for r in cfg["fresh_leanchecker_roots"])
+    for pkg, cfg in _PKG_OVERRIDES.items()
+    if cfg.get("fresh_leanchecker_roots")
+}
+
 CI_TRIGGER_PATHS: tuple[str, ...] = (
+    ".github/actions/build-lean-package/",
     ".github/workflows/ci.yml",
     ".github/workflows/lean-full.yml",
     "scripts/ci/",
@@ -88,6 +88,7 @@ NON_LEAN_SUFFIXES: tuple[str, ...] = (
     ".patch",
     ".gp",
     ".weights",
+    ".tsv",
     ".gz",
 )
 NON_LEAN_FILENAMES: frozenset[str] = frozenset(
@@ -98,6 +99,7 @@ NON_LEAN_FILENAMES: frozenset[str] = frozenset(
         "CC-BY-4.0.txt",
         "SHA256SUMS",
         "deletions.txt",
+        "n19-projection-columns.txt",
     }
 )
 ZERO_SHA = "0" * 40
@@ -116,6 +118,7 @@ class LeanPackage:
     default_targets: tuple[str, ...]
     prebuild_targets: tuple[str, ...]
     extra_check_files: tuple[str, ...]
+    fresh_leanchecker_roots: tuple[str, ...]
     lib_roots: tuple[str, ...]
 
 
@@ -195,6 +198,7 @@ def _load_package(repo_root: Path, pkg_rel: str) -> LeanPackage:
         default_targets=default_targets,
         prebuild_targets=SEQUENTIAL_PREBUILD_TARGETS.get(pkg_rel, ()),
         extra_check_files=EXTRA_LEAN_CHECK_FILES.get(pkg_rel, ()),
+        fresh_leanchecker_roots=FRESH_LEANCHECKER_ROOTS.get(pkg_rel, ()),
         lib_roots=_extract_lib_roots(lakefile_data),
     )
 
@@ -252,10 +256,7 @@ def discover_packages(
         dirs[:] = sorted(
             d
             for d in dirs
-            if d not in EXCLUDED_ROOT_DIRS
-            and d != ".lake"
-            and d != "__pycache__"
-            and not (rel_dir == Path() and d in EXCLUDED_ROOT_DIRS)
+            if d not in EXCLUDED_ROOT_DIRS and d != ".lake" and d != "__pycache__"
         )
         if "lean-toolchain" not in files or "lakefile.toml" not in files:
             continue
@@ -451,16 +452,15 @@ def run_build(
     if pkg.uses_mathlib_cache:
         _run_cmd(["lake", "exe", "cache", "get"], cwd=pkg_dir)
 
-    if pkg.path in THIRD_PARTY_WARNING_PACKAGES:
-        if not pkg.warning_as_error:
-            msg = (
-                f"{pkg.path}/lakefile.toml must set "
-                "`[leanOptions] warningAsError = true`"
-            )
-            raise SystemExit(msg)
-        build_prefix = ["lake", "build"]
-    else:
-        build_prefix = ["lake", "--wfail", "build"]
+    if not pkg.warning_as_error:
+        msg = f"{pkg.path}/lakefile.toml must set `[leanOptions] warningAsError = true`"
+        raise SystemExit(msg)
+
+    build_prefix = (
+        ["lake", "build"]
+        if pkg.path in THIRD_PARTY_WARNING_PACKAGES
+        else ["lake", "--wfail", "build"]
+    )
 
     for target in pkg.prebuild_targets:
         _run_cmd([*build_prefix, target], cwd=pkg_dir)
@@ -472,10 +472,9 @@ def run_build(
             ["lake", "env", "lean", "-DwarningAsError=true", extra_file], cwd=pkg_dir
         )
 
-    if run_leanchecker and pkg.path == "erdos/64-power-of-two-cycles":
-        # Lean 4.36 segfaults during the per-module replay. Erdos64 imports
-        # the entire package, so a fresh replay checks all its declarations.
-        _run_cmd(["lake", "env", "leanchecker", "--fresh", "Erdos64"], cwd=pkg_dir)
+    if run_leanchecker and pkg.fresh_leanchecker_roots:
+        for root in pkg.fresh_leanchecker_roots:
+            _run_cmd(["lake", "env", "leanchecker", "--fresh", root], cwd=pkg_dir)
     elif run_leanchecker and not pkg.heavy and pkg.lib_roots:
         _run_leanchecker(pkg_dir, pkg.lib_roots)
 

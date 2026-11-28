@@ -38,7 +38,7 @@ $$
 H(m)\le 2(1+\lfloor\log_2m\rfloor)^2h(m).
 $$
 
-Lean checks the claim for both three and four terms. [ShortLift.lean](ShortLift.lean)
+Lean checks the claim for both three and four terms. [ShortLift.lean](src/ShortLift.lean)
 
 **2. Repeat the coloring on digits.** Color each integer in $[0,m^k)$
 by the tuple of cyclic colors of its $k$ base-$m$ digits. For a progression
@@ -57,7 +57,7 @@ take the largest odd $m\le N$. By step 1 and the definition of $\alpha$,
 $m^\alpha\le H(m)\le 2(1+\lfloor\log_2m\rfloor)^2h(N)$.
 Here $m\ge N-1$, and the logarithm of the extra factor is
 $O(\log\log N)$. Dividing by $\log N$ proves that the lower limit is
-at least $\alpha$. This proves convergence. [Lean theorem](GrowthLimit.lean)
+at least $\alpha$. This proves convergence. [Lean theorem](src/GrowthLimit.lean)
 
 In particular, $h(N)=N^{\alpha+o(1)}$ with $0\le\alpha\le1/4$.
 The upper endpoint follows from Shi and Dong. The value of $\alpha$ is
@@ -112,13 +112,13 @@ denote equalities within pairs, and may themselves agree.
 In each case an ordinary four-term progression has at most two of the old
 colors, contradicting the initial coloring. The cyclic step may be
 noninvertible modulo $m$. The proof only needs it to be nonzero.
-Lean checks the transfer for all odd moduli. [CyclicTransfer.lean](CyclicTransfer.lean)
+Lean checks the transfer for all odd moduli. [CyclicTransfer.lean](src/CyclicTransfer.lean)
 
 Using $12$ in place of the logarithmic factor gives the pointwise bound
 $h(N)\ge(N-1)^\alpha/12$ for $N\ge2$. The digit argument also gives
 $H(mn)\le H(m)H(n)$ for odd $m,n$, by writing $x=r+mq$ and pairing the
-cyclic colors of $r$ and $q$. [Cyclic products](CyclicProduct.lean),
-[minima](PaletteMinima.lean), [formal limit and pointwise bound](GrowthLimit.lean)
+cyclic colors of $r$ and $q$. [Cyclic products](src/CyclicProduct.lean),
+[minima](src/PaletteMinima.lean), [formal limit and pointwise bound](src/GrowthLimit.lean)
 
 An unconditional lower bound comes from three-term progressions. Put
 $M=\lfloor 2N/3\rfloor$. Any monochromatic $a,a+d,a+2d$ in $[0,M)$
@@ -217,7 +217,7 @@ three. Equal endpoint labels force both into bin $j$. All four successive
 representatives therefore form an ordinary progression. The factor three
 is sharp for comparing $S$ and $s$, since $S(3)=3$ and $s(3)=1$.
 [Shi and Dong, Lemma 2.1](https://arxiv.org/html/2607.20752v2#S2),
-[Lean transfer](SymmetricTransfer.lean), [formal minima and equality case](SymmetricMinima.lean)
+[Lean transfer](src/SymmetricTransfer.lean), [formal minima and equality case](src/SymmetricMinima.lean)
 
 The same argument relates $\alpha$ to colorings of vector spaces. For a
 prime $p>3$, let $b_p(t)$ be the symmetric-pattern minimum on
@@ -253,7 +253,7 @@ three-color search and eight words of length 69, forming four reversal
 classes. A cyclic word of length $m$ repeats to a valid interval word of
 length $3m$, so $m\le23$ for three colors. Testing all interval words
 of lengths 22 and 23 gives exactly the 22 normalized rotations at length
-22 and none at length 23. [Exhaustive verifier](symmetric_bases.cpp)
+22 and none at length 23. [Exhaustive verifier](scripts/symmetric_bases.cpp)
 
 ### Using the cubic construction on the last two digits
 
@@ -336,7 +336,7 @@ restrict. Optimizing $M$ for $Q=p^2$ as above gives the displayed bound
 since $\log Q=\tfrac12\log N+O(1)$. The executable implementation checks
 every potentially failing progression in the chosen finite cyclic group
 and separately checks the cubic calculation for all scalar slopes.
-[Construction and verifier](verify_growth.py)
+[Construction and verifier](scripts/verify_growth.py)
 
 There is also a limitation on polynomial colorings over the field. For
 $p>3$, suppose the colors on $\mathbb F_p^n$ are the tuples of values of
@@ -360,15 +360,15 @@ $\lceil n/4\rceil$. This counts polynomial coordinates in the palette.
 
 | Result | Headline finding | Verification |
 | --- | --- | --- |
-| **Proper subsets of $[78]$** | Every proper subset admits seven colors. Every single deletion requires **exactly seven**. | [Lean upper bound](Deletions.lean), [words](colorings.txt), [six-color exclusion](puncture71.cpp), [case enumeration and coverage](puncture78.py) |
-| **Arbitrary families of progressions** | Every family of at most 330 of the 975 progressions can be satisfied simultaneously with seven colors. | [Lean theorem](ProgressionFamilies.lean), [integer verifier](verify_progression_families.py), [weighted witness words](progression_families.txt) |
-| **Omitting a common difference** | For 24 of the 25 possible differences, omitting that difference permits a seven-coloring of all 78 positions. The remaining case is difference 24. | [Lean theorem](Deletions.lean), [24 witness words](difference_colorings.txt) |
-| **Periodic 7-colorings** | Max length with period $\le 40$ is **69**; any valid 7-coloring of $[78]$ has period **$\ge 54$** | [Small-period search](periodic_coloring.cpp), [larger-period search](period_cliques.cpp) |
-| **A contiguous cyclically valid 23-block** | The largest seven-colorable interval containing any such block has length **73**. There are 76 extremal words up to reversal and renaming. | [Cyclic census and unrestricted interval extensions](cyclic_block.cpp) |
-| **Every single deletion of $[54]$** | The remaining 53 points require **exactly six** colors. The full interval requires seven. | [Lean upper bound](Critical54.lean), [20 words](six_color_punctures.txt), [two lower-bound searches](puncture54.cpp) |
-| **Edit distance from near-solutions** | Every valid 7-coloring of $[78]$ differs from Canli's extended 77-word in **$\ge 21$ positions** (and from 281 extended deletion witnesses in **$\ge 15$ positions**), even up to permuting color names | Compiled C++20 branch-and-bound search ([repair.cpp](repair.cpp)) |
-| **Color multiplicities on $[78]$** | With any palette, one color occupies at most 17 positions and two occupy at most 31. With seven colors the two largest occupy at most 30. | [Class bounds and completion verifier](class_bounds.cpp) |
-| **Reversal up to renaming colors** | The largest even length is 74 and the largest odd length is 71. At 71 there are three colorings up to renaming. | [SAT encoding, witness checks and enumeration](reflection.py) |
+| **Proper subsets of $[78]$** | Every proper subset admits seven colors. Every single deletion requires **exactly seven**. | [Lean upper bound](src/Deletions.lean), [words](data/colorings.txt), [six-color exclusion](scripts/puncture71.cpp), [case enumeration and coverage](scripts/puncture78.py) |
+| **Arbitrary families of progressions** | Every family of at most 330 of the 975 progressions can be satisfied simultaneously with seven colors. | [Lean theorem](src/ProgressionFamilies.lean), [integer verifier](scripts/verify_progression_families.py), [weighted witness words](data/progression_families.txt) |
+| **Omitting a common difference** | For 24 of the 25 possible differences, omitting that difference permits a seven-coloring of all 78 positions. The remaining case is difference 24. | [Lean theorem](src/Deletions.lean), [24 witness words](data/difference_colorings.txt) |
+| **Periodic 7-colorings** | Max length with period $\le 40$ is **69**; any valid 7-coloring of $[78]$ has period **$\ge 54$** | [Small-period search](scripts/periodic_coloring.cpp), [larger-period search](scripts/period_cliques.cpp) |
+| **A contiguous cyclically valid 23-block** | The largest seven-colorable interval containing any such block has length **73**. There are 76 extremal words up to reversal and renaming. | [Cyclic census and unrestricted interval extensions](scripts/cyclic_block.cpp) |
+| **Every single deletion of $[54]$** | The remaining 53 points require **exactly six** colors. The full interval requires seven. | [Lean upper bound](src/Critical54.lean), [20 words](data/six_color_punctures.txt), [two lower-bound searches](scripts/puncture54.cpp) |
+| **Edit distance from near-solutions** | Every valid 7-coloring of $[78]$ differs from Canli's extended 77-word in **$\ge 21$ positions** (and from 281 extended deletion witnesses in **$\ge 15$ positions**), even up to permuting color names | Compiled C++20 branch-and-bound search ([scripts/repair.cpp](scripts/repair.cpp)) |
+| **Color multiplicities on $[78]$** | With any palette, one color occupies at most 17 positions and two occupy at most 31. With seven colors the two largest occupy at most 30. | [Class bounds and completion verifier](scripts/class_bounds.cpp) |
+| **Reversal up to renaming colors** | The largest even length is 74 and the largest odd length is 71. At 71 there are three colorings up to renaming. | [SAT encoding, witness checks and enumeration](scripts/reflection.py) |
 
 ---
 
@@ -385,15 +385,15 @@ least two members.
 
 It is enough to check the 78 single-deletion sets $[78] \setminus \{i\}$ ($1 \le i \le 78$). Given any smaller proper subset $S$, pick any element $i \notin S$ and restrict a valid 7-coloring of $[78] \setminus \{i\}$ to $S$; every 4-AP inside $S$ was already valid before restricting.
 
-Rather than storing 78 separate colorings, the certificate in [colorings.txt](colorings.txt) uses just **31 words** of length 78 over the digits `0` through `6`:
+Rather than storing 78 separate colorings, the certificate in [data/colorings.txt](data/colorings.txt) uses just **31 words** of length 78 over the digits `0` through `6`:
 
 1. Read each word both forward and reversed (reversing preserves all 4-APs).
 2. In each orientation, check all $\sum_{d=1}^{25} (78 - 3d) = \mathbf{975}$ four-term arithmetic progressions in $[78]$ and collect the failing ones (those with fewer than 3 colors).
 3. A word certifies the deletion of position $i$ if and only if **every failing progression contains $i$** — so removing $i$ eliminates every violation simultaneously.
 
-For every one of the 78 positions $i$, [verify_deletions.py](verify_deletions.py) finds a certifying word (the choice of word may depend on $i$).
+For every one of the 78 positions $i$, [scripts/verify_deletions.py](scripts/verify_deletions.py) finds a certifying word (the choice of word may depend on $i$).
 
-**Lean 4 formalization:** Lean's kernel independently checks these witnesses and proves the restriction argument in [Deletions.lean](Deletions.lean). The formal theorem `Erdos160.proper_subset_colorable` takes any proper subset of $[78]$ and returns a valid coloring into `Fin 7`.
+**Lean 4 formalization:** Lean's kernel independently checks these witnesses and proves the restriction argument in [Deletions.lean](src/Deletions.lean). The formal theorem `Erdos160.proper_subset_colorable` takes any proper subset of $[78]$ and returns a valid coloring into `Fin 7`.
 
 For the matching lower bound, let $B=[74]\setminus\{25,30,35\}$. A
 six-coloring of $B$ would induce one of 17,855 possible equality patterns
@@ -411,24 +411,24 @@ length 54, which already requires seven colors. For $25\le i\le39$, one
 of $B,B+1,\ldots,B+4$ omits $i$, since their omitted positions in the
 middle cover $\{25,\ldots,39\}$. Reflection gives the same conclusion for
 $40\le i\le54$. This proves the lower bound at every deletion.
-[Exhaustive solver](puncture71.cpp), [case enumeration and embedding check](puncture78.py),
+[Exhaustive solver](scripts/puncture71.cpp), [case enumeration and embedding check](scripts/puncture78.py),
 [Schluer's exclusion on 54 positions](https://github.com/scottschluer/erdos160/tree/c5745c8e359e4f0602382c18bc512c0e9559207b/results/erdos160-small-values)
 
 ### How many progressions could force eight colors?
 
 Every family of **at most 330** four-term progressions in $[78]$ admits a seven-coloring in which each selected progression sees at least three colors. This applies even when the family covers all 78 positions and uses all 25 common differences.
 
-The certificate lists seven-color words with positive integer weights. Include each word and its reversal. Let $T$ be their total weight and let $L$ be the largest, over the 975 progressions, of the weight of words failing that progression. A family of $m$ progressions can rule out words of combined weight at most $mL$. If $mL<T$, at least one word satisfies the whole family. For the 439 certificate rows, $T=33{,}015{,}130$ and $L=100{,}002$. Since $330L=33{,}000{,}660<T$, every 330 progressions admit a common seven-coloring. Any collection that forces eight colors would therefore need at least 331 progressions. The Python verifier computes both integers directly. Lean proves the weighted union bound and uses `native_decide` to audit the concrete words. [Formal theorem](ProgressionFamilies.lean), [witness weights](progression_families.txt), [verifier](verify_progression_families.py)
+The certificate lists seven-color words with positive integer weights. Include each word and its reversal. Let $T$ be their total weight and let $L$ be the largest, over the 975 progressions, of the weight of words failing that progression. A family of $m$ progressions can rule out words of combined weight at most $mL$. If $mL<T$, at least one word satisfies the whole family. For the 439 certificate rows, $T=33{,}015{,}130$ and $L=100{,}002$. Since $330L=33{,}000{,}660<T$, every 330 progressions admit a common seven-coloring. Any collection that forces eight colors would therefore need at least 331 progressions. The Python verifier computes both integers directly. Lean proves the weighted union bound and uses `native_decide` to audit the concrete words. [Formal theorem](src/ProgressionFamilies.lean), [witness weights](data/progression_families.txt), [verifier](scripts/verify_progression_families.py)
 
 ### Omitting one common difference
 
-On all 78 positions, for each $d$ in $\{1,\ldots,25\}\setminus\{24\}$ there is a seven-coloring whose failing progressions all have difference $d$. The coloring can depend on $d$. The kernel enumerates all 975 progressions for each word. In particular, any family using at most 23 distinct differences can be seven-colored. Thus any family of progressions that forces eight colors must contain a progression of each of those 24 differences. Difference 24 remains unclassified. [Witness words](difference_colorings.txt), [Lean theorem `omit_difference_colorable`](Deletions.lean)
+On all 78 positions, for each $d$ in $\{1,\ldots,25\}\setminus\{24\}$ there is a seven-coloring whose failing progressions all have difference $d$. The coloring can depend on $d$. The kernel enumerates all 975 progressions for each word. In particular, any family using at most 23 distinct differences can be seven-colored. Thus any family of progressions that forces eight colors must contain a progression of each of those 24 differences. Difference 24 remains unclassified. [Witness words](data/difference_colorings.txt), [Lean theorem `omit_difference_colorable`](src/Deletions.lean)
 
 ### Extending the deletion witnesses
 
 For each single deletion there is a certified coloring with this further property. **Any valid seven-coloring of the full interval must split at least five of its seven color classes.** A class splits when two positions that had the same color receive different colors in the full coloring.
 
-For each of the 29 words that certifies a single deletion, leave every position whose deletion it certifies unrestricted. Among the remaining positions, the union of any two classes contains three points of a four-term progression. Thus two classes that stay monochromatic must take different colors. Fix the colors of any three classes up to renaming, then search every assignment consistent with those choices. All 1,015 triples are impossible. Reflection gives the result for the reversed words. [Class-extension verifier](class_extensions.cpp)
+For each of the 29 words that certifies a single deletion, leave every position whose deletion it certifies unrestricted. Among the remaining positions, the union of any two classes contains three points of a four-term progression. Thus two classes that stay monochromatic must take different colors. Fix the colors of any three classes up to renaming, then search every assignment consistent with those choices. All 1,015 triples are impossible. Reflection gives the result for the reversed words. [Class-extension verifier](scripts/class_extensions.cpp)
 
 ### Single deletions at the six-color threshold
 
@@ -440,8 +440,8 @@ translate or reflected translate of $[36]$ or $[52]\setminus\{19,22,25\}$.
 Exhaustive searches exclude five colors on those two sets in 165,257 and
 723,191 nodes respectively. Together with the existing six-color exclusion
 for the full interval, this proves that $[54]$ is vertex-critical.
-[Lean upper bound](Critical54.lean), [words](six_color_punctures.txt),
-[lower-bound and coverage verifier](puncture54.cpp),
+[Lean upper bound](src/Critical54.lean), [words](data/six_color_punctures.txt),
+[lower-bound and coverage verifier](scripts/puncture54.cpp),
 [Schluer's full-interval exclusion](https://github.com/scottschluer/erdos160/tree/c5745c8e359e4f0602382c18bc512c0e9559207b/results/erdos160-small-values)
 
 ---
@@ -479,7 +479,7 @@ Because cyclic constraints are symmetric modulo $p$, they make the exhaustive se
 
 ### Exhaustive search over remaining odd periods
 
-[periodic_coloring.cpp](periodic_coloring.cpp) exhausts every remaining odd period in the table below:
+[scripts/periodic_coloring.cpp](scripts/periodic_coloring.cpp) exhausts every remaining odd period in the table below:
 
 | Length $N$ | Odd periods checked | Constraints used |
 | --- | --- | --- |
@@ -499,7 +499,7 @@ Because cyclic constraints are symmetric modulo $p$, they make the exhaustive se
 - The search selects **7 nonempty**, disjoint, pairwise-compatible classes covering all $p$ residues (restricting to exactly 7 nonempty classes is lossless, since splitting a color class into two colors never breaks validity).
 - To prune the search, classes are tried in decreasing order of size, pruning whenever the remaining classes are too small to cover the uncovered residues. For cyclic searches, symmetry fixes a largest class up to translation and multiplication by a unit modulo $p$; for interval searches, only reflection of the interval is used.
 
-For length 78, an additional search excludes periods 47, 49, 51, 52, 53 and 57. Periods 48 and 50 fail directly by taking step $p/2$. For each remaining period set $b=\lfloor(p-1)/7\rfloor$. Generate the admissible classes larger than $b$ and join two when they are disjoint and compatible. A partition must select a clique of such classes with total excess over $b$ of at least $p-7b$. For each candidate clique the verifier searches for an exact partition of the remaining residues by compatible classes. For period 47, 38,361 large classes produce just 368 candidate cliques with sufficient excess. None extends. [Larger-period verifier](period_cliques.cpp)
+For length 78, an additional search excludes periods 47, 49, 51, 52, 53 and 57. Periods 48 and 50 fail directly by taking step $p/2$. For each remaining period set $b=\lfloor(p-1)/7\rfloor$. Generate the admissible classes larger than $b$ and join two when they are disjoint and compatible. A partition must select a clique of such classes with total excess over $b$ of at least $p-7b$. For each candidate clique the verifier searches for an exact partition of the remaining residues by compatible classes. For period 47, 38,361 large classes produce just 368 candidate cliques with sufficient excess. None extends. [Larger-period verifier](scripts/period_cliques.cpp)
 
 Finally, restricting a periodic coloring of any interval of length $\ge 70$ to its first 70 positions shows no length $> 69$ can have period $\le 40$, establishing **69** as the exact maximum.
 
@@ -515,7 +515,7 @@ At length 73 the search gives 76 distinct whole words up to reversal and
 renaming. At length 74 all 13,156 placements up to reflection fail.
 Any longer interval containing a block has a length-74 subinterval
 containing that block. Thus the maximum possible length is **73**.
-[Census, explicit extremal word and extension search](cyclic_block.cpp)
+[Census, explicit extremal word and extension search](scripts/cyclic_block.cpp)
 
 ---
 
@@ -535,13 +535,13 @@ Notice that *every* choice of color at position 78 fails on this exact same prog
 
 Even if the color at position 78 is freely chosen, at least 20 entries of Canli's original 77-position word must change.
 
-Any full seven-coloring also **splits at least six of Canli's seven original color classes**. Indeed, if two original classes stayed monochromatic, they would have different colors, since their union contains three members of a progression. Enumerating all compatible supersets of those two classes, allowing either to acquire points from any other class or position 78, gives 430 cases across the 21 possible choices. An exact five-color completion search excludes each case. [Verifier](class_bounds.cpp)
+Any full seven-coloring also **splits at least six of Canli's seven original color classes**. Indeed, if two original classes stayed monochromatic, they would have different colors, since their union contains three members of a progression. Enumerating all compatible supersets of those two classes, allowing either to acquire points from any other class or position 78, gives 430 cases across the 21 possible choices. An exact five-color completion search excludes each case. [Verifier](scripts/class_bounds.cpp)
 
-Allowing the positions to shift gives a separate bound. After any relabeling of the colors, the longest common subsequence of Canli's 77-word and any valid 78-word has length at most **73**. For a common subsequence of length 74, the verifier chooses three omissions in the 77-word and four blanks in the 78-word, places the matched subsequence in order and checks every way to fill the blanks. All 42,836 placements that survive the early checks fail. [Ordered subsequence verifier](subsequence.cpp)
+Allowing the positions to shift gives a separate bound. After any relabeling of the colors, the longest common subsequence of Canli's 77-word and any valid 78-word has length at most **73**. For a common subsequence of length 74, the verifier chooses three omissions in the 77-word and four blanks in the 78-word, places the matched subsequence in order and checks every way to fill the blanks. All 42,836 placements that survive the early checks fail. [Ordered subsequence verifier](scripts/subsequence.cpp)
 
 ### How the exact radius-20 repair search works
 
-The branch-and-bound verifier ([repair.cpp](repair.cpp)) starts with all 78 positions marked "available for editing" and searches exhaustively for any valid coloring within edit budget $r = 20$:
+The branch-and-bound verifier ([scripts/repair.cpp](scripts/repair.cpp)) starts with all 78 positions marked "available for editing" and searches exhaustively for any valid coloring within edit budget $r = 20$:
 
 - **Must-hit sets (hitting-set constraints):** Every currently failing 4-AP forces an edit inside a specific subset of its positions:
   - If a failing progression has **three copies of one color** (a 3+1 failure), at least one of those **three** positions must change (recoloring only the odd position still leaves three identical colors, so at most 2 colors total). If all four positions agree, any three of them suffice for this constraint.
@@ -555,13 +555,13 @@ Because every edit within budget must hit every active constraint at some first 
 
 ### Edit distance from the 31 proper-subset witnesses
 
-Applying the same repair verifier to the proper-subset certificates yields a separate bound: start with the 31 length-78 words in [colorings.txt](colorings.txt) and try every possible color at each position whose deletion that word certifies. Identifying words up to permutations of the seven color names leaves **281 distinct words**; none has a valid repair within **14 edits** (every valid 7-coloring of $[78]$ is at distance $\ge 15$ from each of them, and reversing a word preserves this bound).
+Applying the same repair verifier to the proper-subset certificates yields a separate bound: start with the 31 length-78 words in [data/colorings.txt](data/colorings.txt) and try every possible color at each position whose deletion that word certifies. Identifying words up to permutations of the seven color names leaves **281 distinct words**; none has a valid repair within **14 edits** (every valid 7-coloring of $[78]$ is at distance $\ge 15$ from each of them, and reversing a word preserves this bound).
 
 ---
 
 ## How often each color can occur
 
-**On $[78]$ the largest possible color class has size 17, and the largest possible union of two color classes has size 31.** These are exact bounds when the palette may be arbitrarily large. There are 44 possible supports of size 17. No size-17 support is compatible with a size-15 support, and no two of the 25,631 size-16 supports are compatible. The verifier exhibits compatible classes of sizes 17 and 14 and gives each remaining position a fresh color. [Class verifier and witnesses](class_bounds.cpp)
+**On $[78]$ the largest possible color class has size 17, and the largest possible union of two color classes has size 31.** These are exact bounds when the palette may be arbitrarily large. There are 44 possible supports of size 17. No size-17 support is compatible with a size-15 support, and no two of the 25,631 size-16 supports are compatible. The verifier exhibits compatible classes of sizes 17 and 14 and gives each remaining position a fresh color. [Class verifier and witnesses](scripts/class_bounds.cpp)
 
 With seven colors the two largest classes together occupy **at most 30** positions. To check the stricter bound, fix two entire color classes, use the other five colors on the remaining positions and exhaust all completions. This excludes pairs of sizes $(17,14)$, $(17,13)$ and $(16,15)$. Excluding $(17,12)$ requires another 283,864 pairs up to reflection of the first support. Consequently, if a seven-coloring contains a class of size 17, its second-largest class has size exactly 11. The other six must cover 61 points, so at least one has size 11. The specific 17-set $\{1,2,5,6,15,17,26,27,31,34,58,62,65,67,73,75,78\}$ and its reflection are impossible: none of the 107,583 compatible 11-point classes extends. This leaves at most 42 possible size-17 supports.
 
@@ -592,9 +592,9 @@ The separate maxima for each involution on a palette of seven are as follows. Un
 
 For zero pairs a centered progression in a symmetric word has the pattern $A,B,B,A$. Such a progression exists from even length 4 and from odd length 7. The words `00` and `01210` realize lengths 2 and 5. For one pair the seven-color SAT checks give witnesses at 44 and 57 and exclude 46 and 59. Both the two- and three-pair cases have witnesses at 71 and 74.
 
-The verifier chooses the colors of one half and reads the other half using $\pi$. A four-tuple has at least three colors exactly when at most one of its six pairs has equal colors. The CNF imposes this condition on every progression. Names of fixed colors and names of transposed pairs are ordered by first use from the center outward. The first occurrence of a transposed pair also fixes its orientation. For the census, a blocking clause removes each verified half-word before the next solve. [Reflection verifier](reflection.py)
+The verifier chooses the colors of one half and reads the other half using $\pi$. A four-tuple has at least three colors exactly when at most one of its six pairs has equal colors. The CNF imposes this condition on every progression. Names of fixed colors and names of transposed pairs are ordered by first use from the center outward. The first occurrence of a transposed pair also fixes its orientation. For the census, a blocking clause removes each verified half-word before the next solve. [Reflection verifier](scripts/reflection.py)
 
-With an arbitrary palette and **at most one transposed pair**, the sharp maximum is 44 for even intervals and 65 for odd intervals. To see why this is a finite three-state problem, give each reflected pair that uses a fixed color its own fresh fixed color. Splitting these labels preserves validity. A half-position now has three choices, namely its private fixed label or one of the two exchanged labels. The checker finds witnesses at 44 and 65 and excludes 46 and 67 by exhaustive search. [Three-state verifier](one_transposition.py)
+With an arbitrary palette and **at most one transposed pair**, the sharp maximum is 44 for even intervals and 65 for odd intervals. To see why this is a finite three-state problem, give each reflected pair that uses a fixed color its own fresh fixed color. Splitting these labels preserves validity. A half-position now has three choices, namely its private fixed label or one of the two exchanged labels. The checker finds witnesses at 44 and 65 and excludes 46 and 67 by exhaustive search. [Three-state verifier](scripts/one_transposition.py)
 
 ## Reproduce
 
@@ -610,41 +610,41 @@ Run the commands below from this directory to replay the explicit colorings
 and finite searches with Python 3 and a C++20 compiler.
 
 ```sh
-python3 verify_deletions.py
-python3 verify_progression_families.py
-python3 verify_growth.py
-c++ -O3 -std=c++20 -Wall -Wextra -Werror -pedantic symmetric_bases.cpp -o /tmp/erdos160-symmetric
+python3 scripts/verify_deletions.py
+python3 scripts/verify_progression_families.py
+python3 scripts/verify_growth.py
+c++ -O3 -std=c++23 -Wall -Wextra -Werror -pedantic scripts/symmetric_bases.cpp -o /tmp/erdos160-symmetric
 /tmp/erdos160-symmetric
-c++ -O3 -std=c++20 -Wall -Wextra -Werror cyclic_block.cpp -o /tmp/erdos160-cyclic-block
+c++ -O3 -std=c++23 -Wall -Wextra -Werror scripts/cyclic_block.cpp -o /tmp/erdos160-cyclic-block
 /tmp/erdos160-cyclic-block
-c++ -O3 -std=c++20 -Wall -Wextra -Werror -pedantic puncture54.cpp -o /tmp/erdos160-puncture54
-/tmp/erdos160-puncture54 six_color_punctures.txt
-c++ -O3 -std=c++20 -Wall -Wextra -Werror -pedantic puncture71.cpp -o /tmp/erdos160-puncture71
+c++ -O3 -std=c++23 -Wall -Wextra -Werror -pedantic scripts/puncture54.cpp -o /tmp/erdos160-puncture54
+/tmp/erdos160-puncture54 data/six_color_punctures.txt
+c++ -O3 -std=c++23 -Wall -Wextra -Werror -pedantic scripts/puncture71.cpp -o /tmp/erdos160-puncture71
 checkpoint_dir=$(mktemp -d)
-python3 puncture78.py --solver /tmp/erdos160-puncture71 --jobs 3 --checkpoint "$checkpoint_dir"
-c++ -O3 -std=c++20 -Wall -Wextra -Werror -pedantic class_extensions.cpp -o /tmp/erdos160-classes
-/tmp/erdos160-classes colorings.txt
-c++ -O3 -std=c++20 -Wall -Wextra -Werror -pedantic class_bounds.cpp -o /tmp/erdos160-class-bounds
+python3 scripts/puncture78.py --solver /tmp/erdos160-puncture71 --jobs 3 --checkpoint "$checkpoint_dir"
+c++ -O3 -std=c++23 -Wall -Wextra -Werror -pedantic scripts/class_extensions.cpp -o /tmp/erdos160-classes
+/tmp/erdos160-classes data/colorings.txt
+c++ -O3 -std=c++23 -Wall -Wextra -Werror -pedantic scripts/class_bounds.cpp -o /tmp/erdos160-class-bounds
 /tmp/erdos160-class-bounds
-c++ -O3 -std=c++20 -Wall -Wextra -Werror -pedantic subsequence.cpp -o /tmp/erdos160-subsequence
+c++ -O3 -std=c++23 -Wall -Wextra -Werror -pedantic scripts/subsequence.cpp -o /tmp/erdos160-subsequence
 /tmp/erdos160-subsequence 3
-python3 one_transposition.py
-for t in 0 1 2 3; do python3 reflection.py 71 "$t" --all; python3 reflection.py 73 "$t"; done
-for n in 44 46 57 59; do python3 reflection.py "$n" 1; done
-for t in 2 3; do python3 reflection.py 74 "$t"; done
-for t in 2 3; do python3 reflection.py 76 "$t"; python3 reflection.py 78 "$t"; done
-c++ -O3 -std=c++20 -Wall -Wextra -Werror -pedantic periodic_coloring.cpp -o /tmp/erdos160-periods
+python3 scripts/one_transposition.py
+for t in 0 1 2 3; do python3 scripts/reflection.py 71 "$t" --all; python3 scripts/reflection.py 73 "$t"; done
+for n in 44 46 57 59; do python3 scripts/reflection.py "$n" 1; done
+for t in 2 3; do python3 scripts/reflection.py 74 "$t"; done
+for t in 2 3; do python3 scripts/reflection.py 76 "$t"; python3 scripts/reflection.py 78 "$t"; done
+c++ -O3 -std=c++23 -Wall -Wextra -Werror -pedantic scripts/periodic_coloring.cpp -o /tmp/erdos160-periods
 /tmp/erdos160-periods
-c++ -O3 -march=native -std=c++20 period_cliques.cpp -o /tmp/erdos160-period-cliques
+c++ -O3 -march=native -std=c++23 scripts/period_cliques.cpp -o /tmp/erdos160-period-cliques
 for p in 47 49 51 52 53 57; do /tmp/erdos160-period-cliques "$p"; done
-c++ -O3 -std=c++20 -Wall -Wextra -Werror -pedantic repair.cpp -o /tmp/erdos160-repair
+c++ -O3 -std=c++23 -Wall -Wextra -Werror -pedantic scripts/repair.cpp -o /tmp/erdos160-repair
 /tmp/erdos160-repair 20
-python3 verify_deletions.py --check-repairs /tmp/erdos160-repair --radius 14
+python3 scripts/verify_deletions.py --check-repairs /tmp/erdos160-repair --radius 14
 ```
 
 ### Trust boundaries and notes
 
-- The proper-subset theorem (`Erdos160.proper_subset_colorable`) is verified inside Lean 4's kernel ([Deletions.lean](Deletions.lean)) and cross-checked in Python ([verify_deletions.py](verify_deletions.py)).
+- The proper-subset theorem (`Erdos160.proper_subset_colorable`) is verified inside Lean 4's kernel ([Deletions.lean](src/Deletions.lean)) and cross-checked in Python ([scripts/verify_deletions.py](scripts/verify_deletions.py)).
 - The six-color exclusion for single deletions from $[78]$ uses the compiled puncture solver. A fresh checkpoint directory runs every solver case. Reuse the directory to resume an interrupted run.
 - The class-extension exclusions, periodic exclusions and edit-distance lower bounds rely on compiled C++20 exhaustive checks running outside Lean. The periodic verifier also checks the length-69 positive witness; to test a single period and length directly (for example, period 41 on $[78]$), run `/tmp/erdos160-periods 41 78`.
 - The reflection census at lengths 71 and 73 was also replayed using CaDiCaL 2.1.2 with internal checking. The script accepts an external binary through `--solver` and can export the CNF through `--dimacs`. The arbitrary-palette one-transposition proof uses a separate Python constraint search.

@@ -1,6 +1,10 @@
-name = "arctanSum"
+name = "arctangent_sum"
 version = "0.1.0"
+srcDir = "src"
 defaultTargets = ["ArctanSum"]
+
+[leanOptions]
+warningAsError = true
 
 [[require]]
 name = "mathlib"

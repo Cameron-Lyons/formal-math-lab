@@ -1,6 +1,10 @@
-name = "bookramsey"
+name = "book_ramsey"
 version = "0.1.0"
+srcDir = "src"
 defaultTargets = ["BookRamsey"]
+
+[leanOptions]
+warningAsError = true
 
 [[lean_lib]]
 name = "BookRamsey"

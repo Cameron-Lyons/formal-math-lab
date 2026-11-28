@@ -26,11 +26,10 @@ import time
 from multiprocessing import Pool
 from typing import Any
 
+from . import enc, geom
+from .geom import case_of, dominated
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-import enc  # noqa: E402
-import geom  # noqa: E402
-from geom import case_of, dominated  # noqa: E402
 
 CAD = os.path.join(HERE, "..", "..", "tools", "cadical")
 DRAT = os.path.join(HERE, "..", "..", "tools", "drat-trim")

@@ -1,5 +1,5 @@
 import Laws
-import E670.Cubes
+import Order10Sat.Cubes
 
 /-!
 # Equation 677 on ten elements
@@ -11,15 +11,15 @@ A ten-element table that obeys Equation 677 can be renamed so that
 
 `formula` lists clauses that hold in every such table; `sat_formula` proves this.
 
-The renaming, the table encoding and the case-by-case refutation come from the Equation 670
-project, which treats the same kind of table.
+The renaming, the table encoding and the case-by-case refutation come from the shared
+`etp/common` (`Order10Sat`) package.
 -/
 
 namespace Ten
 
-open E670
+open Order10Sat
 -- Re-export `Refutes` so the generated `Ten.Part.*` modules can refer to it unqualified.
-export E670 (Refutes)
+export Order10Sat (Refutes)
 
 variable {op : Op}
 

@@ -10,8 +10,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from verify.replay import replay
+from ..verify.replay import replay
 
 
 def validate(residuals: Iterable[str], certificates: Iterable[str]) -> None:

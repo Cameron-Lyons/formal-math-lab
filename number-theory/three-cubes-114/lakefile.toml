@@ -1,6 +1,10 @@
 name = "three_cubes_114"
 version = "0.1.0"
+srcDir = "src"
 defaultTargets = ["CubeSearch"]
+
+[leanOptions]
+warningAsError = true
 
 [[require]]
 name = "mathlib"

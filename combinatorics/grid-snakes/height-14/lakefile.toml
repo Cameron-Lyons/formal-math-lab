@@ -1,0 +1,10 @@
+name = "grid_snakes_height_14"
+version = "0.1.0"
+defaultTargets = ["Height14"]
+
+[leanOptions]
+warningAsError = true
+precompileModules = true
+
+[[lean_lib]]
+name = "Height14"

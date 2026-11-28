@@ -1,6 +1,10 @@
-name = "grid75"
+name = "no_three_in_line_75"
 version = "0.1.0"
+srcDir = "src"
 defaultTargets = ["Grid75Results"]
+
+[leanOptions]
+warningAsError = true
 
 [[lean_lib]]
 name = "Grid75Results"

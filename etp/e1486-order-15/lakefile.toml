@@ -1,6 +1,9 @@
-name = "e1486_simple"
+name = "etp_e1486"
 version = "0.1.0"
 defaultTargets = ["Simple"]
+
+[leanOptions]
+warningAsError = true
 
 [[lean_lib]]
 name = "E1486"

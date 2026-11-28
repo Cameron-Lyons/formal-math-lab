@@ -2,6 +2,9 @@ name = "integer_cubic"
 version = "0.1.0"
 defaultTargets = ["IntegerCubic", "boundedSearch", "SmallCubic"]
 
+[leanOptions]
+warningAsError = true
+
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
@@ -27,8 +30,8 @@ roots = [
   "QuadraticIntegers", "TangentArithmetic", "PolynomialGraph", "PellDegreeRatio",
   "QuarticReflection", "SexticBoundary", "WitnessSearch", "WitnessTangent",
   "MixedPellAmplification", "TwoPointDegree", "TwoPointMarkedPolynomial",
-  "TwoPointPrimaryTwo", "TwoPointAlternateTwo", "two_point_alternate_two",
-  "two_point_alternate", "TwoPointHeight", "TwoPointBalanced",
+  "TwoPointPrimaryTwo", "TwoPointAlternateTwo", "TwoPointIntegralTwo",
+  "TwoPointBadSeven", "TwoPointHeight", "TwoPointBalanced",
   "QuarticPullbackDescent", "OneMarkLocalTwo", "OneMarkLocalThree",
   "ReflectedOrdinate", "SecantOrbit", "QuinticFactor", "QuinticSquareObstruction",
 ]

@@ -2,14 +2,18 @@
 name = "formal-math-lab"
 version = "0.1.0"
 requires-python = ">=3.15"
-dependencies = [
-    "python-flint>=0.9.0",
-]
+dependencies = []
 
 [dependency-groups]
 dev = [
     "ruff>=0.17.6",
     "ty>=0.0.111",
+]
+flint = [
+    "python-flint>=0.9.0",
+]
+sat = [
+    "python-sat>=1.9.dev25",
 ]
 
 [tool.uv]
@@ -56,8 +60,8 @@ docstring-code-format = true
 [tool.ty.environment]
 python-version = "3.15"
 extra-paths = [
-    "combinatorics/queen-domination-48/sat/code/frame",
-    "combinatorics/three-stacks/evidence",
+    "combinatorics/queen-domination-48/sat",
+    "combinatorics/three-stacks",
 ]
 
 [tool.ty.terminal]

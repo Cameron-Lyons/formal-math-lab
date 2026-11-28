@@ -67,7 +67,7 @@ Hence no 24-queen dominating set exists, and $\gamma(Q_{48}) = 25$.
 
 ## Verification and trust boundary
 
-Note that this folder verifies $\gamma(Q_{48}) = 25$ via a **compiled Lean 4 executable** performing the exhaustive case enumeration above rather than a kernel-checked proof term. (For a separate proof whose reduction and CNF encoding are kernel-checked and whose SAT refutations are verified by a proof-carrying LRAT checker, see [queen-domination-48-sat](../sat/).)
+Note that this folder verifies $\gamma(Q_{48}) = 25$ via a **compiled Lean 4 executable** performing the exhaustive case enumeration above rather than a kernel-checked proof term. (For a separate proof whose reduction and CNF encoding are kernel-checked and whose SAT refutations are verified by a proof-carrying LRAT checker, see [the SAT-certified proof](../sat/).)
 
 Run from this directory with the pinned Lean 4.36.0 toolchain (stdlib only):
 

@@ -1,6 +1,8 @@
-{"version": "1.3.0",
+{
+ "version": "1.3.0",
  "packagesDir": ".lake/packages",
  "packages": [],
- "name": "grid75",
+ "name": "no_three_in_line_75",
  "lakeDir": ".lake",
- "fixedToolchain": false}
+ "fixedToolchain": false
+}

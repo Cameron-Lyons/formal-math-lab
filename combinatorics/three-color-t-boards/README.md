@@ -13,15 +13,15 @@ Qiyuan Ma (`10.5281/zenodo.23631079`, v1.0, 25 October 2026) proved that valid b
 
 The Lean 4 proofs in this folder establish dramatically larger lower bounds together with a global symmetry theorem:
 
-* **At least 45,083,592 distinct valid labeled boards** (3,756,966 disjoint orbits of size 12 under the 6 color permutations and horizontal reflection), verified in `TBoards.at_least_45083592` ([SplicePalCertificates.lean](SplicePalCertificates.lean)).
-* **A small, human-checkable standalone proof of $> 60$ boards**: 72 distinct valid boards from six explicit witnesses, plus a direct proof that board A lies outside all 60 published boards (`TBoards.Simple.problem_solved` in [SimpleProof.lean](SimpleProof.lean)).
-* **A global symmetry theorem**: *every* valid ternary T board — not merely the boards in our certificates — has a trivial stabilizer and therefore generates exactly 12 distinct valid images under color permutations and horizontal reflection (`TBoards.ExactSymmetry.stabilizer_trivial` in [ExactSymmetry.lean](ExactSymmetry.lean) and `TBoards.ExactOrbit.twelve_distinct_images` in [ExactOrbit.lean](ExactOrbit.lean)).
+* **At least 45,083,592 distinct valid labeled boards** (3,756,966 disjoint orbits of size 12 under the 6 color permutations and horizontal reflection), verified in `TBoards.at_least_45083592` ([SplicePalCertificates.lean](src/SplicePalCertificates.lean)).
+* **A small, human-checkable standalone proof of $> 60$ boards**: 72 distinct valid boards from six explicit witnesses, plus a direct proof that board A lies outside all 60 published boards (`TBoards.Simple.problem_solved` in [SimpleProof.lean](src/SimpleProof.lean)).
+* **A global symmetry theorem**: *every* valid ternary T board — not merely the boards in our certificates — has a trivial stabilizer and therefore generates exactly 12 distinct valid images under color permutations and horizontal reflection (`TBoards.ExactSymmetry.stabilizer_trivial` in [ExactSymmetry.lean](src/ExactSymmetry.lean) and `TBoards.ExactOrbit.twelve_distinct_images` in [ExactOrbit.lean](src/ExactOrbit.lean)).
 
 | Field | Summary |
 | --- | --- |
 | Problem | `(T, 3)`-prismatic coloring of the 100-cell ziggurat $Z_9$ (81 ordered T patterns), ternary de Bruijn polyominoes, Qiyuan Ma (`10.5281/zenodo.23631079`) |
 | Status | Lower bound $\ge 45{,}083{,}592$ labeled boards and global orbit-size-12 theorem proved in Lean 4. Exact total is still open. |
-| Main theorems | `TBoards.at_least_45083592` ([SplicePalCertificates.lean](SplicePalCertificates.lean)); `TBoards.Simple.problem_solved`, `at_least_72`, `more_than_60` ([SimpleProof.lean](SimpleProof.lean)); `TBoards.ExactSymmetry.stabilizer_trivial` ([ExactSymmetry.lean](ExactSymmetry.lean)); `TBoards.ExactOrbit.twelve_distinct_images` ([ExactOrbit.lean](ExactOrbit.lean)) |
+| Main theorems | `TBoards.at_least_45083592` ([SplicePalCertificates.lean](src/SplicePalCertificates.lean)); `TBoards.Simple.problem_solved`, `at_least_72`, `more_than_60` ([SimpleProof.lean](src/SimpleProof.lean)); `TBoards.ExactSymmetry.stabilizer_trivial` ([ExactSymmetry.lean](src/ExactSymmetry.lean)); `TBoards.ExactOrbit.twelve_distinct_images` ([ExactOrbit.lean](src/ExactOrbit.lean)) |
 | Verification | `lake build SimpleProof` (small proof); `lake build ExactSymmetry ExactOrbit` (global symmetry); `lake build SplicePalCertificates` (45,083,592 lower bound); Lean 4.36.0, stdlib only (kernel-checked) |
 | Prior art | Checked 22 November 2026: Qiyuan Ma v1.0 proved existence with 60 boards; no earlier proof of $> 60$ or $\ge 45{,}083{,}592$ boards was found (bounded search, not a claim of absolute priority). |
 
@@ -42,17 +42,17 @@ Fixing row 5 (11 cells, called the **pivot**) splits the remaining nine rows int
 
 ## Main lower bound: at least 45,083,592 boards
 
-There are at least **45,083,592** distinct valid labeled boards, forming **3,756,966** disjoint orbits under color permutation and horizontal reflection ([SplicePalCertificates.lean](SplicePalCertificates.lean)).
+There are at least **45,083,592** distinct valid labeled boards, forming **3,756,966** disjoint orbits under color permutation and horizontal reflection ([SplicePalCertificates.lean](src/SplicePalCertificates.lean)).
 
 ```sh
 lake build SplicePalCertificates
 ```
 
-The [exact-count theorems](EXACT_COUNT.md) document the kernel-checked global orbit-size-12 proof (`lake build ExactSymmetry ExactOrbit`), reduced marginal characterization and counterexample (`ExactMarginals`, `MarginalCounterexample`), modular/parity saturation (`ExactParity`), and $\mathbb{F}_3$ moment equivalence (`ExactNativeMoments`). The unrestricted ternary total is still unknown.
+The [exact-count theorems](exact-count.md) document the kernel-checked global orbit-size-12 proof (`lake build ExactSymmetry ExactOrbit`), reduced marginal characterization and counterexample (`ExactMarginals`, `MarginalCounterexample`), modular/parity saturation (`ExactParity`), and $\mathbb{F}_3$ moment equivalence (`ExactNativeMoments`). The unrestricted ternary total is still unknown.
 
 ## The six-board standalone proof (> 60 boards)
 
-[SimpleProof.lean](SimpleProof.lean) gives a short, completely self-contained kernel proof (`TBoards.Simple.at_least_72`, `TBoards.Simple.more_than_60`, and `TBoards.Simple.problem_solved`) that six explicit boards generate 72 distinct valid labeled boards and that board A lies outside all 60 published boards:
+[SimpleProof.lean](src/SimpleProof.lean) gives a short, completely self-contained kernel proof (`TBoards.Simple.at_least_72`, `TBoards.Simple.more_than_60`, and `TBoards.Simple.problem_solved`) that six explicit boards generate 72 distinct valid labeled boards and that board A lies outside all 60 published boards:
 
 ```lean
 MoreThanSixty ∧ Valid board0 ∧ board0 ∉ TBoards.published
@@ -66,4 +66,4 @@ lake build SimpleProof
 
 ## Source and attribution
 
-The original five published representatives reused in [BoardData.lean](BoardData.lean) come from Qiyuan Ma, *Explicit Three- and Four-Color Prismatic T-Tetrominoes*, version 1.0, 25 October 2026, [DOI 10.5281/zenodo.23631079](https://doi.org/10.5281/zenodo.23631079), licensed under CC-BY-4.0. Original attribution and license terms are kept under [sources/LICENSE_SCOPE.txt](sources/LICENSE_SCOPE.txt) and [sources/LICENSES/CC-BY-4.0.txt](sources/LICENSES/CC-BY-4.0.txt).
+The original five published representatives reused in [BoardData.lean](src/BoardData.lean) come from Qiyuan Ma, *Explicit Three- and Four-Color Prismatic T-Tetrominoes*, version 1.0, 25 October 2026, [DOI 10.5281/zenodo.23631079](https://doi.org/10.5281/zenodo.23631079), licensed under CC-BY-4.0. Original attribution and license terms are kept under [sources/LICENSE_SCOPE.txt](sources/LICENSE_SCOPE.txt) and [sources/LICENSES/CC-BY-4.0.txt](sources/LICENSES/CC-BY-4.0.txt).

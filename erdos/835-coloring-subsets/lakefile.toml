@@ -1,6 +1,10 @@
-name = "erdos835"
+name = "erdos_835"
 version = "0.1.0"
+srcDir = "src"
 defaultTargets = ["Erdos835"]
+
+[leanOptions]
+warningAsError = true
 
 [[require]]
 name = "mathlib"

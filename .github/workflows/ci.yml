@@ -47,11 +47,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Verify manifests, toolchains, README links, and proof hygiene
+      - name: Verify manifests, toolchains, README links, checksums, and proof hygiene
         run: python3 -m scripts.ci.check_repo
 
   python:
-    name: Python (Ruff, ty, tests)
+    name: Python (Ruff, ty, tests, verifiers)
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
@@ -63,19 +63,15 @@ jobs:
         with:
           enable-cache: true
       - name: Sync locked Python 3.15 environment
-        run: uv sync --locked --group dev
+        run: uv sync --locked --group dev --group flint --group sat
       - name: Lint Python with Ruff
         run: uv run --locked ruff check
       - name: Check Python formatting with Ruff
         run: uv run --locked ruff format --check
       - name: Type-check Python with ty
         run: uv run --locked ty check
-      - name: Run CI helper unit tests
-        run: uv run --locked python -m unittest discover -s scripts/ci -p 'test_*.py' -v
-      - name: Run problem unit tests
-        run: |
-          cd erdos/677-equal-lcms/search
-          uv run --locked python -m unittest test_height.py -v
+      - name: Run unit tests and fast verifiers
+        run: uv run --locked python -m scripts.ci.run_checks
 
   c-cpp:
     name: C23 and C++23 strict build
@@ -152,20 +148,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Free runner disk space for heavy certificate build
-        if: matrix.heavy
-        run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /usr/local/share/boost
-          df -h
-      - name: Install pinned Lean toolchain
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PKG: ${{ matrix.pkg }}
-        run: bash scripts/ci/install_elan.sh "$PKG"
-      - name: Build and verify Lean package
-        env:
-          PKG: ${{ matrix.pkg }}
-        run: python3 -m scripts.ci.packages build "$PKG" --leanchecker
+      - uses: ./.github/actions/build-lean-package
+        with:
+          pkg: ${{ matrix.pkg }}
+          heavy: ${{ matrix.heavy }}
+          leanchecker: 'true'
+          github-token: ${{ github.token }}
 
   required:
     name: CI passed

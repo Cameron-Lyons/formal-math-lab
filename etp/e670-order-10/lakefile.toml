@@ -1,6 +1,13 @@
-name = "e670_order10"
+name = "etp_e670"
 version = "0.1.0"
 defaultTargets = ["E670"]
+
+[leanOptions]
+warningAsError = true
+
+[[require]]
+name = "etp_common"
+path = "../common"
 
 [[lean_lib]]
 name = "E670"

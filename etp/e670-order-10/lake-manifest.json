@@ -1,6 +1,19 @@
-{"version": "1.3.0",
+{
+ "version": "1.3.0",
  "packagesDir": ".lake/packages",
- "packages": [],
- "name": "e670_order10",
+ "packages": [
+  {
+   "type": "path",
+   "scope": "",
+   "name": "etp_common",
+   "manifestFile": "lake-manifest.json",
+   "inherited": false,
+   "dir": "../common",
+   "copy": false,
+   "configFile": "lakefile.toml"
+  }
+ ],
+ "name": "etp_e670",
  "lakeDir": ".lake",
- "fixedToolchain": false}
+ "fixedToolchain": false
+}

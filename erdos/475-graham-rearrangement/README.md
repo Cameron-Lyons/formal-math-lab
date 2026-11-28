@@ -47,7 +47,7 @@ For each qualifying set, the program searches for a valid ordering and then inde
 The finite check is an exhaustive C++20 computation paired with the mathematical reductions above. Run from this directory with a C++20 compiler (OpenMP is optional):
 
 ~~~sh
-c++ -std=c++20 -O3 -march=native -fopenmp verify_reciprocal.cpp -o /tmp/graham41
+c++ -std=c++23 -O3 -march=native -fopenmp verify_reciprocal.cpp -o /tmp/graham41
 /tmp/graham41
 ~~~
 

@@ -1,6 +1,9 @@
-name = "union-closed-sets"
+name = "union_closed_sets"
 version = "0.1.0"
 defaultTargets = ["UCBound"]
+
+[leanOptions]
+warningAsError = true
 
 [[require]]
 name = "mathlib"

@@ -84,7 +84,7 @@ Reproducing the SAT refutations and certificate checks requires `zstd`, CaDiCaL,
 
 ```sh
 # about 10 CPU hours, 25 GB
-python3 -I code/frame/run_cases48.py 48 24 --jobs 6 --tl 1800 --out runs/d_48_24.jsonl
+python3 -m code.frame.run_cases48 48 24 --jobs 6 --tl 1800 --out runs/d_48_24.jsonl
 # about 55 CPU minutes
 cd lean-sat && lake build && cd ../lean-check && lake build
 python3 -I scripts/run_check.py 48 24 ../runs/d_48_24.jsonl.lrat --jobs 5 \

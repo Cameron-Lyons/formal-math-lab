@@ -1,0 +1,9 @@
+name = "etp_common"
+version = "0.1.0"
+defaultTargets = ["Order10Sat"]
+
+[leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "Order10Sat"

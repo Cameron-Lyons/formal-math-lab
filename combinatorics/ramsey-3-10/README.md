@@ -20,7 +20,7 @@ Separately, three external C++23 programs in [scripts/](scripts/) run exhaustive
 
 ### 1. Why Exoo's 39-vertex graph cannot be extended by one vertex
 
-Try attaching a 40th vertex $v$ to Exoo's 39-vertex graph. To avoid forming a triangle with $v$, no two neighbors of $v$ may be adjacent—meaning $v$'s neighborhood must be an independent set. Conversely, to avoid creating an independent 10-set with $v$, $v$ must have at least one neighbor inside *every* 9-vertex independent set of Exoo's graph. Lean checks ten explicit 9-vertex independent sets in Exoo's graph and proves that no triangle-free choice of neighbors for $v$ can hit all ten; at least one 9-set contains no neighbor of $v$, so adding $v$ to it yields an independent 10-set ([Extension.lean](Extension.lean)).
+Try attaching a 40th vertex $v$ to Exoo's 39-vertex graph. To avoid forming a triangle with $v$, no two neighbors of $v$ may be adjacent—meaning $v$'s neighborhood must be an independent set. Conversely, to avoid creating an independent 10-set with $v$, $v$ must have at least one neighbor inside *every* 9-vertex independent set of Exoo's graph. Lean checks ten explicit 9-vertex independent sets in Exoo's graph and proves that no triangle-free choice of neighbors for $v$ can hit all ten; at least one 9-set contains no neighbor of $v$, so adding $v$ to it yields an independent 10-set ([Extension.lean](src/Extension.lean)).
 
 ### 2. Weighted-Mantel dichotomy for $R(3, 10, 40)$
 
@@ -28,7 +28,7 @@ In any triangle-free 40-vertex graph $G$ with no independent 10-set:
 - Every vertex $v$ has degree $\deg(v) \le 9$, because its neighbors $N(v)$ form an independent set (no two neighbors can be joined without creating a triangle with $v$).
 - Deleting $v$ and its neighbors leaves the **dual neighborhood** $G - N[v]$ (vertices non-adjacent to $v$), which has $39 - \deg(v)$ vertices and cannot contain an independent 9-set (otherwise adding $v$ gives an independent 10-set).
 
-Define the **degree deficit** $w(v) = 9 - \deg(v) \ge 0$ and combine two ingredients proved in [Structural.lean](Structural.lean):
+Define the **degree deficit** $w(v) = 9 - \deg(v) \ge 0$ and combine two ingredients proved in [Structural.lean](src/Structural.lean):
 1. **Weighted Mantel's theorem** (bounding weighted edges in a triangle-free graph): $2 \sum_u w(u) d_w(u) \le \big(\sum_u w(u)\big)^2$.
 2. **Triangle-free edge-partition identity:** $2|E(G)| = 2|E(G - N[v])| + 2 \sum_{u \in N(v)} \deg(u)$ (since $N(v)$ has no edges inside it, every edge incident to $N(v)$ is counted once in $\sum_{u \in N(v)} \deg(u)$).
 
@@ -42,14 +42,14 @@ Together they yield a sharp structural dichotomy for any $R(3, 10, 40)$ graph:
 
 | Theorem (namespace `Ramsey310`) | File | What it proves |
 | --- | --- | --- |
-| `ramsey_lower_bound` | [Ramsey39.lean](Ramsey39.lean), [RamseyNumber.lean](RamseyNumber.lean) | Exoo's 39-vertex graph (167 edges) is triangle-free with no independent 10-set, proving $R(3, 10) \ge 40$. |
-| `Dense39.dense39_witness`, `Dense39.dense39_twiceEdges`, `Dense39.not_ramseyProperty_39` | [CertVerify.lean](CertVerify.lean), [DenseWitness39.lean](DenseWitness39.lean) | Kernel-checks a second, independently constructed 39-vertex $R(3, 10, 39)$ witness with 172 edges (non-isomorphic to Exoo's 167-edge graph) via a 651-node edge/singleton clique-cover certificate tree. |
-| `R39.r39_witness` | [CertVerify.lean](CertVerify.lean), [R39LowerBound.lean](R39LowerBound.lean) | Kernel-checks Kalbfleisch's unique 35-vertex $R(3, 9, 35)$ circulant $C_{35}(\{1, 7, 11, 16\})$ via a 159-node clique-cover certificate tree, proving $R(3, 9) \ge 36$. |
-| `Structural.deg_lt_k`, `Structural.dual_nbhd_no_indep`, `Structural.weighted_mantel`, `Structural.twiceEdges_partition`, `Structural.r310_40_dichotomy` | [Structural.lean](Structural.lean) | Proves $\Delta < k$, dual-neighborhood reduction, weighted and unweighted Mantel's theorem, the triangle-free edge-partition identity, and the 9-regular vs. $\lvert E(G - N[v]) \rvert \le 180 - 9d$ dichotomy for $R(3, 10, 40)$. |
-| `exoo_no_one_vertex_extension` | [Extension.lean](Extension.lean) | Every choice of neighbors for a 40th vertex added to Exoo's graph creates a triangle or an independent 10-set. |
-| `Circulants.order40` | [Circulants.lean](Circulants.lean) | Every 40-vertex circulant graph contains a triangle or an independent 10-set. |
-| `TwoOrbits.two_cycles_of_length_twenty` | [TwoOrbits.lean](TwoOrbits.lean) | Every 40-vertex graph invariant under simultaneous rotation of two disjoint 20-cycles contains a triangle or an independent 10-set. |
-| `SAT.value40_iff_unsat`, `SAT.value41_iff_sat` | [RamseySAT.lean](RamseySAT.lean) | For the unrestricted 40-vertex SAT formula (one Boolean variable per edge of $K_{40}$), unsatisfiability is equivalent to $R(3, 10) = 40$, and (assuming Angeltveit's $R(3, 10) \le 41$) satisfiability is equivalent to $R(3, 10) = 41$. |
+| `ramsey_lower_bound` | [Ramsey39.lean](src/Ramsey39.lean), [RamseyNumber.lean](src/RamseyNumber.lean) | Exoo's 39-vertex graph (167 edges) is triangle-free with no independent 10-set, proving $R(3, 10) \ge 40$. |
+| `Dense39.dense39_witness`, `Dense39.dense39_twiceEdges`, `Dense39.not_ramseyProperty_39` | [CertVerify.lean](src/CertVerify.lean), [DenseWitness39.lean](src/DenseWitness39.lean) | Kernel-checks a second, independently constructed 39-vertex $R(3, 10, 39)$ witness with 172 edges (non-isomorphic to Exoo's 167-edge graph) via a 651-node edge/singleton clique-cover certificate tree. |
+| `R39.r39_witness` | [CertVerify.lean](src/CertVerify.lean), [R39LowerBound.lean](src/R39LowerBound.lean) | Kernel-checks Kalbfleisch's unique 35-vertex $R(3, 9, 35)$ circulant $C_{35}(\{1, 7, 11, 16\})$ via a 159-node clique-cover certificate tree, proving $R(3, 9) \ge 36$. |
+| `Structural.deg_lt_k`, `Structural.dual_nbhd_no_indep`, `Structural.weighted_mantel`, `Structural.twiceEdges_partition`, `Structural.r310_40_dichotomy` | [Structural.lean](src/Structural.lean) | Proves $\Delta < k$, dual-neighborhood reduction, weighted and unweighted Mantel's theorem, the triangle-free edge-partition identity, and the 9-regular vs. $\lvert E(G - N[v]) \rvert \le 180 - 9d$ dichotomy for $R(3, 10, 40)$. |
+| `exoo_no_one_vertex_extension` | [Extension.lean](src/Extension.lean) | Every choice of neighbors for a 40th vertex added to Exoo's graph creates a triangle or an independent 10-set. |
+| `Circulants.order40` | [Circulants.lean](src/Circulants.lean) | Every 40-vertex circulant graph contains a triangle or an independent 10-set. |
+| `TwoOrbits.two_cycles_of_length_twenty` | [TwoOrbits.lean](src/TwoOrbits.lean) | Every 40-vertex graph invariant under simultaneous rotation of two disjoint 20-cycles contains a triangle or an independent 10-set. |
+| `SAT.value40_iff_unsat`, `SAT.value41_iff_sat` | [RamseySAT.lean](src/RamseySAT.lean) | For the unrestricted 40-vertex SAT formula (one Boolean variable per edge of $K_{40}$), unsatisfiability is equivalent to $R(3, 10) = 40$, and (assuming Angeltveit's $R(3, 10) \le 41$) satisfiability is equivalent to $R(3, 10) = 41$. |
 
 ## Compiled C++23 exhaustive checks (outside Lean)
 
@@ -65,8 +65,8 @@ These standalone programs run entirely outside the Lean kernel, so their results
 
 This repository spans three distinct trust tiers:
 
-1. **Pure Lean kernel** (standard axioms `propext`, `Classical.choice`, `Quot.sound` only): Every Lean module *except* [TwoOrbits.lean](TwoOrbits.lean).
-2. **Lean + `native_decide`** (trusts the Lean compiler and runtime): [TwoOrbits.lean](TwoOrbits.lean) uses `native_decide` to verify its vertex sets and replay its LRAT SAT refutation certificate ([certificates/two-orbits.sets](certificates/two-orbits.sets), [certificates/two-orbits.lrat](certificates/two-orbits.lrat)).
+1. **Pure Lean kernel** (standard axioms `propext`, `Classical.choice`, `Quot.sound` only): Every Lean module *except* [TwoOrbits.lean](src/TwoOrbits.lean).
+2. **Lean + `native_decide`** (trusts the Lean compiler and runtime): [TwoOrbits.lean](src/TwoOrbits.lean) uses `native_decide` to verify its vertex sets and replay its LRAT SAT refutation certificate ([certificates/two-orbits.sets](certificates/two-orbits.sets), [certificates/two-orbits.lrat](certificates/two-orbits.lrat)).
 3. **Unverified external C++23 code:** The three exhaustive search scripts in `scripts/`.
 
 Run the Lean build from this directory with Lean 4.36.0 (stdlib only):

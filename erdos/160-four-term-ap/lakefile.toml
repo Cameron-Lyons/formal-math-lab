@@ -1,6 +1,10 @@
-name = "erdos160"
+name = "erdos_160"
 version = "0.1.0"
+srcDir = "src"
 defaultTargets = ["Erdos160Growth"]
+
+[leanOptions]
+warningAsError = true
 
 [[require]]
 name = "mathlib"

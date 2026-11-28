@@ -12,7 +12,6 @@ import math
 import re
 import shutil
 import subprocess
-import sys
 import tarfile
 import tempfile
 from collections import Counter
@@ -20,8 +19,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import IO, Any
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from verify.replay import replay
+from ..verify.replay import replay
 
 EVIDENCE_DIR = Path(__file__).resolve().parents[1]
 RESULTS = Path(__file__).resolve().parent / "results"

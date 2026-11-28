@@ -1,6 +1,8 @@
-{"version": "1.3.0",
+{
+ "version": "1.3.0",
  "packagesDir": ".lake/packages",
  "packages": [],
- "name": "queens48short",
+ "name": "queen_domination_48_combinatorial",
  "lakeDir": ".lake",
- "fixedToolchain": false}
+ "fixedToolchain": false
+}

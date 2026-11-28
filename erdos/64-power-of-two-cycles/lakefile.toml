@@ -1,6 +1,9 @@
-name = "erdos64"
+name = "erdos_64"
 version = "0.1.0"
 defaultTargets = ["Erdos64"]
+
+[leanOptions]
+warningAsError = true
 
 [[lean_lib]]
 name = "Erdos64"

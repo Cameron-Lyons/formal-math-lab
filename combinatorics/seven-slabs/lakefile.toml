@@ -1,6 +1,9 @@
-name = "seven-slabs"
+name = "seven_slabs"
 version = "0.1.0"
 defaultTargets = ["SevenSlabs"]
+
+[leanOptions]
+warningAsError = true
 
 [[require]]
 name = "mathlib"

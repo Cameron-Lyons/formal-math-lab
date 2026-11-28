@@ -55,15 +55,15 @@ All declarations below live in the `Equation17260` namespace and assume `Law op`
 
 | Declaration | File | Additional assumption and conclusion |
 | --- | --- | --- |
-| `subsingleton_of_surjective_square` | [Squares17260.lean](Squares17260.lean) | Every element is `op x x` for some `x` $\implies$ `Subsingleton` (no finiteness assumption). |
-| `subsingleton_of_one_idempotent` | [Cancellation17260.lean](Cancellation17260.lean) | Some `e` satisfies `op e e = e` $\implies$ `Subsingleton`. |
-| `subsingleton_of_square_two_cycle` | [Cancellation17260.lean](Cancellation17260.lean) | `op a a = b` and `op b b = a` $\implies$ `Subsingleton`. |
-| `subsingleton_of_left_cancel`, `subsingleton_of_right_cancel` | [Cancellation17260.lean](Cancellation17260.lean) | Left or right cancellation $\implies$ `Subsingleton`. |
-| `affine_subsingleton` | [Affine17260.lean](Affine17260.lean) | `op x y = A x + B y + c` for additive endomorphisms of a commutative additive monoid $\implies$ `Subsingleton`. |
-| `exists_square_collision`, `exists_not_square` | [Squares17260.lean](Squares17260.lean) | Every finite nontrivial model has a square collision and a missing square (`exists_not_square` holds without finiteness). |
-| `sum_column_card_le`, `card_le_row_card_sq` | [Finite17260.lean](Finite17260.lean) | Finite column-image and row-image cardinality bounds. |
+| `subsingleton_of_surjective_square` | [Squares17260.lean](src/Squares17260.lean) | Every element is `op x x` for some `x` $\implies$ `Subsingleton` (no finiteness assumption). |
+| `subsingleton_of_one_idempotent` | [Cancellation17260.lean](src/Cancellation17260.lean) | Some `e` satisfies `op e e = e` $\implies$ `Subsingleton`. |
+| `subsingleton_of_square_two_cycle` | [Cancellation17260.lean](src/Cancellation17260.lean) | `op a a = b` and `op b b = a` $\implies$ `Subsingleton`. |
+| `subsingleton_of_left_cancel`, `subsingleton_of_right_cancel` | [Cancellation17260.lean](src/Cancellation17260.lean) | Left or right cancellation $\implies$ `Subsingleton`. |
+| `affine_subsingleton` | [Affine17260.lean](src/Affine17260.lean) | `op x y = A x + B y + c` for additive endomorphisms of a commutative additive monoid $\implies$ `Subsingleton`. |
+| `exists_square_collision`, `exists_not_square` | [Squares17260.lean](src/Squares17260.lean) | Every finite nontrivial model has a square collision and a missing square (`exists_not_square` holds without finiteness). |
+| `sum_column_card_le`, `card_le_row_card_sq` | [Finite17260.lean](src/Finite17260.lean) | Finite column-image and row-image cardinality bounds. |
 
-**Where to read next:** Start with [Cancellation17260.lean](Cancellation17260.lean) and [Squares17260.lean](Squares17260.lean). [Affine17260.lean](Affine17260.lean) rules out affine operations, and [Finite17260.lean](Finite17260.lean) proves the counting bounds.
+**Where to read next:** Start with [Cancellation17260.lean](src/Cancellation17260.lean) and [Squares17260.lean](src/Squares17260.lean). [Affine17260.lean](src/Affine17260.lean) rules out affine operations, and [Finite17260.lean](src/Finite17260.lean) proves the counting bounds.
 
 ## Check the proofs
 
@@ -75,7 +75,7 @@ lake build
 lake env lean Check.lean
 ```
 
-`lake exe cache get` fetches the pinned mathlib build cache on a fresh checkout (`lake-manifest.json` pins exact dependency commits). [Check.lean](Check.lean) audits all main results; there are no `sorry` proofs, custom axioms, or `native_decide` checks.
+`lake exe cache get` fetches the pinned mathlib build cache on a fresh checkout (`lake-manifest.json` pins exact dependency commits). [Check.lean](src/Check.lean) audits all main results; there are no `sorry` proofs, custom axioms, or `native_decide` checks.
 
 ## Prior work
 

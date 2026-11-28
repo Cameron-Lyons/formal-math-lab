@@ -55,13 +55,13 @@ printf '%s\n' 'import ThreeStacks' '#check ThreeStacks.published_no_physical_run
 
 ### 2. Audit the external 19-card computation evidence
 
-The Python and C++23 audit scripts and write-ups are unpacked directly under `evidence/`, while the compressed shard ledgers (`results.tar.gz`) and full regeneration source tree (`regeneration-src.tar.gz`) are checksummed in [SHA256SUMS](evidence/SHA256SUMS). Run these commands from this directory to audit the saved records (to regenerate the full 19-card search from scratch, follow [ordered19.md](evidence/coverage/ordered19.md)):
+All Python, C++23, and shell audit and regeneration scripts are unpacked directly under `evidence/`, while the compressed shard ledgers (`results.tar.gz`) are checksummed in [SHA256SUMS](evidence/SHA256SUMS). Run these commands from this directory to audit the saved records (to regenerate the full 19-card search from scratch, follow [ordered19.md](evidence/coverage/ordered19.md)):
 
 - [Coverage overview](evidence/coverage/README.md) · [Length-19 proof](evidence/coverage/ordered19.md) · [Verification notes](evidence/verify/README.md) · [Archive checksums](evidence/SHA256SUMS)
 
 ```sh
 sha256sum -c evidence/SHA256SUMS
-python3 evidence/coverage/audit18.py
-python3 evidence/coverage/audit19.py
-python3 evidence/verify/replay.py
+python3 -m evidence.coverage.audit18
+python3 -m evidence.coverage.audit19
+python3 -m evidence.verify.replay
 ```

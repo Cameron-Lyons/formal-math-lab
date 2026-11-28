@@ -1,0 +1,9 @@
+#define CARD_COUNT 19
+#include "../verify/join_tables.hpp"
+#include "dual_family.hpp"
+int main(int ac,char**av){if(ac<6)throw std::runtime_error("work detailed budget sample tau...");std::filesystem::path root=av[1];dual_family::Check checks(root,atoi(av[2]));int budget=atoi(av[3]),samples=atoi(av[4]);TableFile tab((root/"prefix11.bin").c_str(),heads),tails((root/"verify-tail19-packed.bin").c_str(),blocks,true);IndexFile index;index.load((root/"verify-index11.bin").c_str(),tab);Coding codec(index.words());std::mt19937 gen(129119);for(int j=5;j<ac;j++){unsigned tau=atoi(av[j]);auto start=std::chrono::steady_clock::now();uint64_t all=0,active=0,tested=0,passed=0;double frac=0;std::vector<dual_family::Rule> rules;for(unsigned s=0;s<embeddings;s++){auto& e=codec.labels[s];int suffix[7];for(unsigned i=0;i<7;i++)suffix[i]=e.back[codec.orders[tau][i]];auto r=checks.get(e.front,suffix,budget);rules.push_back(r);bool bond=suffix[6]==1;for(int i=0;i<6;i++)bond|=suffix[i]==suffix[i+1]+1;if(!bond){active++;all+=r.all();frac+=double(std::popcount(r.accepted))/r.classes;}}
+ for(int it=0;it<samples;it++){unsigned h=gen()%heads,s=gen()%embeddings;auto& r=rules[s];auto p=codec.decode(h,tau*embeddings+s);bool accepted=r.accepted&(1u<<checks.feature(index.words()[h].rank,r.b));if(accepted){Deck d{};for(unsigned i=0;i<n;i++)d[n-1-p[i]]=n-1-i;auto [dh,db]=codec.encode(d);if(!dual_family::hit(tab[dh],tails[db]))throw std::logic_error("Group certificate does not give the required dual intersection");}
+ if(dual_family::hit(tab[h],tails[tau*embeddings+s]))continue;
+ for(unsigned i=0;i+1<n;i++)if(p[i]==p[i+1]+1)goto next;
+ tested++;passed+=accepted;next:;}
+ std::cout<<"tau "<<tau<<" active "<<active<<" whole "<<all<<" covered per active "<<frac/std::max<uint64_t>(1,active)<<" direct misses "<<tested<<" accepted "<<passed<<" seconds "<<std::chrono::duration<double>(std::chrono::steady_clock::now()-start).count()<<'\n'<<std::flush;}}

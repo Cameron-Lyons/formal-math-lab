@@ -17,7 +17,7 @@
   {
    "type": "path",
    "scope": "",
-   "name": "QueenDomSat",
+   "name": "queen_dom_sat",
    "manifestFile": "lake-manifest.json",
    "inherited": false,
    "dir": "lean-sat",
@@ -133,7 +133,7 @@
    "configFile": "lakefile.toml"
   }
  ],
- "name": "queens48sat",
+ "name": "queen_domination_48_sat",
  "lakeDir": ".lake",
  "fixedToolchain": false
 }

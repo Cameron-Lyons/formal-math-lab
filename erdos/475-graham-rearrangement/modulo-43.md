@@ -22,6 +22,6 @@ The verifier found and independently replayed a valid ordering for **all 4,757,5
 Run from this directory with a C++20 compiler (OpenMP is optional):
 
 ~~~sh
-c++ -std=c++20 -O3 -march=native -fopenmp -DGRAHAM_PRIME=43 verify_reciprocal.cpp -o /tmp/graham43
+c++ -std=c++23 -O3 -march=native -fopenmp -DGRAHAM_PRIME=43 verify_reciprocal.cpp -o /tmp/graham43
 /tmp/graham43
 ~~~

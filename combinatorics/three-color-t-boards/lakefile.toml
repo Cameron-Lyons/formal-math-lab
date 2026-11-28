@@ -1,5 +1,6 @@
-name = "tboards"
+name = "three_color_t_boards"
 version = "0.1.0"
+srcDir = "src"
 defaultTargets = [
   "SimpleProof",
   "SplicePalCertificates",
@@ -10,6 +11,9 @@ defaultTargets = [
   "ExactParity",
   "ExactNativeMoments",
 ]
+
+[leanOptions]
+warningAsError = true
 
 [[lean_lib]]
 name = "TBoards"

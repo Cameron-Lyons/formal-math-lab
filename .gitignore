@@ -1,6 +1,3 @@
-# Independent tool repository; linked from the collection README.
-/lake-compat/
-
 # Local SAT run artifacts and downloaded solver binaries.
 /combinatorics/queen-domination-48/sat/runs/
 /combinatorics/queen-domination-48/sat/tools/

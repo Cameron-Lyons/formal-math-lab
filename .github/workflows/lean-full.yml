@@ -67,23 +67,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Free runner disk space for heavy certificate build
-        if: matrix.heavy
-        run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /usr/local/share/boost
-          df -h
-      - name: Install pinned Lean toolchain
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PKG: ${{ matrix.pkg }}
-        run: bash scripts/ci/install_elan.sh "$PKG"
-      - name: Build and verify Lean package
-        env:
-          PKG: ${{ matrix.pkg }}
-          RUN_LEANCHECKER: ${{ github.event_name == 'schedule' || inputs.leanchecker }}
-        run: |
-          if [[ "$RUN_LEANCHECKER" == true ]]; then
-            python3 -m scripts.ci.packages build "$PKG" --leanchecker
-          else
-            python3 -m scripts.ci.packages build "$PKG"
-          fi
+      - uses: ./.github/actions/build-lean-package
+        with:
+          pkg: ${{ matrix.pkg }}
+          heavy: ${{ matrix.heavy }}
+          leanchecker: ${{ github.event_name == 'schedule' || inputs.leanchecker }}
+          github-token: ${{ github.token }}

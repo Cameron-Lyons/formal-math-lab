@@ -1,6 +1,9 @@
-name = "three-stacks"
+name = "three_stacks"
 version = "0.1.0"
 defaultTargets = ["ThreeStacks"]
+
+[leanOptions]
+warningAsError = true
 
 [[lean_lib]]
 name = "ThreeStacks"

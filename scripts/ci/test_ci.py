@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import tempfile
 import unittest
 from pathlib import Path
@@ -13,6 +14,8 @@ from scripts.ci.check_c_cpp import (
 from scripts.ci.check_repo import (
     check_lean_reachability,
     check_markdown_links,
+    check_native_decide_disclosure,
+    check_sha256sums,
     scan_lean_source,
     strip_lean_comments_and_strings,
 )
@@ -20,6 +23,7 @@ from scripts.ci.packages import (
     CANARY_PACKAGE,
     EXTENDED_TIMEOUT_PACKAGES,
     EXTRA_LEAN_CHECK_FILES,
+    FRESH_LEANCHECKER_ROOTS,
     HEAVY_PACKAGES,
     REPO_ROOT,
     SEQUENTIAL_PREBUILD_TARGETS,
@@ -87,18 +91,57 @@ unsafe def escape : Nat := 0
         self.assertTrue(errors[0].startswith("Demo/Lines.lean:6:"))
 
 
-class StaticLinkAndReachabilityTests(unittest.TestCase):
-    def test_detects_broken_relative_markdown_link(self) -> None:
+class StaticLinkChecksumAndReachabilityTests(unittest.TestCase):
+    def test_detects_broken_relative_markdown_link_and_anchor(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / "ok.txt").write_text("hi\n", encoding="utf-8")
+            (root / "target.md").write_text("# Valid Heading\n", encoding="utf-8")
             (root / "README.md").write_text(
-                "[good](ok.txt) [ext](https://example.com) [bad](missing.md#sec)\n",
+                "[ok](target.md#valid-heading) [ext](https://example.com) "
+                "[missing](missing.md#sec) [bad-anchor](target.md#nope)\n",
                 encoding="utf-8",
             )
-            errors = check_markdown_links(root, ["README.md"])
-            self.assertEqual(len(errors), 1)
+            errors = check_markdown_links(root, ["README.md", "target.md"])
+            self.assertEqual(len(errors), 2)
             self.assertIn("missing.md#sec", errors[0])
+            self.assertIn("target.md#nope", errors[1])
+
+    def test_verifies_sha256sums(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "data.bin").write_bytes(b"hello")
+            digest = hashlib.sha256(b"hello").hexdigest()
+            (root / "SHA256SUMS").write_text(f"{digest}  data.bin\n", encoding="utf-8")
+            self.assertEqual(check_sha256sums(root, ["SHA256SUMS", "data.bin"]), [])
+            (root / "data.bin").write_bytes(b"tampered")
+            errors = check_sha256sums(root, ["SHA256SUMS", "data.bin"])
+            self.assertEqual(len(errors), 1)
+            self.assertIn("SHA-256 mismatch", errors[0])
+
+    def test_detects_undisclosed_native_decide(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pkg = root / "demo"
+            pkg.mkdir()
+            (pkg / "lean-toolchain").write_text(
+                "leanprover/lean4:v4.36.0\n", encoding="utf-8"
+            )
+            (pkg / "lakefile.toml").write_text(
+                'name = "demo"\ndefaultTargets = ["Main"]\n\n'
+                "[leanOptions]\nwarningAsError = true\n\n"
+                '[[lean_lib]]\nname = "Main"\n',
+                encoding="utf-8",
+            )
+            (pkg / "Main.lean").write_text(
+                "theorem t : 1 + 1 = 2 := by native_decide\n", encoding="utf-8"
+            )
+            (pkg / "README.md").write_text(
+                "# Demo\nPure kernel proof, no native_decide.\n", encoding="utf-8"
+            )
+            packages = discover_packages(root, tracked_only=False)
+            errors = check_native_decide_disclosure(root, packages, ["demo/Main.lean"])
+            self.assertEqual(len(errors), 1)
+            self.assertIn("claims no `native_decide`", errors[0])
 
     def test_detects_unreachable_lean_module(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -110,6 +153,7 @@ class StaticLinkAndReachabilityTests(unittest.TestCase):
             )
             (pkg / "lakefile.toml").write_text(
                 'name = "demo"\ndefaultTargets = ["Main"]\n\n'
+                "[leanOptions]\nwarningAsError = true\n\n"
                 '[[lean_lib]]\nname = "Main"\n',
                 encoding="utf-8",
             )
@@ -130,20 +174,21 @@ class PackageDiscoveryTests(unittest.TestCase):
     def test_discovers_all_repo_packages(self) -> None:
         packages = discover_packages(REPO_ROOT)
         self.assertGreaterEqual(len(packages), 40)
-        self.assertIn("number-theory/unit-fractions/even", packages)
+        self.assertIn("number-theory/unit-fractions", packages)
+        self.assertIn("combinatorics/manabe-subtraction", packages)
+        self.assertIn("combinatorics/grid-snakes/height-14", packages)
+        self.assertIn("etp/common", packages)
         self.assertIn("combinatorics/queen-domination-48/sat", packages)
         self.assertIn("combinatorics/queen-domination-48/sat/lean-sat", packages)
         self.assertIn("combinatorics/queen-domination-48/sat/lean-check", packages)
-        self.assertNotIn("lake-compat", packages)
         self.assertTrue(packages["oeis/a026019-binomial-recurrence"].uses_mathlib_cache)
-        self.assertFalse(
-            packages["number-theory/unit-fractions/even"].uses_mathlib_cache
-        )
+        self.assertFalse(packages["number-theory/unit-fractions"].uses_mathlib_cache)
+        for pkg in packages.values():
+            self.assertTrue(pkg.warning_as_error, f"{pkg.path} missing warningAsError")
         for heavy in HEAVY_PACKAGES:
             self.assertTrue(packages[heavy].heavy)
         for pkg_name in THIRD_PARTY_WARNING_PACKAGES:
             self.assertIn(pkg_name, packages)
-            self.assertTrue(packages[pkg_name].warning_as_error)
         for pkg_name in EXTENDED_TIMEOUT_PACKAGES:
             self.assertIn(pkg_name, packages)
             self.assertFalse(packages[pkg_name].heavy)
@@ -158,12 +203,20 @@ class PackageDiscoveryTests(unittest.TestCase):
             self.assertEqual(packages[pkg_name].extra_check_files, extra_files)
             for extra in extra_files:
                 self.assertTrue((REPO_ROOT / pkg_name / extra).is_file())
+        for pkg_name, roots in FRESH_LEANCHECKER_ROOTS.items():
+            self.assertIn(pkg_name, packages)
+            self.assertEqual(packages[pkg_name].fresh_leanchecker_roots, roots)
 
     def test_reverse_dependencies_propagate(self) -> None:
         packages = discover_packages(REPO_ROOT)
+        # Shared ETP library affects both order-10 packages, while e670 does NOT affect e677.
+        self.assertEqual(
+            affected_packages(packages, ["etp/common/Order10Sat/Cubes.lean"]),
+            ["etp/common", "etp/e670-order-10", "etp/e677-e255-order-9"],
+        )
         self.assertEqual(
             affected_packages(packages, ["etp/e670-order-10/E670/Basic.lean"]),
-            ["etp/e670-order-10", "etp/e677-e255-order-9"],
+            ["etp/e670-order-10"],
         )
         self.assertEqual(
             affected_packages(
@@ -186,10 +239,10 @@ class PackageDiscoveryTests(unittest.TestCase):
                 packages,
                 [
                     "combinatorics/queen-domination-48/sat/README.md",
-                    "erdos/272-ap-intersections/thirteen/clique_search/verify.cpp",
+                    "erdos/272-ap-intersections/thirteen/scripts/verify.cpp",
                     "erdos/677-equal-lcms/search/height.py",
                     "erdos/677-equal-lcms/cubic/ellipticGroups.gp",
-                    "erdos/272-ap-intersections/sixteen/rank.weights",
+                    "erdos/272-ap-intersections/sixteen/scripts/rank.weights",
                     "etp/e1486-order-15/LICENSE",
                     "combinatorics/three-color-t-boards/sources/LICENSE_SCOPE.txt",
                     "combinatorics/three-stacks/evidence/results.tar.gz",
@@ -204,7 +257,7 @@ class PackageDiscoveryTests(unittest.TestCase):
                 [
                     "erdos/835-coloring-subsets/certificates/order17-19.json",
                     "combinatorics/ramsey-3-10/certificates/two-orbits.lrat",
-                    "erdos/160-four-term-ap/progression_families.txt",
+                    "erdos/160-four-term-ap/data/progression_families.txt",
                 ],
             ),
             [
@@ -221,7 +274,13 @@ class PackageDiscoveryTests(unittest.TestCase):
             [CANARY_PACKAGE],
         )
         self.assertEqual(
-            affected_packages(packages, ["scripts/ci/install_elan.sh"]),
+            affected_packages(
+                packages, [".github/actions/build-lean-package/action.yml"]
+            ),
+            [CANARY_PACKAGE],
+        )
+        self.assertEqual(
+            affected_packages(packages, ["scripts/ci/packages.toml"]),
             [CANARY_PACKAGE],
         )
         self.assertEqual(affected_packages(packages, ["README.md"]), [])
@@ -231,7 +290,7 @@ class PackageDiscoveryTests(unittest.TestCase):
         matrix = build_matrix(
             packages,
             [
-                "number-theory/unit-fractions/even",
+                "number-theory/unit-fractions",
                 "erdos/556-cycle-ramsey",
                 "etp/e670-order-10",
             ],

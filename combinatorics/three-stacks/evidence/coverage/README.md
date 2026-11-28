@@ -10,9 +10,9 @@ Let the input end in $x$, and form a second input by swapping $x$ with 1. Suppos
 
 Use zero-based labels in the code, so the last card is 0. Cut an input immediately after the tenth card is read. Consider configurations with at most two cards in stacks one and two combined. Every other prefix card is in stack three in decreasing order from bottom to top. Each configuration specifies which relative prefix ranks are retained in each of the first two stacks, in bottom-to-top order. There are 291 configurations, comprising one empty choice, 20 singleton choices and 270 ordered two-card choices.
 
-For each of the $10!$ prefix orders the first table gives a 291-bit mask. A set bit certifies a sequence of transfers that reads the prefix and reaches that configuration without output. During this search, an entry assigned to stay in the first or second stack can be treated as a permanent floor once placed. The other entries must arrive at stack three in decreasing order. This is implemented in the prefix layout test (`knuth/layout.hpp` in `regeneration-src.tar.gz`).
+For each of the $10!$ prefix orders the first table gives a 291-bit mask. A set bit certifies a sequence of transfers that reads the prefix and reaches that configuration without output. During this search, an entry assigned to stay in the first or second stack can be treated as a permanent floor once placed. The other entries must arrive at stack three in decreasing order. This is implemented in the prefix layout test ([`knuth/layout.hpp`](../knuth/layout.hpp)).
 
-For each possible remaining input and prefix value set, the second table gives a mask over the same configurations. A set bit certifies a continuation that empties all stacks in increasing order. One test uses the first two stacks to sort the active cards, merging them with the sorted contents of the third. A second test tries physical three-stack moves. Both tests only accept upon reaching the sorted output. The physical search has a node budget. An unmarked bit leaves the configuration available for other verification methods. Two-stack continuations (`tail.hpp` in `regeneration-src.tar.gz`) · Three-stack continuations (`gaps.hpp` in `regeneration-src.tar.gz`) · Physical move search (`structural/reach.hpp` in `regeneration-src.tar.gz`)
+For each possible remaining input and prefix value set, the second table gives a mask over the same configurations. A set bit certifies a continuation that empties all stacks in increasing order. One test uses the first two stacks to sort the active cards, merging them with the sorted contents of the third. A second test tries physical three-stack moves. Both tests only accept upon reaching the sorted output. The physical search has a node budget. An unmarked bit leaves the configuration available for other verification methods. Two-stack continuations ([`tail.hpp`](tail.hpp)) · Three-stack continuations ([`gaps.hpp`](gaps.hpp)) · Physical move search ([`structural/reach.hpp`](../structural/reach.hpp))
 
 The physical search merges each consecutive run of initial stack-three cards between neighboring active values into one marker. These runs are already in the required pop order. To expand a successful run, replace the pop of the marker by pops of the entire run. Initial cards larger than every active card can be left at the bottom and popped at the end. Consequently the tail computation can reuse a result for every placement with the same occupied gaps.
 
@@ -32,7 +32,7 @@ Two additional reductions apply to a missed input.
 
 At length 17 the $6!$ orders of the six unread positive cards, the $\binom{16}{6}$ ways to choose them, and the $10!$ prefix orders give exactly $16!$ inputs. The 18,040 individual proofs are 68-move sorting schedules. The digits 1 to 4 stand for input to stack one, stack one to two, stack two to three, and stack three to output.
 
-The join indexes exact masks. It may group ranks that share a mask, skip a block when every rank in it shares a successful bit, or use a subset of mask positions to rule out a shared bit in selected groups. It examines the full masks of the remaining candidates. An independent program groups suffix masks by inclusion and reproduced the same 18,040 residual inputs. Join (`join.cpp` in `regeneration-src.tar.gz`) · Independent join (`verify/join_audit.cpp` in `regeneration-src.tar.gz`) · Move-level checks (`verify/layout_audit.cpp` in `regeneration-src.tar.gz`) · Gap checks (`check_tail.cpp` in `regeneration-src.tar.gz`)
+The join indexes exact masks. It may group ranks that share a mask, skip a block when every rank in it shares a successful bit, or use a subset of mask positions to rule out a shared bit in selected groups. It examines the full masks of the remaining candidates. An independent program groups suffix masks by inclusion and reproduced the same 18,040 residual inputs. Join ([`join.cpp`](join.cpp)) · Independent join ([`verify/join_audit.cpp`](../verify/join_audit.cpp)) · Move-level checks ([`verify/layout_audit.cpp`](../verify/layout_audit.cpp)) · Gap checks ([`check_tail.cpp`](check_tail.cpp))
 
 ## The length-18 computation
 
@@ -48,27 +48,27 @@ The length-18 run covers all $17!=355{,}687{,}428{,}096{,}000$ inputs ending in 
 | Individual 72-move sorting schedule | 13,285 |
 | **Total** | **355,687,428,096,000** |
 
-Four search partitions use the projection index. Two use the independent inclusion-based join and process one representative when a pair of duals can reach this reduction. The larger member of such a pair inherits the verdict of the smaller member; every smaller member is in the enumerated universe. For the remaining inputs, the calculation checks cuts after nine and eight cards, then the same cuts for the dual. The checks use the same prefix preparation and continuation rules. The six partition ranges, counts, and final sorting words are stored in the results directory. The audit checks that the ranges partition all 5,040 suffix ranks, checks each count, and replays every final schedule. [Audit](audit18.py) · Additional cut checks (`recut.cpp` in `regeneration-src.tar.gz`) · Recorded audit (`results/n18-audit.txt` in `results.tar.gz`)
+Four search partitions use the projection index. Two use the independent inclusion-based join and process one representative when a pair of duals can reach this reduction. The larger member of such a pair inherits the verdict of the smaller member; every smaller member is in the enumerated universe. For the remaining inputs, the calculation checks cuts after nine and eight cards, then the same cuts for the dual. The checks use the same prefix preparation and continuation rules. The six partition ranges, counts, and final sorting words are stored in the results directory. The audit checks that the ranges partition all 5,040 suffix ranks, checks each count, and replays every final schedule. [Audit](audit18.py) · Additional cut checks ([`recut.cpp`](recut.cpp)) · Recorded audit (`results/n18-audit.txt` in `results.tar.gz`)
 
-Run the saved audit from the workspace root with standard Python.
+Run the saved audit from `combinatorics/three-stacks/` with standard Python.
 
 ```sh
-python coverage/audit18.py
+python3 -m evidence.coverage.audit18
 ```
 
-The full reproduction script (`reproduce18.sh` in `regeneration-src.tar.gz`) rebuilds both tables and reruns the length-18 partitions. It takes a working-directory argument for the binary tables and intermediate output.
+The full reproduction script ([`reproduce18.sh`](reproduce18.sh)) rebuilds both tables and reruns the length-18 partitions. It takes a working-directory argument for the binary tables and intermediate output.
 
 ## Reproduce the length-17 bound
 
-From the workspace root, build the prefix table once. It occupies about 145 MB. The length-17 suffix table occupies about 231 MB.
+From `combinatorics/three-stacks/evidence/`, build the prefix table once. It occupies about 145 MB. The length-17 suffix table occupies about 231 MB.
 
 ```sh
 work=$(mktemp -d)
-g++ -O3 -march=native -std=c++20 coverage/build_prefix.cpp -o "$work/prefix"
+g++ -O3 -march=native -std=c++23 coverage/build_prefix.cpp -o "$work/prefix"
 "$work/prefix" "$work/prefix.bin"
 for n in 16 17; do
-    g++ -O3 -march=native -std=c++20 -DDECK_SIZE=$n coverage/build_tail.cpp -o "$work/tail"
-    g++ -O3 -march=native -std=c++20 -DDECK_SIZE=$n coverage/join.cpp -o "$work/join"
+    g++ -O3 -march=native -std=c++23 -DDECK_SIZE=$n coverage/build_tail.cpp -o "$work/tail"
+    g++ -O3 -march=native -std=c++23 -DDECK_SIZE=$n coverage/join.cpp -o "$work/join"
     "$work/tail" "$work/tail$n.bin" 2400
     "$work/join" "$work/prefix.bin" "$work/tail$n.bin" > "$work/remaining$n.txt"
 done
@@ -77,13 +77,13 @@ done
 The saved words can be replayed with standard Python, without installing a SAT solver.
 
 ```sh
-python coverage/replay.py "$work/remaining17.txt" coverage/results/n17-words.txt.gz
+PYTHONPATH=.. python3 -m evidence.coverage.replay "$work/remaining17.txt" coverage/results/n17-words.txt.gz
 ```
 
 To generate fresh sorting words, install `python-sat` in a Python environment and run the following command.
 
 ```sh
-python coverage/settle.py 17 "$work/remaining17.txt" "$work/new-words.txt.gz"
+PYTHONPATH=.. python3 -m evidence.coverage.settle 17 "$work/remaining17.txt" "$work/new-words.txt.gz"
 ```
 
 The SHA-256 values from the little-endian x86-64 run are `d76cc161a4220146434773e34daf6056bb77cfe8567bcd7311fc2aa7522a0c33` for the prefix table and `73a095390d9fd061bceb8d06d19e930582e98c78af52ce261f7b11447169397c` for the length-17 suffix table.

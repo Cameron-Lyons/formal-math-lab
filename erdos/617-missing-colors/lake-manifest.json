@@ -111,7 +111,7 @@
    "configFile": "lakefile.toml"
   }
  ],
- "name": "erdos617",
+ "name": "erdos_617",
  "lakeDir": ".lake",
  "fixedToolchain": false
 }

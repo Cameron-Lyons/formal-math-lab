@@ -1,0 +1,9 @@
+name = "manabe_subtraction"
+version = "0.1.0"
+defaultTargets = ["ManabeSubtraction"]
+
+[leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "ManabeSubtraction"

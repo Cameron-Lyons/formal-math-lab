@@ -7,7 +7,7 @@ The conjecture remains open in general, and no counterexample is known. This fol
 | Field | Summary |
 | --- | --- |
 | Status | Open in general. Every counterexample has at least **42 vertices**. |
-| Order bound | A written reduction and a C++ search using nauty exhaust all 103 starting configurations through 41 vertices. See [Order41.md](Order41.md) for the proof and replay commands. |
+| Order bound | A written reduction and a C++ search using nauty exhaust all 103 starting configurations through 41 vertices. See [order-41.md](notes/order-41.md) for the proof and replay commands. |
 | Main Lean theorems | `Erdos64.TrianglePacking.liftCycle` doubles the length of a quotient cycle when same-corner visits are isolated. `Erdos64.Terminals.terminalEquivalences` gives two reformulations of the unrestricted conjecture. `Erdos64.cycle_of_P15_plus_isolate_free` settles a forbidden-subgraph case. |
 | Verification | Run `lake --wfail build` and `lake env leanchecker --fresh Erdos64` with Lean 4.36.0 and its standard library. See [Verification](#verification). |
 | Prior art | Ducoffe and Dumitru verified the conjecture through 40 vertices; Hegde, Sandeep, and Shashank proved it for graphs with no induced $P_{13}$. |
@@ -18,11 +18,11 @@ The conjecture remains open in general, and no counterexample is known. This fol
 
 Throughout these notes, a simple cycle of length $2^k$ ($k \ge 2$) is called a *dyadic cycle*, a graph in which every vertex has degree three is called *cubic*, and a *counterexample* is a nonempty finite simple graph of minimum degree at least three with no dyadic cycle.
 
-* **Exhaustive order bound ([Order41.md](Order41.md)):** Rules out every unrestricted counterexample on at most 41 vertices.
-* **Anatomy of a smallest counterexample ([DegreeComponents.md](DegreeComponents.md), [Separators.md](Separators.md), [Bridges.md](Bridges.md)):** Constrains triangles, induced claws, degree-three components, and small vertex/edge cuts.
-* **Independent sets and bipartite bounds ([AlgebraicDescent.md](AlgebraicDescent.md), [BipartiteBounds.md](BipartiteBounds.md)):** Uses a cycle-doubling compression trick and $\mathbf{F}_2$ linear algebra to push cubic bipartite counterexamples to at least 136 vertices (150 with an even number of perfect matchings).
-* **Structured graph classes ([TreewidthThree.md](TreewidthThree.md), [RecursiveGadgets.md](RecursiveGadgets.md), Lean proofs):** Settles graphs of treewidth at most three, pathwidth at most three, $\{V_8, Q_{10}\}$-minor-free cubic graphs, abelian voltage covers of $K_4$, and graphs forbidding $P_{15} \sqcup K_1$.
-* **Reformulations and large constructions ([CounterexampleSearch.md](CounterexampleSearch.md)):** Translates the full conjecture into path-length statements between two boundary terminals and builds an 8,628-vertex cubic graph with no dyadic cycle shorter than 128.
+* **Exhaustive order bound ([order-41.md](notes/order-41.md)):** Rules out every unrestricted counterexample on at most 41 vertices.
+* **Anatomy of a smallest counterexample ([degree-components.md](notes/degree-components.md), [separators.md](notes/separators.md), [bridges.md](notes/bridges.md)):** Constrains triangles, induced claws, degree-three components, and small vertex/edge cuts.
+* **Independent sets and bipartite bounds ([algebraic-descent.md](notes/algebraic-descent.md), [bipartite-bounds.md](notes/bipartite-bounds.md)):** Uses a cycle-doubling compression trick and $\mathbf{F}_2$ linear algebra to push cubic bipartite counterexamples to at least 136 vertices (150 with an even number of perfect matchings).
+* **Structured graph classes ([treewidth-three.md](notes/treewidth-three.md), [recursive-gadgets.md](notes/recursive-gadgets.md), Lean proofs):** Settles graphs of treewidth at most three, pathwidth at most three, $\{V_8, Q_{10}\}$-minor-free cubic graphs, abelian voltage covers of $K_4$, and graphs forbidding $P_{15} \sqcup K_1$.
+* **Reformulations and large constructions ([counterexample-search.md](notes/counterexample-search.md)):** Translates the full conjecture into path-length statements between two boundary terminals and builds an 8,628-vertex cubic graph with no dyadic cycle shorter than 128.
 
 ---
 
@@ -35,7 +35,7 @@ On at most 41 vertices, a power-of-two cycle can only have length $4, 8, 16,$ or
 1. **All triangles share one vertex** (or the graph is triangle-free), yielding 67 starting configurations around a chosen center and its neighborhood.
 2. **Two triangles are vertex-disjoint**, so we start from a closest pair of disjoint triangles connected by a shortest path of length $r \in \{1, \ldots, 36\}$, yielding 36 starting configurations.
 
-The [reduction and case counts](Order41.md#proof) show that all 103 starting graphs exhaust to zero counterexamples, establishing the **42-vertex** lower bound.
+The [reduction and case counts](notes/order-41.md#proof) show that all 103 starting graphs exhaust to zero counterexamples, establishing the **42-vertex** lower bound.
 
 ### Structure of a smallest counterexample
 
@@ -44,7 +44,7 @@ Suppose a counterexample exists, and choose one with the fewest vertices, breaki
 * **Contracting disjoint triangles:** Collapsing any collection of vertex-disjoint triangles into single vertices shrinks the graph while keeping minimum degree three. When a cycle in the contracted quotient passes through a triangle via two different corners, we can route it across that triangle using either **1 or 2 internal edges**. That extra choice lets us double the quotient cycle's length into a power-of-two cycle in the original graph unless enough uncovered degree-three vertices absorb the parity. Consequently, any set of vertex-disjoint triangles leaves at least two degree-three vertices uncovered, and any counterexample whose vertices partition into triangles has at least **126 vertices**.
 * **Forced induced claw:** If a globally minimal counterexample avoided an induced claw ($K_{1,3}$, a center adjacent to three pairwise nonadjacent neighbors), its triangles would interlock so tightly that replacing each triangle by a vertex would give a smaller cubic graph whose power-of-two cycles all lift back to doubled cycles. Every globally minimal counterexample therefore contains an induced claw.
 
-See the [induced-claw proof](DegreeComponents.md#an-induced-claw-in-a-globally-minimal-counterexample), the [triangle contraction proof](DegreeComponents.md#contracting-disjoint-triangles), and the [Lean cycle lift](Erdos64/TrianglePacking.lean).
+See the [induced-claw proof](notes/degree-components.md#an-induced-claw-in-a-globally-minimal-counterexample), the [triangle contraction proof](notes/degree-components.md#contracting-disjoint-triangles), and the [Lean cycle lift](Erdos64/TrianglePacking.lean).
 
 ### Independent sets and cubic bipartite bounds
 
@@ -52,13 +52,13 @@ If every vertex outside an independent set $X$ sees either $0$ or $2$ vertices o
 
 For a cubic *bipartite* counterexample (whose vertices split into two independent *shores* of equal size), recording the parity of neighbor counts for every subset of one shore at all but one vertex of the opposite shore forces a collision by the pigeonhole principle. Taking the symmetric difference of the two colliding subsets, suppressing degree-two vertices, and repairing at most one degree drop via a two-copy bridge produces a strictly smaller cubic counterexample. Thus **any smallest cubic counterexample is nonbipartite**.
 
-Push this $\mathbf{F}_2$ linear algebra further — double-counting Hamming distances between columns of the inverse adjacency matrix in the invertible case, and counting edges incident to a kernel vector in the singular case — and the order bounds jump sharply: every cubic bipartite counterexample has at least **136 vertices**, and at least **150 vertices** if it has an even number of perfect matchings. See [AlgebraicDescent.md](AlgebraicDescent.md), [Erdos64/EvenNeighborhood.lean](Erdos64/EvenNeighborhood.lean) for the Lean cycle-doubling and degree-transfer proofs, and [BipartiteBounds.md](BipartiteBounds.md) for the cubic bipartite bounds.
+Push this $\mathbf{F}_2$ linear algebra further — double-counting Hamming distances between columns of the inverse adjacency matrix in the invertible case, and counting edges incident to a kernel vector in the singular case — and the order bounds jump sharply: every cubic bipartite counterexample has at least **136 vertices**, and at least **150 vertices** if it has an even number of perfect matchings. See [algebraic-descent.md](notes/algebraic-descent.md), [Erdos64/EvenNeighborhood.lean](Erdos64/EvenNeighborhood.lean) for the Lean cycle-doubling and degree-transfer proofs, and [bipartite-bounds.md](notes/bipartite-bounds.md) for the cubic bipartite bounds.
 
 ### Treewidth three and excluded minors
 
 A graph has *treewidth at most three* if it sits inside a 3-tree (built from a starting triangle by repeatedly gluing new vertices onto existing triangles). At every order, every graph of treewidth at most three and minimum degree at least three contains a $4$-, $8$-, or $16$-cycle avoiding any chosen edge, and a 34-vertex cubic example proves that $16$ cannot be lowered.
 
-The proof classifies every dyadic-cycle-free piece that can grow behind a three-vertex boundary into just six shapes. Lean checks the resulting finite calculation over 62 ordered boundary profiles, while a C++ program independently checks both the shape classification and the 34-vertex example. For cubic graphs forbidding both the Wagner graph ($V_8$) and the pentagonal prism ($Q_{10}$) as minors, a separate recursive-gadget proof gives the sharp upper bound $32$. See [TreewidthThree.md](TreewidthThree.md), the [Lean finite certificate](Erdos64/TreewidthProfiles.lean), and [RecursiveGadgets.md](RecursiveGadgets.md).
+The proof classifies every dyadic-cycle-free piece that can grow behind a three-vertex boundary into just six shapes. Lean checks the resulting finite calculation over 62 ordered boundary profiles, while a C++ program independently checks both the shape classification and the 34-vertex example. For cubic graphs forbidding both the Wagner graph ($V_8$) and the pentagonal prism ($Q_{10}$) as minors, a separate recursive-gadget proof gives the sharp upper bound $32$. See [treewidth-three.md](notes/treewidth-three.md), the [Lean finite certificate](Erdos64/TreewidthProfiles.lean), and [recursive-gadgets.md](notes/recursive-gadgets.md).
 
 ---
 
@@ -79,14 +79,14 @@ Hegde, Sandeep, and Shashank previously proved the $P_{13}$-free case ([arXiv:24
 
 ## The unrestricted conjecture
 
-Lean proves that the full conjecture is equivalent to a path-length statement between two boundary vertices ([Erdos64/Terminals.lean](Erdos64/Terminals.lean), discussed in [CounterexampleSearch.md](CounterexampleSearch.md)). Take a finite simple graph with two nonadjacent *terminals* of degree at least two and all other vertices of degree at least three. If the graph has no power-of-two cycle, the conjecture forces two simple paths between those terminals: one of length $2^k$ and another of length $2^j - 1$, for some $k, j \ge 2$. Either requirement by itself, across all such graphs, implies the full conjecture.
+Lean proves that the full conjecture is equivalent to a path-length statement between two boundary vertices ([Erdos64/Terminals.lean](Erdos64/Terminals.lean), discussed in [counterexample-search.md](notes/counterexample-search.md)). Take a finite simple graph with two nonadjacent *terminals* of degree at least two and all other vertices of degree at least three. If the graph has no power-of-two cycle, the conjecture forces two simple paths between those terminals: one of length $2^k$ and another of length $2^j - 1$, for some $k, j \ge 2$. Either requirement by itself, across all such graphs, implies the full conjecture.
 
 Several additional constructions and structural bounds are recorded in this folder:
 
 * **First dyadic cycle at 128:** A connected cubic graph on **8,628 vertices** has shortest power-of-two cycle $128$. The script [scripts/mixed_gadget_graph.py](scripts/mixed_gadget_graph.py) builds it, rules out cycle lengths $4$ through $64$ among powers of two, and checks an explicit 128-cycle edge by edge.
-* **Bridges in cubic counterexamples:** An exhaustive search shows that any connected cubic counterexample with a bridge has at least **82 vertices** ([Bridges.md](Bridges.md)).
-* **Vertex identification and degree sequences:** For a minimum-order counterexample, Lean checks a path condition for vertex identification ([Erdos64/Identification.lean](Erdos64/Identification.lean)), and counting connected components of degree-three vertices constrains the degree sequence ([DegreeComponents.md](DegreeComponents.md)).
-* **Separators at arbitrary maximum degree:** Every connected counterexample contains a subdivision of a 3-connected graph on at least **25 vertices**, of treewidth at least four, with at most one edge subdivided. Allowing arbitrary maximum degree, any connected counterexample has at least **48 vertices** if it has a separating pair, at least **57** if it has a cut vertex, and at least **58** if it has a bridge. See [Separators.md](Separators.md) and the [Lean proof for bipartite pieces](Erdos64/CutVertex.lean).
+* **Bridges in cubic counterexamples:** An exhaustive search shows that any connected cubic counterexample with a bridge has at least **82 vertices** ([bridges.md](notes/bridges.md)).
+* **Vertex identification and degree sequences:** For a minimum-order counterexample, Lean checks a path condition for vertex identification ([Erdos64/Identification.lean](Erdos64/Identification.lean)), and counting connected components of degree-three vertices constrains the degree sequence ([degree-components.md](notes/degree-components.md)).
+* **Separators at arbitrary maximum degree:** Every connected counterexample contains a subdivision of a 3-connected graph on at least **25 vertices**, of treewidth at least four, with at most one edge subdivided. Allowing arbitrary maximum degree, any connected counterexample has at least **48 vertices** if it has a separating pair, at least **57** if it has a cut vertex, and at least **58** if it has a bridge. See [separators.md](notes/separators.md) and the [Lean proof for bipartite pieces](Erdos64/CutVertex.lean).
 
 ---
 
@@ -124,5 +124,5 @@ The default target imports all Lean proofs in the package. Trust boundaries brea
 
 * Lean's kernel checks the triangle cycle lift, the terminal equivalences, and the symbolic voltage-cover proof.
 * The forbidden-path, pathwidth, and treewidth-profile proofs rely on `native_decide` for finite checks and therefore trust Lean's compiler for those evaluations.
-* The full [packing argument](DegreeComponents.md#contracting-disjoint-triangles) and the reduction from treewidth-three graphs to profiles in [TreewidthThree.md](TreewidthThree.md) are written proofs.
-* The unrestricted order-41 bound relies on the external C++ enumeration documented in [Order41.md](Order41.md#reproduction).
+* The full [packing argument](notes/degree-components.md#contracting-disjoint-triangles) and the reduction from treewidth-three graphs to profiles in [treewidth-three.md](notes/treewidth-three.md) are written proofs.
+* The unrestricted order-41 bound relies on the external C++ enumeration documented in [order-41.md](notes/order-41.md#reproduction).

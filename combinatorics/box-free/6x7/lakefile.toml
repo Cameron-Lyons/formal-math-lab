@@ -1,6 +1,9 @@
-name = "BoxFree"
+name = "box_free_6x7"
 version = "0.1.0"
 defaultTargets = ["BoxFree"]
+
+[leanOptions]
+warningAsError = true
 
 [[lean_lib]]
 name = "BoxFree"

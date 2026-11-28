@@ -6,7 +6,7 @@ import Ten.Parts
 
 namespace Ten
 
-open E670
+open Order10Sat
 
 /--
 The formula has no model: every case in `parts` is refuted by one of the part modules, and one

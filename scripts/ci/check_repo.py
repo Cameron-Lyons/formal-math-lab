@@ -2,15 +2,19 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import subprocess
 import sys
 import tomllib
+from collections import Counter
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from scripts.ci.packages import (
+    CANARY_PACKAGE,
+    CONFIGURED_PACKAGES,
     EXTRA_LEAN_CHECK_FILES,
     REPO_ROOT,
     LeanPackage,
@@ -20,9 +24,20 @@ from scripts.ci.packages import (
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
+DOMAIN_DIRS: tuple[str, ...] = (
+    "combinatorics",
+    "erdos",
+    "etp",
+    "number-theory",
+    "oeis",
+)
+SNAKE_CASE_NAME_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 TOOLCHAIN_RE = re.compile(r"^leanprover/lean4:v\d+\.\d+\.\d+(?:-rc\d+)?$")
 GIT_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+SHA256_LINE_RE = re.compile(r"^([0-9a-f]{64})\s+\*?(.+)$")
 FORBIDDEN_WORD_RE = re.compile(r"\b(sorry|admit)\b")
+NATIVE_DECIDE_RE = re.compile(r"\bnative_decide\b")
+CLAIMS_NO_NATIVE_RE = re.compile(r"no\s+`?native_decide`?", re.IGNORECASE)
 AXIOM_DECL_RE = re.compile(
     r"^\s*(?:(?:private|protected|noncomputable|unsafe)\s+)*axiom\s+([^\s:(]+)"
 )
@@ -35,6 +50,7 @@ LEAN_IMPORT_RE = re.compile(
     r"^\s*(?:(?:public|private|meta)\s+)*import\s+(?:all\s+)?(.+?)(?:\s*--.*)?$"
 )
 MD_LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
+HEADING_RE = re.compile(r"^#{1,6}\s+(.*)$")
 
 # Explicitly documented external-certificate axioms permitted in the repository.
 ALLOWED_AXIOMS: frozenset[tuple[str, str]] = frozenset(
@@ -167,29 +183,180 @@ def extract_lean_imports(source: str) -> list[str]:
     return imports
 
 
+def _github_heading_slugs(markdown_text: str) -> set[str]:
+    """Compute GitHub-style heading anchors for a Markdown document."""
+    slugs: set[str] = set()
+    counts: Counter[str] = Counter()
+    in_fence = False
+    for line in markdown_text.splitlines():
+        stripped = line.lstrip()
+        if stripped.startswith(("```", "~~~")):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        match = HEADING_RE.match(line)
+        if match is None:
+            continue
+        heading = match.group(1).strip()
+        heading = re.sub(r"`([^`]*)`", r"\1", heading)
+        heading = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", heading)
+        heading = heading.lower()
+        heading = re.sub(r"[^\w\s-]", "", heading)
+        slug = re.sub(r"\s+", "-", heading).strip("-")
+        if counts[slug]:
+            slugs.add(f"{slug}-{counts[slug]}")
+        else:
+            slugs.add(slug)
+        counts[slug] += 1
+    return slugs
+
+
 def check_markdown_links(repo_root: Path, tracked: Iterable[str]) -> list[str]:
-    """Verify that every relative Markdown link in tracked `.md` files resolves."""
+    """Verify every relative Markdown link and `#anchor` in tracked `.md` files."""
     errors: list[str] = []
+    slug_cache: dict[Path, set[str]] = {}
+
+    def get_slugs(path: Path) -> set[str]:
+        if path not in slug_cache:
+            slug_cache[path] = _github_heading_slugs(
+                path.read_text(encoding="utf-8", errors="replace")
+            )
+        return slug_cache[path]
+
     for rel in sorted(tracked):
         if not rel.endswith(".md"):
             continue
-        md_path = repo_root / rel
+        md_path = (repo_root / rel).resolve()
         if not md_path.is_file():
             continue
         text = md_path.read_text(encoding="utf-8", errors="replace")
+        in_fence = False
         for lineno, line in enumerate(text.splitlines(), 1):
+            if line.lstrip().startswith(("```", "~~~")):
+                in_fence = not in_fence
+                continue
+            if in_fence:
+                continue
             for match in MD_LINK_RE.finditer(line):
                 target = match.group(1).strip()
-                if target.startswith(("http://", "https://", "mailto:", "#")):
+                if target.startswith(("http://", "https://", "mailto:")):
                     continue
-                path_part = target.split("#", 1)[0]
-                if not path_part:
-                    continue
-                resolved = (md_path.parent / path_part).resolve()
-                if not resolved.exists():
-                    errors.append(
-                        f"{rel}:{lineno}: broken relative Markdown link `{target}`"
+                if "#" in target:
+                    path_part, fragment = target.split("#", 1)
+                else:
+                    path_part, fragment = target, ""
+
+                if path_part:
+                    resolved = (md_path.parent / path_part).resolve()
+                    if not resolved.exists():
+                        errors.append(
+                            f"{rel}:{lineno}: broken relative Markdown link `{target}`"
+                        )
+                        continue
+                else:
+                    resolved = md_path
+
+                if fragment:
+                    anchor_file = (
+                        resolved / "README.md" if resolved.is_dir() else resolved
                     )
+                    if (
+                        anchor_file.is_file()
+                        and anchor_file.suffix == ".md"
+                        and fragment not in get_slugs(anchor_file)
+                    ):
+                        errors.append(
+                            f"{rel}:{lineno}: broken Markdown anchor `{target}`"
+                        )
+    return errors
+
+
+def check_sha256sums(repo_root: Path, tracked: Iterable[str]) -> list[str]:
+    """Verify every tracked `SHA256SUMS` file matches the files on disk."""
+    errors: list[str] = []
+    for rel in sorted(tracked):
+        if Path(rel).name != "SHA256SUMS":
+            continue
+        sums_path = repo_root / rel
+        if not sums_path.is_file():
+            continue
+        for lineno, raw_line in enumerate(
+            sums_path.read_text(encoding="utf-8").splitlines(), 1
+        ):
+            line = raw_line.strip()
+            if not line or line.startswith("#"):
+                continue
+            match = SHA256_LINE_RE.fullmatch(line)
+            if match is None:
+                errors.append(f"{rel}:{lineno}: malformed SHA256SUMS entry `{line}`")
+                continue
+            expected, target_rel = match.groups()
+            candidate = sums_path.parent / target_rel
+            if not candidate.is_file() and target_rel.startswith(
+                f"{sums_path.parent.name}/"
+            ):
+                candidate = sums_path.parent.parent / target_rel
+            if not candidate.is_file():
+                errors.append(
+                    f"{rel}:{lineno}: checksummed file `{target_rel}` does not exist"
+                )
+                continue
+            with candidate.open("rb") as handle:
+                actual = hashlib.file_digest(handle, "sha256").hexdigest()
+            if actual != expected:
+                errors.append(
+                    f"{rel}:{lineno}: SHA-256 mismatch for `{target_rel}` "
+                    f"(expected {expected}, got {actual})"
+                )
+    return errors
+
+
+def check_native_decide_disclosure(
+    repo_root: Path,
+    packages: dict[str, LeanPackage],
+    tracked: Iterable[str],
+) -> list[str]:
+    """Ensure every package invoking `native_decide` discloses it in its README."""
+    errors: list[str] = []
+    tracked_lean = [rel for rel in tracked if rel.endswith(".lean")]
+
+    for pkg_rel in sorted(packages):
+        nested_pkgs = [
+            other
+            for other in packages
+            if other != pkg_rel and other.startswith(f"{pkg_rel}/")
+        ]
+        pkg_lean = [
+            rel
+            for rel in tracked_lean
+            if rel.startswith(f"{pkg_rel}/")
+            and not any(rel.startswith(f"{np}/") for np in nested_pkgs)
+        ]
+        uses_native = False
+        for rel in pkg_lean:
+            stripped = strip_lean_comments_and_strings(
+                (repo_root / rel).read_text(encoding="utf-8", errors="replace")
+            )
+            if NATIVE_DECIDE_RE.search(stripped):
+                uses_native = True
+                break
+        if not uses_native:
+            continue
+        readme = repo_root / pkg_rel / "README.md"
+        if not readme.is_file():
+            continue
+        text = readme.read_text(encoding="utf-8", errors="replace")
+        if "native_decide" not in text and "lrat" not in text.lower():
+            errors.append(
+                f"{pkg_rel}/README.md: package uses `native_decide` but README "
+                "does not disclose `native_decide` or LRAT runtime trust"
+            )
+        if CLAIMS_NO_NATIVE_RE.search(text):
+            errors.append(
+                f"{pkg_rel}/README.md: README claims no `native_decide`, "
+                "but Lean sources invoke `native_decide`"
+            )
     return errors
 
 
@@ -371,11 +538,33 @@ def check_repository(repo_root: Path = REPO_ROOT) -> list[str]:
         if full.is_symlink() and not full.exists():
             errors.append(f"{rel}: broken symlink tracked in git")
 
-    # 3. Lean package metadata, manifests, toolchains, and README coverage.
+    # 3. Domain READMEs and index coverage.
     readme_text = (repo_root / "README.md").read_text(encoding="utf-8")
+    domain_readmes: dict[str, str] = {}
+    for domain in DOMAIN_DIRS:
+        domain_readme_path = repo_root / domain / "README.md"
+        if not domain_readme_path.is_file():
+            errors.append(f"{domain}/README.md: missing domain index README")
+            domain_readmes[domain] = ""
+        else:
+            domain_readmes[domain] = domain_readme_path.read_text(encoding="utf-8")
+            if f"{domain}/" not in readme_text:
+                errors.append(f"README.md: domain directory `{domain}/` is not linked")
+
+    # 4. Lean package metadata, manifests, toolchains, and README coverage.
     packages = discover_packages(repo_root)
     if not packages:
         errors.append("No Lean packages discovered in repository")
+
+    if CANARY_PACKAGE not in packages:
+        errors.append(
+            f"scripts/ci/packages.toml: canary package `{CANARY_PACKAGE}` does not exist"
+        )
+    errors.extend(
+        f"scripts/ci/packages.toml: stale package entry `{cfg_pkg}`"
+        for cfg_pkg in sorted(CONFIGURED_PACKAGES)
+        if cfg_pkg not in packages
+    )
 
     for pkg_rel, pkg in packages.items():
         pkg_dir = repo_root / pkg_rel
@@ -387,8 +576,20 @@ def check_repository(repo_root: Path = REPO_ROOT) -> list[str]:
         lakefile_path = pkg_dir / "lakefile.toml"
         try:
             lf_data = tomllib.loads(lakefile_path.read_text(encoding="utf-8"))
-            if not isinstance(lf_data.get("name"), str) or not lf_data["name"]:
-                errors.append(f"{pkg_rel}/lakefile.toml: missing non-empty `name`")
+            pkg_name = lf_data.get("name")
+            if not isinstance(pkg_name, str) or not SNAKE_CASE_NAME_RE.fullmatch(
+                pkg_name
+            ):
+                errors.append(
+                    f"{pkg_rel}/lakefile.toml: `name` must be snake_case, got `{pkg_name}`"
+                )
+            lean_opts = lf_data.get("leanOptions", {})
+            if not (
+                isinstance(lean_opts, dict) and lean_opts.get("warningAsError") is True
+            ):
+                errors.append(
+                    f"{pkg_rel}/lakefile.toml: must set `[leanOptions] warningAsError = true`"
+                )
         except tomllib.TOMLDecodeError as exc:
             errors.append(f"{pkg_rel}/lakefile.toml: invalid TOML ({exc})")
 
@@ -428,16 +629,39 @@ def check_repository(repo_root: Path = REPO_ROOT) -> list[str]:
         is_nested_subpkg = any(
             other != pkg_rel and pkg_rel.startswith(f"{other}/") for other in packages
         )
-        if not is_nested_subpkg and not (
-            (pkg_dir / "README.md").is_file()
-            or (pkg_dir.parent / "README.md").is_file()
-        ):
+        if not is_nested_subpkg and not (pkg_dir / "README.md").is_file():
             errors.append(f"{pkg_rel}/README.md: missing package README")
 
-        if pkg_rel not in readme_text:
-            errors.append(f"README.md: Lean package `{pkg_rel}` is not listed")
+        domain = pkg_rel.split("/", 1)[0]
+        sub_rel = pkg_rel.split("/", 1)[1] if "/" in pkg_rel else pkg_rel
+        if (
+            domain in domain_readmes
+            and sub_rel not in domain_readmes[domain]
+            and pkg_rel not in readme_text
+        ):
+            errors.append(f"{domain}/README.md: Lean package `{pkg_rel}` is not listed")
 
-    # 4. Strict Lean proof hygiene across every tracked .lean file.
+    # 5. Non-Lean problem directories must also be indexed in their domain README.
+    for rel in sorted(tracked):
+        if not rel.endswith("/README.md"):
+            continue
+        dir_rel = str(Path(rel).parent)
+        parts = Path(dir_rel).parts
+        if len(parts) < 2 or parts[0] not in DOMAIN_DIRS:
+            continue
+        if dir_rel in packages:
+            continue
+        # Skip internal subdirectories inside an existing Lean package (e.g. evidence/*).
+        if any(dir_rel.startswith(f"{pkg}/") for pkg in packages):
+            continue
+        domain = parts[0]
+        sub_rel = "/".join(parts[1:])
+        if sub_rel not in domain_readmes[domain]:
+            errors.append(
+                f"{domain}/README.md: problem directory `{dir_rel}` is not listed"
+            )
+
+    # 6. Strict Lean proof hygiene across every tracked .lean file.
     lean_files = sorted(rel for rel in tracked if rel.endswith(".lean"))
     seen_allowed_axioms: set[tuple[str, str]] = set()
     for rel in lean_files:
@@ -452,9 +676,11 @@ def check_repository(repo_root: Path = REPO_ROOT) -> list[str]:
             f"scripts/ci/check_repo.py: stale ALLOWED_AXIOMS entry `{rel}:{name}`"
         )
 
-    # 5. Unreachable Lean modules and broken relative Markdown links.
+    # 7. Unreachable Lean modules, native_decide disclosure, links/anchors, and checksums.
     errors.extend(check_lean_reachability(repo_root, packages, tracked))
+    errors.extend(check_native_decide_disclosure(repo_root, packages, tracked))
     errors.extend(check_markdown_links(repo_root, tracked))
+    errors.extend(check_sha256sums(repo_root, tracked))
 
     return errors
 

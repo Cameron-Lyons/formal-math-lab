@@ -40,4 +40,4 @@ An 83-set non-starred family therefore needs at least $83 - 79 = 4$ of the 300 s
 
 ---
 
-**Reproduce all finite checks** with [clique_search/verify.cpp](clique_search/verify.cpp): compile with `c++ -O3 -std=c++23 -march=native clique_search/verify.cpp -o verify` and run `./verify`. Szabó's construction and Yang's starred theorem appear in [Yang, arXiv:2607.23004](https://arxiv.org/abs/2607.23004).
+**Reproduce all finite checks** with [scripts/verify.cpp](scripts/verify.cpp): compile with `c++ -O3 -std=c++23 -march=native scripts/verify.cpp -o verify` and run `./verify`. Szabó's construction and Yang's starred theorem appear in [Yang, arXiv:2607.23004](https://arxiv.org/abs/2607.23004).

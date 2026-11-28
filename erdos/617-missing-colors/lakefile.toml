@@ -1,6 +1,9 @@
-name = "erdos617"
+name = "erdos_617"
 version = "0.1.0"
 defaultTargets = ["Erdos617"]
+
+[leanOptions]
+warningAsError = true
 
 [[require]]
 name = "mathlib"

@@ -1,0 +1,12 @@
+name = "unit_fractions"
+version = "0.1.0"
+defaultTargets = ["EvenUnitFractions", "UnitFractions33"]
+
+[leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "EvenUnitFractions"
+
+[[lean_lib]]
+name = "UnitFractions33"

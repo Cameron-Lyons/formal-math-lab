@@ -1,6 +1,10 @@
-name = "erdos677"
+name = "erdos_677"
 version = "0.1.0"
+srcDir = "src"
 defaultTargets = ["Erdos677"]
+
+[leanOptions]
+warningAsError = true
 
 [[require]]
 name = "FormalBook"

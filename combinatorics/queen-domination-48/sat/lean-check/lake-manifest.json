@@ -1,14 +1,19 @@
-{"version": "1.3.0",
+{
+ "version": "1.3.0",
  "packagesDir": ".lake/packages",
- "packages":
- [{"type": "path",
+ "packages": [
+  {
+   "type": "path",
    "scope": "",
-   "name": "QueenDomSat",
+   "name": "queen_dom_sat",
    "manifestFile": "lake-manifest.json",
    "inherited": false,
    "dir": "../lean-sat",
    "copy": false,
-   "configFile": "lakefile.toml"}],
- "name": "QueenDomCheck",
+   "configFile": "lakefile.toml"
+  }
+ ],
+ "name": "queen_dom_check",
  "lakeDir": ".lake",
- "fixedToolchain": false}
+ "fixedToolchain": false
+}

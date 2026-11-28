@@ -1,8 +1,9 @@
-name = "QueenDomSat"
+name = "queen_dom_sat"
 version = "0.1.0"
 defaultTargets = ["QueenDomSat"]
 
 [leanOptions]
+warningAsError = true
 autoImplicit = false
 
 [[lean_lib]]

@@ -48,6 +48,6 @@ All **178,481** sum-one subsets tested in $H$ and all **356,963** in $(-H) \cup 
 Run from this directory with a C++20 compiler:
 
 ~~~sh
-c++ -std=c++20 -O3 -Wall -Wextra -Werror -pedantic verify_half_paths.cpp -o /tmp/graham47-paths
+c++ -std=c++23 -O3 -Wall -Wextra -Werror -pedantic verify_half_paths.cpp -o /tmp/graham47-paths
 /tmp/graham47-paths
 ~~~

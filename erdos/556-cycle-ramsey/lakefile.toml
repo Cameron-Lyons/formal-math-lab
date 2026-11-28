@@ -1,6 +1,9 @@
-name = "erdos556"
+name = "erdos_556"
 version = "0.1.0"
 defaultTargets = ["Ramsey556"]
+
+[leanOptions]
+warningAsError = true
 
 [[lean_lib]]
 name = "Ramsey556"

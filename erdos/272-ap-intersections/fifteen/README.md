@@ -5,7 +5,7 @@
 **Theorem.** For $[15] = \{1, \ldots, 15\}$, the exact maximum family size is **109**.
 
 * **Lower bound ($\ge 109$) — Lean 4:** [Erdos272Fifteen.lean](Erdos272Fifteen.lean) checks Szabó's 109-set construction across all $\binom{109}{2} = 5,886$ pairwise intersections.
-* **Upper bound ($\le 109$) — Exhaustive C++20 clique search:** [upper.cpp](upper.cpp) exhaustively proves that no 110-set family exists across all **16,511** symmetry-reduced starting sets (**156,880,055** recursive calls).
+* **Upper bound ($\le 109$) — Exhaustive C++20 clique search:** [upper.cpp](scripts/upper.cpp) exhaustively proves that no 110-set family exists across all **16,511** symmetry-reduced starting sets (**156,880,055** recursive calls).
 
 ## At a glance
 
@@ -14,8 +14,8 @@
 | Problem | [Erdős Problem #272](https://www.erdosproblems.com/272) at $n = 15$ |
 | Theorem | Maximum family size on $[15] = \{1, \ldots, 15\}$ is **109** |
 | Lower bound (Lean 4) | [Erdos272Fifteen.lean](Erdos272Fifteen.lean) (all 5,886 pairwise intersections checked) |
-| Upper bound (C++20) | [Exhaustive verifier](upper.cpp) (16,511 starting sets, 156,880,055 recursive calls) |
-| Related references | [Szabó, §5](https://page.mi.fu-berlin.de/szabo/PDF/aps.pdf) · [Fourteen-point search](../fourteen/upper.cpp) |
+| Upper bound (C++20) | [Exhaustive verifier](scripts/upper.cpp) (16,511 starting sets, 156,880,055 recursive calls) |
+| Related references | [Szabó, §5](https://page.mi.fu-berlin.de/szabo/PDF/aps.pdf) · [Fourteen-point search](../fourteen/scripts/upper.cpp) |
 
 ## Why 109 is attainable (construction)
 
@@ -46,14 +46,14 @@ Three pruning and symmetry-breaking techniques make an exhaustive search feasibl
 
    starting sets to check.
 
-The [exhaustive verifier](upper.cpp) (modeled on the [fourteen-point search](../fourteen/upper.cpp)) checked all **16,511** starting sets in **156,880,055** recursive calls and found that none extends to a 110-clique. Since any larger family would contain a 110-element subfamily, the maximum is **109**.
+The [exhaustive verifier](scripts/upper.cpp) (modeled on the [fourteen-point search](../fourteen/scripts/upper.cpp)) checked all **16,511** starting sets in **156,880,055** recursive calls and found that none extends to a 110-clique. Since any larger family would contain a 110-element subfamily, the maximum is **109**.
 
 ## Reproduce
 
 Run from this directory with a C++20 compiler and Lean 4.36.0. With OpenMP, the verifier checks independent starting cases in parallel. Lean checks the construction.
 
 ```sh
-c++ -O3 -std=c++20 -march=native -fopenmp upper.cpp -o /tmp/erdos272-check15
+c++ -O3 -std=c++23 -march=native -fopenmp scripts/upper.cpp -o /tmp/erdos272-check15
 /tmp/erdos272-check15
 lake --wfail build
 lake env leanchecker --fresh Erdos272Fifteen

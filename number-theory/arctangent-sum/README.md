@@ -14,7 +14,7 @@ The Lean 4 proofs here strengthen the known partial results on several fronts: t
 | --- | --- |
 | Problem | Arctangent-sum conjecture (Amdeberhan, Medina, and Moll), Ken Ono (`arXiv:2607.05739`), `FormalConjectures/Arxiv/2607.05739/TanArctanSum.lean` |
 | Status | Partial results (sparsity and lower bounds). Ruling out all $n \ge 5$ remains open. |
-| Main theorems | `Arxiv.«2607.05739».positive_integer_count_isBigO`, `counterexample_constraints`, `bounded_integer_iff`, `tan_int_exponential`, `not_isIntegerValue_of_residue` in [ArctanSum.lean](src/ArctanSum.lean) |
+| Main theorems | `Arxiv.«2607.05739».positive_integer_count_isBigO`, `counterexample_constraints`, `bounded_integer_iff`, `tan_int_exponential`, `not_isIntegerValue_of_residue` in [ArctanSum.lean](ArctanSum.lean) |
 | Verification | `lake exe cache get && lake build` (Lean 4.36.0 + mathlib v4.36.0) |
 | Prior art | Checked 23 November 2026: Ken Ono proved $O(\log N)$, and Formal Conjectures links the earlier Lean formalization of Ono's results while listing the full conjecture as open. |
 
@@ -40,11 +40,11 @@ Thus $x_n = m \in \mathbb{Z}$ if and only if $A_n \mid B_n$, and taking squared 
 
 ## Main Lean results
 
-All declarations below are in namespace `Arxiv.«2607.05739»` in [ArctanSum.lean](src/ArctanSum.lean):
+All declarations below are in namespace `Arxiv.«2607.05739»` in [ArctanSum.lean](ArctanSum.lean):
 
 | Declaration | Result |
 | --- | --- |
-| `positive_integer_count_isBigO` | The number of positive indices $n \le N$ with $x_n \in \mathbb{Z}$ is $O((\log N)^{3/4})$, improving Ono's $O(\log N)$ bound ([ArctanSparsity.lean](src/ArctanSparsity.lean)). |
+| `positive_integer_count_isBigO` | The number of positive indices $n \le N$ with $x_n \in \mathbb{Z}$ is $O((\log N)^{3/4})$, improving Ono's $O(\log N)$ bound ([ArctanSparsity.lean](ArctanSum/ArctanSparsity.lean)). |
 | `counterexample_constraints` | If $n \ge 5$ and $x_n \in \mathbb{Z}$, then $n > 10^6$, $\lvert x_n \rvert > n^{10}$, and $\lvert x_n \rvert > 10^{60}$. |
 | `bounded_integer_iff` | For $n > 0$, $x_n$ is an integer with $\lvert x_n \rvert \le 10^6$ if and only if $n \le 4$ (giving $1, -3, 0, 4$ via `known_values`). |
 | `tan_int_exponential` | For $n \ge 2^{27}$ with integer $x_n = m$, $2^{\lfloor n/4 \rfloor} \le 1 + m^2$. |
@@ -63,4 +63,4 @@ lake build
 
 * [Ken Ono, `arXiv:2607.05739`](https://arxiv.org/abs/2607.05739)
 * [Formal Conjectures `TanArctanSum.lean`](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Arxiv/2607.05739/TanArctanSum.lean) and [docs](https://google-deepmind.github.io/formal-conjectures/src/FormalConjectures/Arxiv/%C2%AB2607.05739%C2%BB/TanArctanSum/)
-* Four definitions in the Gaussian-integer model in [ArctanBridge.lean](src/ArctanBridge.lean) come from Formal Conjectures (copyright 2026 The Formal Conjectures Authors, [Apache-2.0 license](https://github.com/google-deepmind/formal-conjectures/blob/main/LICENSE)).
+* Four definitions in the Gaussian-integer model in [ArctanBridge.lean](ArctanSum/ArctanBridge.lean) come from Formal Conjectures (copyright 2026 The Formal Conjectures Authors, [Apache-2.0 license](https://github.com/google-deepmind/formal-conjectures/blob/main/LICENSE)).

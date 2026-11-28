@@ -32,7 +32,7 @@ The Lean 4 code and companion searches in this folder establish four partial res
 | --- | --- |
 | Problem | Diophantine equation $z^2 + y^2 z + x^3 = 2$, Grechuk (`arXiv:2404.08518`) Table 6, Epoch FrontierMath (*Small Diophantine Equations*) |
 | Status | Partial results only; whether there are infinitely many integer solutions (and the $\lvert x\rvert > 10^{50}$ challenge) remains open. |
-| Main theorems | `IntegerCubic.infinitely_many_with_two_integer_coordinates` ([IntegerCubic.lean](IntegerCubic.lean)); `SmallCubic.MixedPell.infinite_of_nonconstant_quartic_chart` ([pell/MixedPellAmplification.lean](pell/MixedPellAmplification.lean)); `SmallCubic.QuinticSquareObstruction.no_negative_square_lift` ([pell/QuinticSquareObstruction.lean](pell/QuinticSquareObstruction.lean)); `SmallCubic.WitnessSearch.three_large_solutions` ([pell/WitnessSearch.lean](pell/WitnessSearch.lean)) |
+| Main theorems | `IntegerCubic.infinitely_many_with_two_integer_coordinates` ([IntegerCubic.lean](IntegerCubic.lean)); `SmallCubic.MixedPell.infinite_of_nonconstant_quartic_chart` ([SmallCubic/MixedPellAmplification.lean](SmallCubic/MixedPellAmplification.lean)); `SmallCubic.QuinticSquareObstruction.no_negative_square_lift` ([SmallCubic/QuinticSquareObstruction.lean](SmallCubic/QuinticSquareObstruction.lean)); `SmallCubic.WitnessSearch.three_large_solutions` ([SmallCubic/WitnessSearch.lean](SmallCubic/WitnessSearch.lean)) |
 | Verification | `lake exe cache get && lake build && lake exe boundedSearch` (Lean 4.36.0 + mathlib v4.36.0; also `lake build SmallCubic`) |
 | Prior art | Checked 24 November 2026: infinitude remains open in Grechuk Table 6, and Epoch reports polynomial families for two related cubics. Priority of the local partial obstructions and families here is unverified. |
 
@@ -93,15 +93,15 @@ Lean proves this construction and its denominator property in `IntegerCubic.infi
 
 A natural upgrade from ordinary polynomials is to parametrize curves on the surface using a **Pell conic** $u^2 - Dv^2 = 1$, whose rational parametrization in $t$ has poles only at the two points at infinity (the roots of $L = 1 - Dt^2$). A **Pell chart** expresses $(x, y, z)$ as rational functions of $t$ with powers of $L$ in the denominator.
 
-* **Quartic Pell amplification** ([pell/MixedPellAmplification.lean](pell/MixedPellAmplification.lean)): On $u^2 - 3v^2 = 1$ with $L = 1 - 3t^2$, consider a rational polynomial identity
+* **Quartic Pell amplification** ([SmallCubic/MixedPellAmplification.lean](SmallCubic/MixedPellAmplification.lean)): On $u^2 - 3v^2 = 1$ with $L = 1 - 3t^2$, consider a rational polynomial identity
 
   $$
   A^3 + B^2 J + J^2 = 2 L^{12}, \qquad (x, y, z) = \left(\frac{A}{L^4}, \frac{B}{L^3}, \frac{J}{L^6}\right),
   $$
 
   with $\deg A \le 8$, $\deg B \le 6$, and $\deg J \le 12$. Lean proves (`SmallCubic.MixedPell.infinite_of_nonconstant_quartic_chart`) that if $x$ is nonconstant and $(x, y, z)$ is integral at $t = 0$, then the Pell recurrence on $u^2 - 3v^2 = 1$ clears denominators along a subsequence and generates infinitely many integer solutions.
-* **Quintic Pell obstruction** ([pell/QuinticSquareObstruction.lean](pell/QuinticSquareObstruction.lean)): Lean rules out the quintic substitution $az = 2 - r^3$, $x = r - p^2 z$ for every nonzero rational $a$ on a nonsplit Pell conic whenever $r$ and $p$ have simple poles at the two conjugate ends and all coordinates are regular elsewhere, with no height bound (`SmallCubic.QuinticSquareObstruction.no_negative_square_lift`).
-* **Verified integer witnesses** ([pell/WitnessSearch.lean](pell/WitnessSearch.lean)): Lean verifies three explicit integer solutions with distinct $x$ and $|x| > 30{,}000{,}000$ (`SmallCubic.WitnessSearch.three_large_solutions`). Epoch's intermediate challenge ($|x| > 10^{50}$) remains open.
+* **Quintic Pell obstruction** ([SmallCubic/QuinticSquareObstruction.lean](SmallCubic/QuinticSquareObstruction.lean)): Lean rules out the quintic substitution $az = 2 - r^3$, $x = r - p^2 z$ for every nonzero rational $a$ on a nonsplit Pell conic whenever $r$ and $p$ have simple poles at the two conjugate ends and all coordinates are regular elsewhere, with no height bound (`SmallCubic.QuinticSquareObstruction.no_negative_square_lift`).
+* **Verified integer witnesses** ([SmallCubic/WitnessSearch.lean](SmallCubic/WitnessSearch.lean)): Lean verifies three explicit integer solutions with distinct $x$ and $|x| > 30{,}000{,}000$ (`SmallCubic.WitnessSearch.three_large_solutions`). Epoch's intermediate challenge ($|x| > 10^{50}$) remains open.
 
 ## Verification
 

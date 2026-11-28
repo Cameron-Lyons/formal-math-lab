@@ -179,8 +179,8 @@ class PackageDiscoveryTests(unittest.TestCase):
         self.assertIn("combinatorics/grid-snakes/height-14", packages)
         self.assertIn("etp/common", packages)
         self.assertIn("combinatorics/queen-domination-48/sat", packages)
-        self.assertIn("combinatorics/queen-domination-48/sat/lean-sat", packages)
-        self.assertIn("combinatorics/queen-domination-48/sat/lean-check", packages)
+        self.assertIn("combinatorics/queen-domination-48/sat-encoder", packages)
+        self.assertIn("combinatorics/queen-domination-48/sat-checker", packages)
         self.assertTrue(packages["oeis/a026019-binomial-recurrence"].uses_mathlib_cache)
         self.assertFalse(packages["number-theory/unit-fractions"].uses_mathlib_cache)
         for pkg in packages.values():
@@ -222,13 +222,13 @@ class PackageDiscoveryTests(unittest.TestCase):
             affected_packages(
                 packages,
                 [
-                    "combinatorics/queen-domination-48/sat/lean-sat/QueenDomSat.lean",
+                    "combinatorics/queen-domination-48/sat-encoder/QueenDomSat.lean",
                 ],
             ),
             [
                 "combinatorics/queen-domination-48/sat",
-                "combinatorics/queen-domination-48/sat/lean-check",
-                "combinatorics/queen-domination-48/sat/lean-sat",
+                "combinatorics/queen-domination-48/sat-checker",
+                "combinatorics/queen-domination-48/sat-encoder",
             ],
         )
 
@@ -247,6 +247,8 @@ class PackageDiscoveryTests(unittest.TestCase):
                     "combinatorics/three-color-t-boards/sources/LICENSE_SCOPE.txt",
                     "combinatorics/three-stacks/evidence/results.tar.gz",
                     "combinatorics/three-stacks/evidence/SHA256SUMS",
+                    "combinatorics/three-stacks/evidence/verify/published/deletions.txt",
+                    "combinatorics/three-stacks/evidence/verify/n19-projection-columns.txt",
                 ],
             ),
             [],

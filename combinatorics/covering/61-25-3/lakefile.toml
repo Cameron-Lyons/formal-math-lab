@@ -1,6 +1,5 @@
 name = "covering_61_25_3"
 version = "0.1.0"
-srcDir = "src"
 defaultTargets = ["CoveringProofs"]
 
 [leanOptions]
@@ -8,5 +7,4 @@ warningAsError = true
 
 [[lean_lib]]
 name = "CoveringProofs"
-roots = ["Covering", "Repairs", "RepairCount", "RepairSearch"]
 precompileModules = true

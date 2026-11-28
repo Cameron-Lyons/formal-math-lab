@@ -10,11 +10,11 @@ This directory proves the conjecture completely for **$p = 41$, $43$, $47$, and 
 
 | Result | Scope | Proof method | Write-up |
 | --- | --- | --- | --- |
-| Complete verification at $p = 53$ | All subsets of $\mathbb{F}_{53}^\times$ | Quadratic-character split + 3-partition (2-of-3) gluing + C++23 replayed half-path verifier | [modulo-53.md](modulo-53.md) |
-| Complete verification at $p = 47$ | All subsets of $\mathbb{F}_{47}^\times$ | Quadratic-residue split + 15-region pigeonhole gluing + C++ half-path verifier | [modulo-47.md](modulo-47.md) |
-| Complete verification at $p = 43$ | All subsets of $\mathbb{F}_{43}^\times$ | Zero-sum & reciprocal-sum reduction + C++ meet-in-the-middle verifier | [modulo-43.md](modulo-43.md) |
-| Complete verification at $p = 41$ | All subsets of $\mathbb{F}_{41}^\times$ | Zero-sum & reciprocal-sum reduction + C++ meet-in-the-middle verifier | [Below](#the-finite-check-at-41) |
-| At most 4 omitted residues | Every prime $p$ | Explicit alternating decreasing-magnitude ordering (covers any opposite pairs plus 3 or 4 unpaired residues of sum zero) | [paired-quartet.md](paired-quartet.md) |
+| Complete verification at $p = 53$ | All subsets of $\mathbb{F}_{53}^\times$ | Quadratic-character split + 3-partition (2-of-3) gluing + C++23 replayed half-path verifier | [modulo-53.md](notes/modulo-53.md) |
+| Complete verification at $p = 47$ | All subsets of $\mathbb{F}_{47}^\times$ | Quadratic-residue split + 15-region pigeonhole gluing + C++23 half-path verifier | [modulo-47.md](notes/modulo-47.md) |
+| Complete verification at $p = 43$ | All subsets of $\mathbb{F}_{43}^\times$ | Zero-sum & reciprocal-sum reduction + C++23 meet-in-the-middle verifier | [modulo-43.md](notes/modulo-43.md) |
+| Complete verification at $p = 41$ | All subsets of $\mathbb{F}_{41}^\times$ | Zero-sum & reciprocal-sum reduction + C++23 meet-in-the-middle verifier | [Below](#the-finite-check-at-41) |
+| At most 4 omitted residues | Every prime $p$ | Explicit alternating decreasing-magnitude ordering (covers any opposite pairs plus 3 or 4 unpaired residues of sum zero) | [paired-quartet.md](notes/paired-quartet.md) |
 
 ## Reduction to sets of sum zero
 
@@ -39,23 +39,23 @@ Since $|B|$ is either $|A|$ or $|A| + 1$, the reduction also stays inside any up
 $$t = \sum_{a \in A} a^{-1} \pmod{41}.$$
 Scaling $A$ by $c$ scales its reciprocal sum by $c^{-1}$. Therefore, whenever $t \ne 0$, the scaled set $tA$ has reciprocal sum $t^{-1} t = 1$ (while if $t = 0$, every scaled copy also has reciprocal sum $0$). It therefore suffices to check only zero-sum sets whose reciprocal sum is **0 or 1** — shrinking the search by roughly a factor of $40$.
 
-**Meet-in-the-middle verification.** The verifier ([verify_reciprocal.cpp](verify_reciprocal.cpp)) partitions $\mathbb{F}_{41}^\times$ into two equal halves, $\{1, \ldots, 20\}$ and $\{21, \ldots, 40\}$. It enumerates all $2^{20}$ subsets of each half and joins pairs of halves whose ordinary sums cancel to $0$ and whose reciprocal sums total $0$ or $1$. Because the two halves are disjoint and cover $\mathbb{F}_{41}^\times$, every qualifying set has a unique split.
+**Meet-in-the-middle verification.** The verifier ([verify_reciprocal.cpp](scripts/verify_reciprocal.cpp)) partitions $\mathbb{F}_{41}^\times$ into two equal halves, $\{1, \ldots, 20\}$ and $\{21, \ldots, 40\}$. It enumerates all $2^{20}$ subsets of each half and joins pairs of halves whose ordinary sums cancel to $0$ and whose reciprocal sums total $0$ or $1$. Because the two halves are disjoint and cover $\mathbb{F}_{41}^\times$, every qualifying set has a unique split.
 
 For each qualifying set, the program searches for a valid ordering and then independently replays its running sums to confirm they are all distinct. All **1,308,242,158** sets passed, including the empty and full sets. Combined with the zero-sum reduction above, this completes the proof for $p = 41$.
 
 ### Reproduction and trust boundary
 
-The finite check is an exhaustive C++20 computation paired with the mathematical reductions above. Run from this directory with a C++20 compiler (OpenMP is optional):
+The finite check is an exhaustive C++23 computation paired with the mathematical reductions above. Run from this directory with a C++23 compiler (OpenMP is optional):
 
 ~~~sh
-c++ -std=c++23 -O3 -march=native -fopenmp verify_reciprocal.cpp -o /tmp/graham41
+c++ -std=c++23 -O3 -march=native -fopenmp scripts/verify_reciprocal.cpp -o /tmp/graham41
 /tmp/graham41
 ~~~
 
-* [Modulo-53 proof and reproduction commands](modulo-53.md)
-* [Modulo-47 proof and reproduction commands](modulo-47.md)
-* [Modulo-43 verification](modulo-43.md)
-* [Constructive proof for at most 4 omissions](paired-quartet.md)
-* [Complete C++ verifier (mod 41 and 43)](verify_reciprocal.cpp)
-* [Half-path C++ verifier (mod 47)](verify_half_paths.cpp)
-* [Half-path C++ verifier (mod 53)](verify_half_paths_53.cpp)
+* [Modulo-53 proof and reproduction commands](notes/modulo-53.md)
+* [Modulo-47 proof and reproduction commands](notes/modulo-47.md)
+* [Modulo-43 verification](notes/modulo-43.md)
+* [Constructive proof for at most 4 omissions](notes/paired-quartet.md)
+* [Complete C++ verifier (mod 41 and 43)](scripts/verify_reciprocal.cpp)
+* [Half-path C++ verifier (mod 47)](scripts/verify_half_paths.cpp)
+* [Half-path C++ verifier (mod 53)](scripts/verify_half_paths_53.cpp)

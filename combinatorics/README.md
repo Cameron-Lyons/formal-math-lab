@@ -10,9 +10,9 @@ Ramsey theory, grid snakes, box-free colorings, covering designs, queen dominati
 | [Five-row matchstick grid](five-row-matchsticks/) | Minimum edges to remove in a $5 \times n$ grid to break every axis-aligned rectangle is $5$ ($n=1$) and $\lfloor (10n+4)/3 \rfloor$ ($n \ge 2$). | `lake build` | `Matchsticks.five_row_matchstick_theorem` |
 | [Box-free $6 \times 7 \times n$ grid](box-free/6x7/) | Maximum box-free 2-coloring height is $n = 52$ (Genkin Question 8.1). | `lake build` | `BoxFree.exists_boxFree_iff` |
 | [Queen domination on $Q_{48}$ (combinatorial)](queen-domination-48/combinatorial/) | Non-SAT exhaustive Lean program proves $\gamma(Q_{48}) = 25$. | `lake exe queens48` | `main` |
-| [Queen domination on $Q_{48}$ (SAT)](queen-domination-48/sat/) | Kernel-checked reduction + compiled LRAT verification proving $\gamma(Q_{48}) = i(Q_{48}) = 25$ ([encoder](queen-domination-48/sat/lean-sat/), [checker](queen-domination-48/sat/lean-check/)). | `lake exe cache get && lake build && lake env lean Certified48.lean` | `QueenDom.gamma_48_eq_25_of_formulas_unsat`, `QueenDom.igamma_48_eq_25_of_formulas_unsat`, `QueenDom.gamma_48` |
+| [Queen domination on $Q_{48}$ (SAT)](queen-domination-48/sat/) | Kernel-checked reduction + compiled LRAT verification proving $\gamma(Q_{48}) = i(Q_{48}) = 25$ ([encoder](queen-domination-48/sat-encoder/), [checker](queen-domination-48/sat-checker/)). | `lake exe cache get && lake build && lake env lean Certified48.lean` | `QueenDom.gamma_48_eq_25_of_formulas_unsat`, `QueenDom.igamma_48_eq_25_of_formulas_unsat`, `QueenDom.gamma_48` |
 | [Seven-cycle Ramsey threshold](seven-cycle/) | Exact 3-color, $\le 2$-change threshold $R_3^2(C_7) = 11$ (Allen et al. Problem 22). | `lake build` | `SevenCycle.exact_threshold` |
-| [Manabe subtraction games](manabe-subtraction/) | Unique Grundy value $3$ and exact preperiod/period for both $\{3, 8, 11k+1\}$ ([residue 1](manabe-subtraction/residue-one.md)) and $\{3, 8, 11k+7\}$ ([residue 7](manabe-subtraction/residue-seven.md)). | `lake build` | `SubtractionGame.ResidueOne.grundy_eq_three_iff`, `SubtractionGame.grundy_eq_three_iff` |
+| [Manabe subtraction games](manabe-subtraction/) | Unique Grundy value $3$ and exact preperiod/period for both $\{3, 8, 11k+1\}$ ([residue 1](manabe-subtraction/notes/residue-one.md)) and $\{3, 8, 11k+7\}$ ([residue 7](manabe-subtraction/notes/residue-seven.md)). | `lake build` | `SubtractionGame.ResidueOne.grundy_eq_three_iff`, `SubtractionGame.grundy_eq_three_iff` |
 | [Covering design $C(14, 6, 3)$](covering/14-6-3/) | Exact minimum is 25 six-element blocks (standalone C++23 verifier + explicit cover). | C++23 verifier | — |
 | [Height-13 grid snakes](grid-snakes/height-13/) | Exact 6-column increment $+48$ for $n \ge 7$ (C++23 frontier checker + Python constructor). | C++23 + Python | — |
 | [Height-14 grid snakes](grid-snakes/height-14/) | Exact formula for all $n \ge 1$ ($+52$ every 6 columns for $n \ge 18$, 8 small exceptions). | `lake build` | `Height14.longest_snake`, `Height14.lower_bound`, `Height14.upper_bound` |
@@ -40,4 +40,4 @@ Ramsey theory, grid snakes, box-free colorings, covering designs, queen dominati
 - [Box-free 3D grid colorings](box-free/) (`5x8`, `6x7`)
 - [Covering designs](covering/) (`14-6-3`, `61-25-3`)
 - [Grid snakes](grid-snakes/) (`height-13`, `height-14`, `height-15`)
-- [Queen domination on $Q_{48}$](queen-domination-48/) (`combinatorial`, `sat`)
+- [Queen domination on $Q_{48}$](queen-domination-48/) (`combinatorial`, `sat`, `sat-encoder`, `sat-checker`)

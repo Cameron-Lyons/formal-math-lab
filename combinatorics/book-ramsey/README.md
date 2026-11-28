@@ -10,7 +10,7 @@ This Lean 4 package formally verifies the known tight window $253 \le R(B_{63}, 
 | --- | --- |
 | Problem | Book Ramsey number $R(B_{63}, B_{64})$, Chung and Wesley (`arXiv:2610.36522`, Appendix A), Dai and Lin (`arXiv:2606.07214`, Theorem 1.1), Rousseau and Sheehan ($R(B_{n-1}, B_n) \le 4n - 1$) |
 | Status | $253 \le R(B_{63}, B_{64}) \le 255$ verified and circulant/Cayley obstruction at 254 proved; existence of a 254-vertex witness remains open. |
-| Main theorems | `BookRamsey.Lower252.exists_252` ([Lower252.lean](src/Lower252.lean)), `BookRamsey.Upper255.upper` ([Upper255.lean](src/Upper255.lean)), `BookRamsey.DegreeObstruction.no_identical_circulant_layers` ([CayleyObstruction.lean](src/CayleyObstruction.lean)) |
+| Main theorems | `BookRamsey.Lower252.exists_252` ([Lower252.lean](BookRamsey/Lower252.lean)), `BookRamsey.Upper255.upper` ([Upper255.lean](BookRamsey/Upper255.lean)), `BookRamsey.DegreeObstruction.no_identical_circulant_layers` ([CayleyObstruction.lean](BookRamsey/CayleyObstruction.lean)) |
 | Verification | `lake build` (Lean 4.36.0, stdlib only; pure kernel proofs) |
 | Prior art | Checked 23 November 2026: the 252-vertex lower bound follows Dai and Lin and the upper bound 255 follows Rousseau and Sheehan; Chung and Wesley list the 254-vertex construction as open. |
 
@@ -20,9 +20,9 @@ This Lean 4 package formally verifies the known tight window $253 \le R(B_{63}, 
 
 | Lean declaration | File | What it proves |
 | --- | --- | --- |
-| `BookRamsey.Lower252.exists_252` | [Lower252.lean](src/Lower252.lean) | Verifies a 252-vertex graph from Dai and Lin's conference-matrix construction: every edge in either color has at most 62 common neighbors in its own color (`avoids_63_both` in fact proves no $B_{63}$ in either color), establishing $R(B_{63}, B_{64}) \ge 253$. |
-| `BookRamsey.Upper255.upper` | [Upper255.lean](src/Upper255.lean) | Proves $R(B_{63}, B_{64}) \le 255$: avoiding both a red $B_{63}$ and a blue $B_{64}$ on 255 vertices forces every single vertex to have red degree 127. That breaks handshaking parity, since the sum of all red degrees would be $255 \times 127 = 32{,}385$ (odd), which can never equal twice the number of red edges. |
-| `BookRamsey.DegreeObstruction.no_identical_circulant_layers` | [CayleyObstruction.lean](src/CayleyObstruction.lean) | Rules out all 254-vertex graphs built from two identical 127-vertex circulant layers joined by a circulant cross-block. This covers both groups of order 254, and combined with McKay and Praeger's Theorem 1(b) for order $2p$ ($p = 127 \equiv 3 \pmod 4$), rules out **every** vertex-transitive graph of order 254. |
+| `BookRamsey.Lower252.exists_252` | [Lower252.lean](BookRamsey/Lower252.lean) | Verifies a 252-vertex graph from Dai and Lin's conference-matrix construction: every edge in either color has at most 62 common neighbors in its own color (`avoids_63_both` in fact proves no $B_{63}$ in either color), establishing $R(B_{63}, B_{64}) \ge 253$. |
+| `BookRamsey.Upper255.upper` | [Upper255.lean](BookRamsey/Upper255.lean) | Proves $R(B_{63}, B_{64}) \le 255$: avoiding both a red $B_{63}$ and a blue $B_{64}$ on 255 vertices forces every single vertex to have red degree 127. That breaks handshaking parity, since the sum of all red degrees would be $255 \times 127 = 32{,}385$ (odd), which can never equal twice the number of red edges. |
+| `BookRamsey.DegreeObstruction.no_identical_circulant_layers` | [CayleyObstruction.lean](BookRamsey/CayleyObstruction.lean) | Rules out all 254-vertex graphs built from two identical 127-vertex circulant layers joined by a circulant cross-block. This covers both groups of order 254, and combined with McKay and Praeger's Theorem 1(b) for order $2p$ ($p = 127 \equiv 3 \pmod 4$), rules out **every** vertex-transitive graph of order 254. |
 
 ## Verification
 

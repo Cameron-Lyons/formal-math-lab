@@ -1,6 +1,5 @@
 name = "erdos_835"
 version = "0.1.0"
-srcDir = "src"
 defaultTargets = ["Erdos835"]
 
 [leanOptions]
@@ -13,10 +12,4 @@ rev = "v4.36.0"
 
 [[lean_lib]]
 name = "Erdos835"
-roots = [
-  "Abelian", "AdditiveCore", "Coloring", "CoreCounts", "Cycles", "Cyclic",
-  "Edges", "Erdos835", "Involution", "MultiplierCore", "MultiplierSAT", "Nine",
-  "Order17", "Order17BoundaryGeometry", "Order17BoundaryObstruction", "Order17Coordinates", "Order17Reflection", "Pairs", "PaletteBound",
-  "PrimeSymmetry", "Steiner", "TranslationGroup", "certificates.Order17On19",
-  "certificates.Order17Partial20", "certificates.Order17Packings"
-]
+roots = ["Erdos835", "Erdos835.certificates.Order17On19"]

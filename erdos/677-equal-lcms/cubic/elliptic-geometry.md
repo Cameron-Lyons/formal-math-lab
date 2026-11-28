@@ -28,7 +28,7 @@ Substituting shows that $(x, y)$ lies on the Weierstrass cubic
 $$
 E:\quad y^2 = f(x) = x^3 - 8uv x^2 + 5u^2 v^2 x + 9u^4 v^2 + 9u^2 v^4 + 32u^3 v^3.
 $$
-Lean checks all of these algebraic identities in [SixElliptic.lean](../src/SixElliptic.lean). The minimal Weierstrass models are obtained by the integer shift $X = x - s$, $Y = y$, with $s = 5, 27, 13, 27$ for $(u, v) = (2, 1), (5, 2), (5, 1), (10, 1)$, respectively. Note that image points $(X, Y) \in E(\mathbb{Q})$ can have nontrivial denominators; mapping into $E(\mathbb{Q})$ is still all we need to bound every *integral* plane point $(a, b)$.
+Lean checks all of these algebraic identities in [SixElliptic.lean](../Erdos677/SixElliptic.lean). The minimal Weierstrass models are obtained by the integer shift $X = x - s$, $Y = y$, with $s = 5, 27, 13, 27$ for $(u, v) = (2, 1), (5, 2), (5, 1), (10, 1)$, respectively. Note that image points $(X, Y) \in E(\mathbb{Q})$ can have nontrivial denominators; mapping into $E(\mathbb{Q})$ is still all we need to bound every *integral* plane point $(a, b)$.
 
 ## Uniform real tail for $|a| \ge 10^8$
 

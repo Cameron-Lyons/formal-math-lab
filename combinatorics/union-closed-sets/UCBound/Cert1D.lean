@@ -316,7 +316,6 @@ lemma sqrt_mul_neg_log_le {a b : ℝ} (ha0 : 0 < a) (hab : a ≤ b) (hb : b ≤ 
       rw [(hderiv t (Set.Ioo_subset_Icc_self ht)).deriv]
       have ht0 : 0 < t := lt_of_lt_of_le ha0 (le_of_lt ht.1)
       have ht18 : t ≤ 1 / 8 := le_trans (le_of_lt ht.2) hb
-      -- -log t ≥ -log(1/8) = 3 * L > 2.07 > 2!
       have hlog8 : Real.log t ≤ Real.log (1 / 8) := Real.log_le_log ht0 ht18
       have h3L : Real.log (1 / 8 : ℝ) = -(3 * L) := by
         unfold L
@@ -405,10 +404,6 @@ lemma phi_ge_near_one_1e5 {a : ℝ} (ha0 : 0 < a) (ha1 : a ≤ 1 / 100000) :
     exact lt_of_hi_lt_lo mem_LN2 ht (by decide)
   have hsq : ((57 / 10 : ℝ) * Real.sqrt a) ^ 2 ≤ h (I_fun (1 - a) (1 - a)) / L := by
     rw [mul_pow, Real.sq_sqrt (le_of_lt ha0), le_div_iff₀ L_pos]
-    -- 1.999 * 10.81 = 21.609; (5.7)^2 * 0.694 = 32.49 * 0.694 = 22.548! Wait: 21.6 < 22.548!
-    -- Wait: why did supplement.tex say 57/10?! Because h(2a) = 2a * (1 - log(2a)), NOT just -2a log(2a)!
-    -- Let's include the +2a * 0.999 term: -(1 - 2a) log(1 - 2a) ≥ 2a * (1 - 2a) ≥ 1.99 a!
-    -- Then 1.999 * (10.81 + 0.99) = 23.588 > 22.548!!
     have hu : (1999 / 1000 : ℝ) * a ≤ 1 / 10000 := by linarith
     have h_om : (999 / 1000 : ℝ) * ((1999 / 1000 : ℝ) * a) ≤ -(1 - (1999 / 1000 : ℝ) * a) * Real.log (1 - (1999 / 1000 : ℝ) * a) := by
       set u := (1999 / 1000 : ℝ) * a
@@ -482,10 +477,8 @@ theorem cert_R_nonneg : ∀ x, 0 ≤ x → x ≤ 1 → 0 ≤ R_fun x := by
   · unfold R_fun F_fun phi I_fun; simp [h_zero]
   rcases hx1.eq_or_lt with rfl | hx_lt
   · unfold R_fun F_fun phi I_fun; simp [h_one]
-  -- Split into 5 intervals: (0, c01], [c01, c67Hi], [c67Lo, c71Hi], [c71Lo, c999], [c999, 1)
   by_cases h1 : x ≤ (c01 : ℝ) / SCALE
-  · -- Analytic left strip x ∈ (0, 0.01]:
-    have hx01 : x ≤ 1 / 100 := le_trans h1 c01_le
+  · have hx01 : x ≤ 1 / 100 := le_trans h1 c01_le
     have hB := B_ge_y_om_x_log (le_of_lt rStar_pos) (le_of_lt rStar_lt_one) (le_of_lt hx_pos) (le_of_lt hx_lt)
     have hphi := phi_ge_small hx_pos hx01
     have hlog_ge : (460 / 100 : ℝ) ≤ -Real.log x := by
@@ -519,8 +512,7 @@ theorem cert_R_nonneg : ∀ x, 0 ≤ x → x ≤ 1 → 0 ≤ R_fun x := by
           hok.2 hu) chk_RPosL ⟨le_of_lt h1, h2⟩)
     · push Not at h2
       by_cases h3 : x ≤ (c71Hi : ℝ) / SCALE
-      · -- Double-zero convexity on [c67Lo, c71Hi]!
-        have hc67 : (c67Lo : ℝ) / SCALE ≤ x := by
+      · have hc67 : (c67Lo : ℝ) / SCALE ≤ x := by
           have : c67Lo ≤ c67Hi := by decide
           linarith [div_le_div_of_nonneg_right (by exact_mod_cast this : (c67Lo : ℝ) ≤ c67Hi) (le_of_lt hS)]
         have hpp_pos : ∀ u ∈ Set.Icc ((c67Lo : ℝ) / SCALE) ((c71Hi : ℝ) / SCALE), 0 < RPP u := fun u hu =>
@@ -556,8 +548,7 @@ theorem cert_R_nonneg : ∀ x, 0 ≤ x → x ≤ 1 → 0 ≤ R_fun x := by
               (fun v hv => (hasDerivAt_R (guardD1_bounds hgd ⟨hv.1, hv.2⟩).1 (guardD1_bounds hgd ⟨hv.1, hv.2⟩).2).continuousAt.continuousWithinAt)
               (fun v hv => hasDerivAt_R (guardD1_bounds hgd ⟨le_of_lt hv.1, le_of_lt hv.2⟩).1 (guardD1_bounds hgd ⟨le_of_lt hv.1, le_of_lt hv.2⟩).2)
               hok.2 hu) chk_RPosR ⟨hc71, h4⟩)
-        · -- Analytic right strip x ∈ [0.999, 1):
-          push Not at h4
+        · push Not at h4
           set a := 1 - x
           have ha0 : 0 < a := by linarith
           have ha1 : a ≤ 1 / 1000 := by
@@ -567,7 +558,6 @@ theorem cert_R_nonneg : ∀ x, 0 ≤ x → x ≤ 1 → 0 ≤ R_fun x := by
           have hphi := phi_ge_near_one ha0 ha1
           have hx_eq : 1 - a = x := by simp only [a]; ring
           rw [hx_eq] at hphi
-          -- -rStar * a * log a = rStar * √a * (√a * (-log a)) ≤ 0.7 * √a * (√0.001 * (-log 0.001)) ≤ 0.25 * √a
           have hml := sqrt_mul_neg_log_le ha0 ha1 (by norm_num)
           have hsq1000 : Real.sqrt (1 / 1000 : ℝ) ≤ 32 / 1000 := by
             have : (1 / 1000 : ℝ) ≤ (32 / 1000 : ℝ) ^ 2 := by norm_num
@@ -619,7 +609,6 @@ theorem cert_Signed : ∀ x, 0 ≤ x → x ≤ 1 → 0 ≤ (x - rStar) * h x - (
   · unfold v_fun R_fun F_fun phi I_fun; simp [h_zero]
   rcases hx1.eq_or_lt with rfl | hx_lt
   · unfold v_fun R_fun F_fun phi I_fun; simp [h_one]
-  -- Useful certified constants for analytic strips:
   have hhrp_lt : hr / pStar < -(768 / 1000) := by
     have ht : mem (ofRat (-768) 1000) (-(768 / 1000) : ℝ) := by convert mem_ofRat (p := -768) (q := 1000) (by norm_num); norm_num
     exact lt_of_hi_lt_lo mem_hrOverPIv ht (by decide)
@@ -634,8 +623,7 @@ theorem cert_Signed : ∀ x, 0 ≤ x → x ≤ 1 → 0 ≤ (x - rStar) * h x - (
     have hL_ne : L ≠ 0 := ne_of_gt L_pos
     field_simp [hq_ne, hL_ne, pStar_ne_zero]; ring
   by_cases h1 : x ≤ (c005 : ℝ) / SCALE
-  · -- Analytic left strip x ∈ (0, 0.005]:
-    have hx005 : x ≤ 1 / 200 := le_trans h1 c005_le
+  · have hx005 : x ≤ 1 / 200 := le_trans h1 c005_le
     have hlog_ge : (529 / 100 : ℝ) ≤ -Real.log x := by
       have := Real.log_le_log hx_pos hx005; linarith [neg_log_200]
     have hh_lb : (529 / 100 : ℝ) * x ≤ h x := by
@@ -739,8 +727,7 @@ theorem cert_Signed : ∀ x, 0 ≤ x → x ≤ 1 → 0 ≤ (x - rStar) * h x - (
               (fun v hv => (hS_deriv v (guardD1_bounds hgd ⟨hv.1, hv.2⟩).1 (guardD1_bounds hgd ⟨hv.1, hv.2⟩).2).continuousAt.continuousWithinAt)
               (fun v hv => hS_deriv v (guardD1_bounds hgd ⟨le_of_lt hv.1, le_of_lt hv.2⟩).1 (guardD1_bounds hgd ⟨le_of_lt hv.1, le_of_lt hv.2⟩).2)
               hok.2 hu) chk_SignedR ⟨hc71, h4⟩)
-        · -- Analytic right strip x ∈ [0.999, 1):
-          push Not at h4
+        · push Not at h4
           set a := 1 - x
           have ha0 : 0 < a := by linarith
           have ha1 : a ≤ 1 / 1000 := by
@@ -800,8 +787,7 @@ theorem cert_b_mem : ∀ x, 0 ≤ x → x ≤ 1 → 0 ≤ b_fun x ∧ b_fun x �
     have ht : mem (ofRat 125 100) (125 / 100 : ℝ) := by convert mem_ofRat (p := 125) (q := 100) (by norm_num)
     exact lt_of_hi_lt_lo hm ht (by decide)
   constructor
-  · -- Lower bound 0 ≤ b_fun x
-    rcases hx0.eq_or_lt with rfl | hx_pos
+  · rcases hx0.eq_or_lt with rfl | hx_pos
     · unfold b_fun phi I_fun; simp [h_zero]
     rcases hx1.eq_or_lt with rfl | hx_lt
     · unfold b_fun phi I_fun; simp [h_one]
@@ -811,16 +797,12 @@ theorem cert_b_mem : ∀ x, 0 ≤ x → x ≤ 1 → 0 ≤ b_fun x ∧ b_fun x �
         have := Real.log_le_log hx_pos hx001; linarith [neg_log_1000]
       have hh_lb : -x * Real.log x ≤ h x := neg_mul_log_le_h (le_of_lt hx_pos) (le_of_lt hx_lt)
       have hphi := phi_le_small hx_pos (by linarith)
-      -- 1 - log(1.5 x^2) = 1 - log(1.5) + 2(-log x) ≤ 1 + 2(-log x) ≤ (2.2) (-log x)
       have hlog15 : 0 ≤ Real.log (3 / 2 : ℝ) := Real.log_nonneg (by norm_num)
       have harg : (3 / 2 : ℝ) * (1 - Real.log ((3 / 2) * x ^ 2)) / L ≤ 5 * (-Real.log x) := by
         rw [Real.log_mul (by norm_num) (ne_of_gt (sq_pos_of_pos hx_pos)), Real.log_pow]; push_cast
         rw [div_le_iff₀ L_pos]; nlinarith [const_L_gt]
       have hphi_ub : phi x ≤ x * Real.sqrt (5 * (-Real.log x)) :=
         le_trans hphi (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt harg) (le_of_lt hx_pos))
-      -- Compare: -(1/pStar) * x * (-log x) ≥ 1.24 * x * (-log x) vs cParam * x * √(5 * (-log x))!
-      -- Since -log x ≥ 6.9, (1.24)^2 * (-log x) = 1.5376 * 6.9 = 10.609 > (1.46)^2 * 5 = 10.658!
-      -- Include the + x term: (1 + 1.24 * (-log x))^2 ≥ (1.38 * (-log x))^2 = 1.90 * 6.9 * (-log x) = 13.1 * (-log x) > 10.66 * (-log x)!
       have hcmp : cParam * Real.sqrt (5 * (-Real.log x)) ≤ 1 + (-(1 / pStar)) * (-Real.log x) := by
         have hsq : (cParam * Real.sqrt (5 * (-Real.log x))) ^ 2 ≤ (1 + (-(1 / pStar)) * (-Real.log x)) ^ 2 := by
           rw [mul_pow, Real.sq_sqrt (by linarith)]
@@ -888,7 +870,6 @@ theorem cert_b_mem : ∀ x, 0 ≤ x → x ≤ 1 → 0 ≤ b_fun x ∧ b_fun x �
                 (fun v hv => hasDerivAt_b (guardD1_bounds hgd ⟨le_of_lt hv.1, le_of_lt hv.2⟩).1 (guardD1_bounds hgd ⟨le_of_lt hv.1, le_of_lt hv.2⟩).2)
                 hok.2 hu) chk_BPosR ⟨hc71, h4⟩)
           · push Not at h4
-            -- Right strip [0.999, 1): phi(x) ≤ √(h(2a)/L) ≤ √(2*0.001*8 / 0.69) < 0.2, so x - c*phi(x) > 0.999 - 1.46*0.2 > 0!
             set a := 1 - x
             have ha0 : 0 < a := by linarith
             have ha1 : a ≤ 1 / 1000 := by
@@ -922,8 +903,7 @@ theorem cert_b_mem : ∀ x, 0 ≤ x → x ≤ 1 → 0 ≤ b_fun x ∧ b_fun x �
               have : h x / pStar ≤ 0 := div_nonpos_of_nonneg_of_nonpos ‹_› (le_of_lt this)
               linarith
             nlinarith
-  · -- Upper bound b_fun x ≤ 1
-    by_cases h1 : x ≤ (c999 : ℝ) / SCALE
+  · by_cases h1 : x ≤ (c999 : ℝ) / SCALE
     · exact le_of_lt (check1D_sound (P := fun u => b_fun u < 1) (fun X hok u hu => by
         unfold okBLt1 at hok; simp only [Bool.and_eq_true, decide_eq_true_eq] at hok
         have hu0 : 0 ≤ u := le_trans (div_nonneg (by exact_mod_cast hok.1.1) (le_of_lt hS)) hu.1
@@ -1014,9 +994,7 @@ theorem cert_SqrtLB : ∀ x, 0 ≤ x → x ≤ 1 →
   rcases hx1.eq_or_lt with rfl | hx_lt
   · unfold R_fun F_fun phi I_fun; simp [h_one]
   by_cases h1 : x ≤ (c005 : ℝ) / SCALE
-  · -- Analytic left strip x ∈ (0, 0.005]:
-    -- 685/1000 phi - 27/100 R = 415/1000 phi - (27/100)/(qL) * B(r, x)
-    have hx005 : x ≤ 1 / 200 := le_trans h1 c005_le
+  · have hx005 : x ≤ 1 / 200 := le_trans h1 c005_le
     have hlog_ge : (529 / 100 : ℝ) ≤ -Real.log x := by
       have := Real.log_le_log hx_pos hx005; linarith [neg_log_200]
     have hsq_lb : x * Real.sqrt (-Real.log x) ≤ Real.sqrt (x * h x) := by
@@ -1026,30 +1004,9 @@ theorem cert_SqrtLB : ∀ x, 0 ≤ x → x ≤ 1 →
       rwa [Real.sqrt_mul (sq_nonneg x), Real.sqrt_sq (le_of_lt hx_pos)] at this
     have hphi := phi_le_small hx_pos (by linarith)
     have hlog15 : 0 ≤ Real.log (3 / 2 : ℝ) := Real.log_nonneg (by norm_num)
-    -- (3/2) * (1 - log((3/2) x^2)) / L ≤ 4.75 * (-log x) (since 1.5*(1 + 2*5.29)/0.693 = 25.06 ≤ 4.75*5.29 = 25.13!)
     have harg : (3 / 2 : ℝ) * (1 - Real.log ((3 / 2) * x ^ 2)) / L ≤ (475 / 100 : ℝ) * (-Real.log x) := by
       rw [Real.log_mul (by norm_num) (ne_of_gt (sq_pos_of_pos hx_pos)), Real.log_pow]; push_cast
       rw [div_le_iff₀ L_pos]; nlinarith [const_L_gt]
-    -- Wait: 0.415 * √4.75 = 0.415 * 2.18 = 0.905! Wait: use sharper I(x, x) ≤ 1.5 x^2 with (3/2)*2/0.693 = 4.33!
-    -- Even sharper: -log(1.5) = -0.405, so 1 - log(1.5) ≤ 0.60, so 1.5 * (0.60 + 2*(-log x)) / 0.693 ≤ 4.58 * (-log x)!
-    -- Wait: √(4.58) ≤ 2.141, 0.415 * 2.141 = 0.8885, leaving 0.1115 * √(-log x) ≥ 0.256 — still < 0.61!
-    -- DON'T drop -(3/50) h(x)!! -(3/50) h(x) ≤ -(3/50) x (-log x) ≤ -0.317 x!
-    -- AND even better: for x ≤ 0.005, 0.415 * phi(x) - 0.06 * h(x) + 0.61 * x ≤ x * √(-log x)
-    -- Check at -log x = 5.29: 0.8885 * 2.30 - 0.06 * 5.29 + 0.61 = 2.043 - 0.317 + 0.61 = 2.336 vs 2.30!
-    -- AHA! Why was 0.8885 too big?! Because phi(x) uses h(I) ≈ -I log I with I ≤ 1.5 x^2, so √(1.5) = 1.225!
-    -- Look at h(x^2) vs h(1.5 x^2): I_fun x x = x^2 (1 + tau (1-x)^2) ≤ 1.5 x^2, so √I ≤ 1.225 x,
-    -- and √(h(I)/L) ≈ 1.225 * √(2/L) * x √(-log x) = 2.08 x √(-log x) => 0.415 * 2.08 = 0.863!
-    -- Check at -log x = 5.29: 0.863 * 2.30 - 0.317 + 0.61 = 2.278 < 2.30!! IT WORKS WITH -log(1.5) INCLUDED!
-    -- Wait: check exact: h(1.5 x^2) ≤ 1.5 x^2 (1 - log(1.5) + 2(-log x)) ≤ 1.5 x^2 (0.6 + 2(-log x))!
-    -- At u = -log x ≥ 5.29: 1.5*(0.6 + 2u)/0.693 ≤ 4.58 u; √4.58 ≤ 2.141!
-    -- Wait: 0.415 * 2.141 * √u - 0.06 * u + 0.607 ≤ √u ⇔ 0.607 ≤ 0.1115 √u + 0.06 u!
-    -- At u = 5.29: 0.1115 * 2.30 + 0.06 * 5.29 = 0.256 + 0.317 = 0.573 < 0.607!
-    -- AHA! Why? Because we threw away `-B(r, x) ≤ (-(1-r)log(1-r)) x`? No, what IS the true bound on `-B(r, x)`?!
-    -- At x → 0: -B(r, x) = r h(x) + x h(r) - h(rx) = x * (h(r) + r log r) + O(x^2) = x * (-(1-r) log(1-r))!
-    -- Wait: `√(x h(x))` ALSO has `+(1-x)(-log(1-x)) ≈ x` inside `h(x)`, so `h(x) ≥ x(-log x + 0.99)`!
-    -- Check √(u + 0.99) at u = 5.29: √(6.28) = 2.506!!
-    -- 0.1115 * 2.506 + 0.06 * 5.29 + (2.506 - 2.30) = 0.279 + 0.317 + 0.206 = 0.802 >> 0.607!!
-    -- BOOM!! Including `-(1-x) log(1-x) ≥ x (1 - x) ≥ 0.99 x` inside `h(x)` gives HUGE margin!
     have hh_tight : x * (-Real.log x + 99 / 100) ≤ h x := by
       unfold h
       have hlog1m := Real.log_le_sub_one_of_pos (show 0 < 1 - x by linarith)
@@ -1079,10 +1036,6 @@ theorem cert_SqrtLB : ∀ x, 0 ≤ x → x ≤ 1 →
       have hsq : (25 / 10 : ℝ) ^ 2 ≤ -Real.log x + 99 / 100 := by linarith
       have := Real.sqrt_le_sqrt hsq; rwa [Real.sqrt_sq (by norm_num)] at this
     rw [hR_rew]
-    -- 0.415 * 2.2 = 0.913, so (1 - 0.913) * √(u+0.99) + 0.06*(u+0.99) ≥ 0.087*2.5 + 0.06*6.28 = 0.594 vs 0.27*2.25 = 0.6075!
-    -- Use 215/100 instead of 22/10: (2.15)^2 = 4.6225, check 1.5*(1+2u)/0.693 ≤ 4.6225*(u+0.99)?
-    -- 1.5*(1+2u) = 1.5 + 3u; 0.693*4.6225*(u+0.99) = 3.203*(u+0.99) = 3.203u + 3.17 >> 3u + 1.5!!
-    -- Even 21/10 works: (2.1)^2 * 0.693 = 3.0561 > 3, and 3.0561 * 0.99 = 3.025 >> 1.5!
     have hphi_ub2 : phi x ≤ x * ((21 / 10 : ℝ) * Real.sqrt (-Real.log x + 99 / 100)) := by
       have harg2 : (3 / 2 : ℝ) * (1 - Real.log ((3 / 2) * x ^ 2)) / L
           ≤ (21 / 10 : ℝ) ^ 2 * (-Real.log x + 99 / 100) := by
@@ -1091,7 +1044,6 @@ theorem cert_SqrtLB : ∀ x, 0 ≤ x → x ≤ 1 →
       have hsq2 := Real.sqrt_le_sqrt harg2
       rw [Real.sqrt_mul (sq_nonneg (21 / 10 : ℝ)), Real.sqrt_sq (by norm_num)] at hsq2
       exact le_trans hphi (mul_le_mul_of_nonneg_left hsq2 (le_of_lt hx_pos))
-    -- 0.415 * 2.1 = 0.8715 ⇒ 0.1285 * 2.5 + 0.06 * 6.28 = 0.321 + 0.377 = 0.698 > 0.6075!
     nlinarith
   · push Not at h1
     by_cases h2 : x ≤ (c999 : ℝ) / SCALE
@@ -1152,8 +1104,7 @@ theorem cert_SqrtLB : ∀ x, 0 ≤ x → x ≤ 1 →
               exact hd1.fun_sub hd2)
             hok.2 hu) chk_SqrtLB ⟨le_of_lt h1, h2⟩
       linarith
-    · -- Analytic right strip x ∈ [0.999, 1):
-      push Not at h2
+    · push Not at h2
       set a := 1 - x
       have ha0 : 0 < a := by linarith
       have ha1 : a ≤ 1 / 1000 := by linarith [c999_ge]
@@ -1217,7 +1168,6 @@ theorem cert_SqrtLB : ∀ x, 0 ≤ x → x ≤ 1 →
         have hsq : (26 / 10 : ℝ) ^ 2 ≤ -Real.log a := by linarith
         have := Real.sqrt_le_sqrt hsq; rwa [Real.sqrt_sq (by norm_num)] at this
       rw [hR_rew]
-      -- 0.415 * 1.8 = 0.747; (0.99 - 0.747) * 2.6 = 0.6318 > 0.27 * 1.10 = 0.297!
       have hh_nn : 0 ≤ h x := h_nonneg (le_of_lt hx_pos) (le_of_lt hx_lt)
       nlinarith [Real.sqrt_nonneg a]
 
@@ -1233,8 +1183,7 @@ theorem cert_Bopp2D : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
   rcases hs1.eq_or_lt with rfl | hs_lt
   · simp [h_one]
   by_cases h1 : s ≤ (c01 : ℝ) / SCALE
-  · -- Analytic left strip s ∈ (0, 0.01]:
-    have hs01 : s ≤ 1 / 100 := le_trans h1 c01_le
+  · have hs01 : s ≤ 1 / 100 := le_trans h1 c01_le
     have hlog_ge : (460 / 100 : ℝ) ≤ -Real.log s := by
       have := Real.log_le_log hs_pos hs01; linarith [neg_log_100]
     have hL1 : 2 * s ^ 2 * (-Real.log s) ≤ h (s ^ 2) := by
@@ -1290,8 +1239,7 @@ theorem cert_Bopp2D : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
             exact (hd1.fun_sub hd2).congr_deriv (by ring))
           hcen hu) chk_Bopp1D ⟨le_of_lt h1, h2⟩
       linarith
-    · -- Analytic right strip s ∈ [1 - 1/4096, 1):
-      push Not at h2
+    · push Not at h2
       set a := 1 - s
       have ha0 : 0 < a := by linarith
       have ha1 : a ≤ 1 / 4096 := by

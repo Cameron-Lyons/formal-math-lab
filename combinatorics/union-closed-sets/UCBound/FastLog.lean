@@ -457,7 +457,6 @@ lemma mem_fastLogCore {num den : ℤ} (hden : 0 < den)
     simp only [y, uR]; push_cast
     have h1mu : 1 - (num : ℝ) / (den : ℝ) ≠ 0 := by have := (abs_le.mp hub).2; linarith
     field_simp [ne_of_gt hdenR, h1mu]
-  -- Remainder bound for N = 2, R = 1/1024:
   have hrem_tiny : 2 * (1 / 1024 : ℝ) ^ (2 * 2 + 1) / ((2 * 2 + 1 : ℝ) * (1 - (1 / 1024 : ℝ) ^ 2))
       ≤ (1 : ℝ) / (SCALE : ℝ) := by
     unfold SCALE; norm_num
@@ -481,7 +480,6 @@ lemma mem_fastLogCore {num den : ℤ} (hden : 0 < den)
       have h1 : 2 * (-uR) ^ (2 * 2 + 1) / ((2 * 2 + 1 : ℝ) * (1 - (1 / 1024 : ℝ) ^ 2)) ≤ 1 / SCALE :=
         le_trans (div_le_div_of_nonneg_right (by linarith) (by norm_num)) hrem_tiny
       rw [abs_of_nonpos hb.2]; linarith [hb.1]
-  -- Now bound integer division truncation errors!
   have hed : ∀ (a b : ℤ), 0 < b → ((a / b : ℤ) : ℝ) ≤ (a : ℝ) / (b : ℝ) ∧
       (a : ℝ) / (b : ℝ) - 1 < ((a / b : ℤ) : ℝ) := fun a b hb => by
     have hbR : (0 : ℝ) < (b : ℝ) := by exact_mod_cast hb
@@ -630,7 +628,6 @@ lemma mem_fastLogNat {a : ℕ} (ha : 0 < a) :
       exact Nat.le_of_lt_succ (Nat.div_lt_of_lt_mul hlt_mul)
     have hj_le : j ≤ 256 := by omega
     have h256j : 256 + j = q := by omega
-    -- Bound |256*a - m| ≤ p2 / 2 (exact for all a ≥ 1!):
     have hdiff_le : |(256 * a : ℤ) - (m : ℤ)| ≤ ((p2 / 2 : ℕ) : ℤ) := by
       have hdiv := Nat.div_add_mod (256 * a + p2 / 2) p2
       have hmod := Nat.mod_lt (256 * a + p2 / 2) hp2_pos
@@ -680,7 +677,6 @@ lemma mem_fastLogNat {a : ℕ} (ha : 0 < a) :
     rw [h256j] at htab
     have he := mem_mulIntIv (e := (k : ℤ) - (SCALE_BITS : ℤ)) mem_LN2
     have hsum := mem_add (mem_add he htab) hcore
-    -- Verify the algebra: (k - 50) * L + log(q / 256) + log((256*a) / (q*p2)) = log(a / SCALE)
     have hS_eq : (SCALE : ℝ) = (2 : ℝ) ^ (SCALE_BITS : ℕ) := by unfold SCALE SCALE_BITS; push_cast; norm_num
     have hlog_eq : (((k : ℤ) - (SCALE_BITS : ℤ) : ℤ) : ℝ) * L + Real.log ((q : ℝ) / 256)
         + Real.log (((((256 * a : ℤ) + (m : ℤ) + ((256 * a : ℤ) - (m : ℤ)) : ℤ) : ℝ) /

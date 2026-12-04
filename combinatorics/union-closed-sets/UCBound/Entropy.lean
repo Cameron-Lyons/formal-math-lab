@@ -257,7 +257,6 @@ lemma condRvEnt_eq_sum_fibres {Ω β γ : Type*} [DecidableEq β] [DecidableEq �
   rw [← Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl
   intro y _
-  -- Goal: (∑ x, -P(x,y) log P(x,y)) - (-P(y) log P(y)) = ∑ x, -P(x,y) log(P(x,y)/P(y))
   have hpy_sum : ∑ x ∈ s.image f, pushProb s w (fun ω => (f ω, g ω)) (x, y) = pushProb s w g y :=
     sum_pushProb_pair s w f g y
   have hterm : ∀ x ∈ s.image f,
@@ -320,11 +319,9 @@ lemma condRvEnt_le_of_comp {Ω β γ δ : Type*} [DecidableEq β] [DecidableEq �
     (f : Ω → β) (t : Ω → δ) (ψ : δ → γ) :
     condRvEnt s w f t ≤ condRvEnt s w f (fun ω => ψ (t ω)) := by
   rw [condRvEnt_eq_sum_fibres s w hw f t, condRvEnt_eq_sum_fibres s w hw f (fun ω => ψ (t ω))]
-  -- Swap sums: sum over x ∈ s.image f outside!
   rw [Finset.sum_comm, Finset.sum_comm (s := s.image (fun ω => ψ (t ω)))]
   apply Finset.sum_le_sum
   intro x _
-  -- Group z ∈ s.image t by ψ z = y!
   have hmaps : ∀ z ∈ s.image t, ψ z ∈ s.image (fun ω => ψ (t ω)) := by
     intro z hz
     rcases Finset.mem_image.mp hz with ⟨ω, hω, rfl⟩
@@ -332,14 +329,12 @@ lemma condRvEnt_le_of_comp {Ω β γ δ : Type*} [DecidableEq β] [DecidableEq �
   rw [← Finset.sum_fiberwise_of_maps_to (g := ψ) hmaps]
   apply Finset.sum_le_sum
   intro y _
-  -- Apply log-sum inequality to z ∈ (s.image t).filter (ψ z = y)!
   set Fz := (s.image t).filter (fun z => ψ z = y)
   have hsum_x : ∑ z ∈ Fz, pushProb s w (fun ω => (f ω, t ω)) (x, z)
       = pushProb s w (fun ω => (f ω, ψ (t ω))) (x, y) := by
     unfold pushProb
     have hrew : ∀ z, s.filter (fun ω => (f ω, t ω) = (x, z))
         = (s.filter (fun ω => (f ω, ψ (t ω)) = (x, y))).filter (fun ω => t ω = z) → True := fun _ _ => trivial
-    -- Partition s.filter (f ω = x ∧ ψ (t ω) = y) by t ω ∈ Fz:
     have hpart : ∀ z ∈ Fz, s.filter (fun ω => (f ω, t ω) = (x, z))
         = (s.filter (fun ω => (f ω, ψ (t ω)) = (x, y))).filter (fun ω => t ω = z) := by
       intro z hz
@@ -532,7 +527,6 @@ lemma subEnt_insert {Ω : Type*} {n : ℕ} (s : Finset Ω) (w : Ω → ℝ) (A :
   unfold subEnt coordCondEnt condRvEnt
   suffices heq : rvEnt s w (fun ω => restrictVec (insert i S) (A ω))
       = rvEnt s w (fun ω => (A ω i, restrictVec S (A ω))) by linarith
-  -- Map (b, v) ↦ Function.update v i b is injective on the image (since v i = false when i ∉ S)!
   let ψ : Bool × (Fin n → Bool) → (Fin n → Bool) := fun p j => if j = i then p.1 else p.2 j
   have hcomp : (fun ω => restrictVec (insert i S) (A ω))
       = (fun ω => ψ (A ω i, restrictVec S (A ω))) := by
@@ -542,7 +536,6 @@ lemma subEnt_insert {Ω : Type*} {n : ℕ} (s : Finset Ω) (w : Ω → ℝ) (A :
     · subst hji; simp
     · simp [hji]
   rw [hcomp]
-  -- Check injectivity of ψ on the image of (A ω i, restrictVec S (A ω)):
   unfold rvEnt shannonEnt
   have hψ_inj : Set.InjOn ψ (s.image (fun ω => (A ω i, restrictVec S (A ω))) : Set _) := by
     intro p1 hp1 p2 hp2 heq

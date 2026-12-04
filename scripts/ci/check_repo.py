@@ -52,7 +52,6 @@ LEAN_IMPORT_RE = re.compile(
 MD_LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
 HEADING_RE = re.compile(r"^#{1,6}\s+(.*)$")
 
-# Explicitly documented external-certificate axioms permitted in the repository.
 ALLOWED_AXIOMS: frozenset[tuple[str, str]] = frozenset(
     {
         (
@@ -62,8 +61,6 @@ ALLOWED_AXIOMS: frozenset[tuple[str, str]] = frozenset(
     }
 )
 
-# Heavy legacy package permitted to keep `srcDir = "src"`; all other packages
-# use Lake's default root layout (`Pkg.lean` + `Pkg/`).
 ALLOWED_SRC_DIR_PACKAGES: frozenset[str] = frozenset(
     {
         "combinatorics/three-color-t-boards",
@@ -450,7 +447,6 @@ def check_lean_reachability(
             if extra_rel in pkg_lean:
                 seeds.add(extra_rel)
 
-        # Also include modules imported by local dependent packages.
         for other_rel, other_pkg in packages.items():
             if pkg_rel not in other_pkg.local_deps:
                 continue
@@ -498,7 +494,6 @@ def check_repository(repo_root: Path = REPO_ROOT) -> list[str]:
     tracked = _git_tracked_files(repo_root)
     tracked_set = set(tracked)
 
-    # 1. Root Python config checks.
     pyproject_path = repo_root / "pyproject.toml"
     if not pyproject_path.is_file():
         errors.append("pyproject.toml: missing root project configuration")
@@ -510,7 +505,6 @@ def check_repository(repo_root: Path = REPO_ROOT) -> list[str]:
     if "uv.lock" not in tracked_set:
         errors.append("uv.lock: lockfile must be tracked in git")
 
-    # 2. Forbidden tracked artifacts and broken symlinks.
     for rel in tracked:
         full = repo_root / rel
         parts = Path(rel).parts
@@ -521,7 +515,6 @@ def check_repository(repo_root: Path = REPO_ROOT) -> list[str]:
         if full.is_symlink() and not full.exists():
             errors.append(f"{rel}: broken symlink tracked in git")
 
-    # 3. Domain READMEs and index coverage.
     readme_text = (repo_root / "README.md").read_text(encoding="utf-8")
     domain_readmes: dict[str, str] = {}
     for domain in DOMAIN_DIRS:
@@ -534,7 +527,6 @@ def check_repository(repo_root: Path = REPO_ROOT) -> list[str]:
             if f"{domain}/" not in readme_text:
                 errors.append(f"README.md: domain directory `{domain}/` is not linked")
 
-    # 4. Lean package metadata, manifests, toolchains, and README coverage.
     packages = discover_packages(repo_root)
     if not packages:
         errors.append("No Lean packages discovered in repository")
@@ -639,7 +631,6 @@ def check_repository(repo_root: Path = REPO_ROOT) -> list[str]:
         ):
             errors.append(f"{domain}/README.md: Lean package `{pkg_rel}` is not listed")
 
-    # 5. Non-Lean problem directories must also be indexed in their domain README.
     for rel in sorted(tracked):
         if not rel.endswith("/README.md"):
             continue
@@ -649,7 +640,6 @@ def check_repository(repo_root: Path = REPO_ROOT) -> list[str]:
             continue
         if dir_rel in packages:
             continue
-        # Skip internal subdirectories inside an existing Lean package (e.g. evidence/*).
         if any(dir_rel.startswith(f"{pkg}/") for pkg in packages):
             continue
         domain = parts[0]
@@ -659,7 +649,6 @@ def check_repository(repo_root: Path = REPO_ROOT) -> list[str]:
                 f"{domain}/README.md: problem directory `{dir_rel}` is not listed"
             )
 
-    # 6. Strict Lean proof hygiene across every tracked .lean file.
     lean_files = sorted(rel for rel in tracked if rel.endswith(".lean"))
     seen_allowed_axioms: set[tuple[str, str]] = set()
     for rel in lean_files:
@@ -674,7 +663,6 @@ def check_repository(repo_root: Path = REPO_ROOT) -> list[str]:
             f"scripts/ci/check_repo.py: stale ALLOWED_AXIOMS entry `{rel}:{name}`"
         )
 
-    # 7. Unreachable Lean modules, native_decide disclosure, links/anchors, and checksums.
     errors.extend(check_lean_reachability(repo_root, packages, tracked))
     errors.extend(check_native_decide_disclosure(repo_root, packages, tracked))
     errors.extend(check_markdown_links(repo_root, tracked))

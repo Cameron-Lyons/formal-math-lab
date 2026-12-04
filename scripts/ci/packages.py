@@ -78,9 +78,7 @@ CI_TRIGGER_PATHS: tuple[str, ...] = (
     "scripts/ci/",
 )
 # Files inside a Lean package directory that cannot affect `lake build` or
-# `leanchecker` outputs (documentation, licenses, external archives, scripts/C++).
-# Note: `.txt` is NOT globally ignored because `erdos/160-four-term-ap` uses
-# `include_str` on `.txt` certificate files.
+# `leanchecker` outputs.
 NON_LEAN_SUFFIXES: tuple[str, ...] = (
     ".md",
     ".pdf",

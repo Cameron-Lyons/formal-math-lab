@@ -579,7 +579,6 @@ lemma PhiT_pos_small_e {s e t Rbar Fbar U_val g_val sq_val : ℝ}
     (vp : ValidPoint s e t Rbar Fbar U_val g_val sq_val)
     (he0 : 0 < e) (he1 : e ≤ (e1Cut : ℝ) / SCALE) :
     0 < PhiT s e t Rbar sq_val U_val g_val := by
-  -- Step 1: Eliminate Rbar using hsq_lo + mugParam * hF_R, then separate t^2 and e^2 via (m - 39*B)^2 ≥ 0.
   have hsqF : (731991 / 1600000 : ℝ) * t ^ 2 - (351 / 2500 : ℝ) * e ^ 2 ≤ sq_val + mugParam * Fbar := by
     set u := (685 / 1000 : ℝ) * t - (3 / 50 : ℝ) * e
     set w := u - (27 / 100 : ℝ) * Rbar
@@ -610,7 +609,6 @@ lemma PhiT_pos_small_e {s e t Rbar Fbar U_val g_val sq_val : ℝ}
       nlinarith
     have hcs := sq_nonneg (m - 39 * ((3 / 50 : ℝ) * e))
     nlinarith
-  -- Step 2: Combine (17/20) * OptA + (3/20) * OptB.
   have hPhiA : (muUParam * (2 * (mStar - epsParam) - 1) - mStar - 2 * mugParam * epsParam) * e
       + ((731991 / 1600000 : ℝ) - muUParam * (qStar * L)) * t ^ 2 - (351 / 2500 : ℝ) * e ^ 2
       ≤ PhiT s e t Rbar sq_val U_val g_val := by
@@ -634,7 +632,6 @@ lemma PhiT_pos_small_e {s e t Rbar Fbar U_val g_val sq_val : ℝ}
       have : 0 ≤ ((809 / 500 : ℝ) * muUParam + 2 * mugParam) * e := by positivity
       nlinarith [vp.hs_lo]
     linarith
-  -- Step 3: Certify both combined coefficients are strictly positive!
   have ht2_pos : (0 : ℝ) < (731991 / 1600000 : ℝ) - (561 / 200 : ℝ) * (qStar * L) := by
     have ha2 : mem (ofRat 731991 1600000) (731991 / 1600000 : ℝ) := by convert mem_ofRat (p := 731991) (q := 1600000) (by norm_num)
     have h561 : mem (ofRat 561 200) (561 / 200 : ℝ) := by convert mem_ofRat (p := 561) (q := 200) (by norm_num)

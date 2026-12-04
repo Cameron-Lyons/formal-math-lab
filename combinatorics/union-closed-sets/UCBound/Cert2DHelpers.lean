@@ -520,7 +520,6 @@ lemma hess2DPD_quad_nonneg {Hxx Hyy Hxy : Interval} (hok : hess2DPD Hxx Hyy Hxy 
     have h2 : ((Hxx.lo : ℝ) / SCALE) * ((Hyy.lo : ℝ) / SCALE) ≤ a * b :=
       mul_le_mul ha.1 hb.1 (div_nonneg (by exact_mod_cast le_of_lt hb0) (le_of_lt hS)) (le_of_lt ha_pos)
     linarith
-  -- Complete the square: a * dx^2 + 2 c dx dy + b dy^2 = a * (dx + (c/a) dy)^2 + (b - c^2/a) dy^2 ≥ 0!
   have hcs : a * dx ^ 2 + 2 * c * dx * dy + b * dy ^ 2
       = a * (dx + c / a * dy) ^ 2 + (a * b - c ^ 2) / a * dy ^ 2 := by
     field_simp [ne_of_gt ha_pos]; ring

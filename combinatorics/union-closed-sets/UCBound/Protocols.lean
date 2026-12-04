@@ -44,7 +44,6 @@ lemma unionClosed_to_andClosed {α : Type*} [DecidableEq α]
     ∃ (n : ℕ) (Ω : Finset (Fin n → Bool)),
       2 ≤ Ω.card ∧ AndClosed Ω ∧
       ∀ i : Fin n, 1 - c < ((Ω.filter (fun v => v i = true)).card : ℝ) / (Ω.card : ℝ) := by
-  -- First show 2 ≤ F.card:
   rcases hNE with ⟨A0, hA0F, ⟨a0, ha0A0⟩⟩
   have hF_ge_two : 2 ≤ F.card := by
     by_contra hlt
@@ -59,7 +58,6 @@ lemma unionClosed_to_andClosed {α : Type*} [DecidableEq α]
     have hge1R : (1 : ℝ) ≤ ((F.filter (fun A => a0 ∈ A)).card : ℝ) := by exact_mod_cast hge1
     push_cast at hb
     linarith
-  -- Ground set U = union of all sets in F
   let U : Finset α := F.biUnion id
   let n : ℕ := U.card
   let e : Fin n ≃ {x : α // x ∈ U} := (Fintype.equivFin {x : α // x ∈ U}).symm.trans
@@ -80,16 +78,14 @@ lemma unionClosed_to_andClosed {α : Type*} [DecidableEq α]
   let Ω : Finset (Fin n → Bool) := F.image vec
   have hΩ_card : Ω.card = F.card := Finset.card_image_of_injOn hvec_inj
   refine ⟨n, Ω, by omega, ?_, ?_⟩
-  · -- AndClosed Ω
-    intro u hu v hv
+  · intro u hu v hv
     rcases Finset.mem_image.mp hu with ⟨A, hAF, rfl⟩
     rcases Finset.mem_image.mp hv with ⟨B, hBF, rfl⟩
     apply Finset.mem_image.mpr
     refine ⟨A ∪ B, hUC A hAF B hBF, ?_⟩
     ext i
     by_cases hA : (e i).1 ∈ A <;> by_cases hB : (e i).1 ∈ B <;> simp [vec, hA, hB]
-  · -- Absence probability > 1 - c
-    intro i
+  · intro i
     let a : α := (e i).1
     have hfilt : (Ω.filter (fun v => v i = true)).card = (F.filter (fun A => a ∉ A)).card := by
       have h1 : Ω.filter (fun v => v i = true) = (F.filter (fun A => a ∉ A)).image vec := by
@@ -280,7 +276,6 @@ lemma sum_fibre_Qrv {n : ℕ} (Ω : Finset (Fin n → Bool)) {S P : Finset (Fin 
       · simp [hj, hSP hj]
       · simp [hj]
   rw [Finset.sum_congr rfl hsub_eq, ← Finset.sum_filter]
-  -- Now sum over z ∈ (Ω.image (restrictVec P)).filter (restrictVec S z = y) of P(v i = true, v_P = z)
   have hRHS : fibreProb Ω S y * condProb Ω S i y
       = pushProb Ω (unifW Ω) (fun v => (v i, restrictVec S v)) (true, y) := by
     by_cases hy : y ∈ Ω.image (restrictVec S)
@@ -338,7 +333,6 @@ lemma independent_protocol_bound {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ :
   have hw2_nn : ∀ p ∈ Ω2, 0 ≤ w2 p := fun p _ => mul_nonneg (unifW_nonneg Ω p.1) (unifW_nonneg Ω p.2)
   have hw2_sum : ∑ p ∈ Ω2, w2 p = 1 := by
     simp only [Ω2, w2, Finset.sum_product, ← Finset.mul_sum, sum_unifW hΩ, mul_one]
-  -- Step 1: H(C) ≤ log |Ω| since C(Ω × Ω) ⊆ Ω
   have hC_sub : Ω2.image C ⊆ Ω := by
     intro v hv
     rcases Finset.mem_image.mp hv with ⟨⟨a, b⟩, hab, rfl⟩
@@ -350,13 +344,11 @@ lemma independent_protocol_bound {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ :
       exact_mod_cast Finset.card_le_card hC_sub
     have himg_pos : (0 : ℝ) < (Ω2.image C).card := Nat.cast_pos.mpr ((hΩ.product hΩ).image C).card_pos
     exact le_trans h1 (Real.log_le_log himg_pos hcard_le)
-  -- Step 2: Chain rule for H(C) along ord
   have hchain : rvEnt Ω2 w2 C =
       ∑ k : Fin ord.length, coordCondEnt Ω2 w2 C (ord[k]) ((ord.take k).toFinset) := by
     have h1 := subEnt_append_list Ω2 w2 C ∅ ord hnd (by simp)
     simp only [Finset.empty_union, hcov, subEnt_univ, subEnt_empty Ω2 w2 hw2_sum C, sub_zero] at h1
     exact h1
-  -- Step 3: For each k, bound coordCondEnt from below by conditioning on (a_{<k}, b_{<k})
   have hstep : ∀ k : Fin ord.length,
       (∑ a ∈ Ω, ∑ b ∈ Ω,
         unifW Ω a * unifW Ω b *
@@ -366,7 +358,6 @@ lemma independent_protocol_bound {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ :
     intro k
     set S := (ord.take k).toFinset
     set i := ord[k]
-    -- restrictVec S (C p) = ψ (restrictVec S p.1, restrictVec S p.2)
     let ψ : (Fin n → Bool) × (Fin n → Bool) → (Fin n → Bool) :=
       fun q j => q.1 j && q.2 j
     have hcomp : (fun p => restrictVec S (C p))
@@ -380,7 +371,6 @@ lemma independent_protocol_bound {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ :
       rw [hcomp]
       exact condRvEnt_le_of_comp Ω2 w2 hw2_nn (fun p => C p i)
         (fun p => (restrictVec S p.1, restrictVec S p.2)) ψ
-    -- Compute LHS using condRvEnt_bool_eq_sum_h:
     have hLHS_eq :
         condRvEnt Ω2 w2 (fun p => C p i) (fun p => (restrictVec S p.1, restrictVec S p.2))
         = ∑ a ∈ Ω, ∑ b ∈ Ω, unifW Ω a * unifW Ω b * h (Qrv Ω S i a * Qrv Ω S i b) := by
@@ -393,7 +383,6 @@ lemma independent_protocol_bound {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ :
         · rintro ⟨a, b, ⟨ha, hb⟩, hx, hy⟩; exact ⟨⟨a, ha, hx⟩, ⟨b, hb, hy⟩⟩
         · rintro ⟨⟨a, ha, hx⟩, ⟨b, hb, hy⟩⟩; exact ⟨a, b, ⟨ha, hb⟩, hx, hy⟩
       rw [himg, Finset.sum_product]
-      -- Compute pushProb on product space
       have hterm : ∀ x ∈ Ω.image (restrictVec S), ∀ y ∈ Ω.image (restrictVec S),
           pushProb Ω2 w2 (fun p => (restrictVec S p.1, restrictVec S p.2)) (x, y)
             * h (pushProb Ω2 w2 (fun p => (C p i, (restrictVec S p.1, restrictVec S p.2))) (true, (x, y))
@@ -431,7 +420,6 @@ lemma independent_protocol_bound {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ :
               fibreProb Ω S x * fibreProb Ω S y * h (condProb Ω S i x * condProb Ω S i y) :=
             Finset.sum_congr rfl fun x hx => Finset.sum_congr rfl fun y hy => hterm x hx y hy
         _ = ∑ a ∈ Ω, ∑ b ∈ Ω, unifW Ω a * unifW Ω b * h (Qrv Ω S i a * Qrv Ω S i b) := by
-            -- Apply expect_comp_restrictVec twice!
             have h1 : ∀ a ∈ Ω,
                 (∑ b ∈ Ω, unifW Ω a * unifW Ω b * h (Qrv Ω S i a * Qrv Ω S i b))
                 = unifW Ω a * ∑ y ∈ Ω.image (restrictVec S),
@@ -478,8 +466,7 @@ lemma perturbProb_mem_Icc {x : ℝ} (_htau0 : 0 ≤ tau) (htau1 : tau ≤ 1)
   have hprod : 0 ≤ x * (1 - x) := mul_nonneg hx0 (by linarith)
   unfold perturbProb
   cases σ
-  · -- σ = false: x - √τ x (1 - x)
-    simp only [Bool.false_eq_true, ↓reduceIte, neg_one_mul]
+  · simp only [Bool.false_eq_true, ↓reduceIte, neg_one_mul]
     constructor
     · have : Real.sqrt tau * (x * (1 - x)) ≤ 1 * (x * (1 - x)) :=
         mul_le_mul_of_nonneg_right hs1 hprod
@@ -487,8 +474,7 @@ lemma perturbProb_mem_Icc {x : ℝ} (_htau0 : 0 ≤ tau) (htau1 : tau ≤ 1)
       nlinarith
     · have : 0 ≤ Real.sqrt tau * (x * (1 - x)) := mul_nonneg hs0 hprod
       linarith
-  · -- σ = true: x + √τ x (1 - x)
-    simp only [↓reduceIte, one_mul]
+  · simp only [↓reduceIte, one_mul]
     constructor
     · have : 0 ≤ Real.sqrt tau * (x * (1 - x)) := mul_nonneg hs0 hprod
       linarith
@@ -630,7 +616,6 @@ lemma sum_fibre_fullWeight {n : ℕ} (Ω : Finset (Fin n → Bool)) (ord : List 
       have := (List.nodup_iff_injective_getElem.mp hnd) (a₁ := ⟨t, lt_trans ht_lt hm_lt⟩)
         (a₂ := ⟨m, hm_lt⟩) h1
       simp at this; omega
-    -- Split the fibre {v ∈ Ω : v_S = y} by v (ord[j0]) ∈ {true, false}!
     let yT : Fin n → Bool := fun x => if x = ord[j0] then true else y x
     let yF : Fin n → Bool := fun x => if x = ord[j0] then false else y x
     have hy_prop : ∀ x, x ∉ S → y x = false := by
@@ -679,7 +664,6 @@ lemma sum_fibre_fullWeight {n : ℕ} (Ω : Finset (Fin n → Bool)) (ord : List 
       simp [restrictVec, hS1_eq, yT, yF] at h1 h2
       rw [h1] at h2; cases h2
     rw [hsplit, Finset.sum_union hdisj]
-    -- Evaluate each half via IH (or 0 if empty)!
     have hpref_step : ∀ z : Fin n → Bool, restrictVec S z = y →
         prefWeight Ω ord σ (m + 1) z = prefWeight Ω ord σ m y * stepFactor Ω ord j0 (σ j0) z := by
       intro z hz
@@ -711,7 +695,6 @@ lemma sum_fibre_fullWeight {n : ℕ} (Ω : Finset (Fin n → Bool)) (ord : List 
       congr 1
       rw [Finset.prod_ite_eq' Finset.univ j0 (fun _ => stepFactor Ω ord j0 (σ j0) z)]
       simp
-    -- Helper for yT and yF:
     have hq := Qrv_mem_Icc Ω S (ord[j0]) y
     have hyT_S : restrictVec S yT = y := by
       ext x; simp only [restrictVec, yT]
@@ -811,7 +794,6 @@ lemma avg_prefWeight {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ : Ω.Nonempty
     (y : Fin n → Bool) (hy : y ∈ Ω.image (restrictVec ((ord.take m).toFinset))) :
     (∑ σ : Fin ord.length → Bool, prefWeight Ω ord σ m y) / (2 : ℝ) ^ ord.length
       = fibreProb Ω ((ord.take m).toFinset) y := by
-  -- First, by Fintype.prod_sum, ∑_σ ∏_j f_j(σ j) = ∏_j (∑_{b : Bool} f_j b)!
   have hswap : ∑ σ : Fin ord.length → Bool, prefWeight Ω ord σ m y
       = ∏ j : Fin ord.length,
           ∑ b : Bool, (if (j : ℕ) < m then stepFactor Ω ord j b y else 1) := by
@@ -837,7 +819,6 @@ lemma avg_prefWeight {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ : Ω.Nonempty
         exact perturbProb_avg _
     · simp only [hj, ↓reduceIte, Fintype.sum_bool]; norm_num
   rw [hdiv]
-  -- Now prove by induction on m that ∏_{j < m} baseStepFactor j y = fibreProb Ω (ord.take m).toFinset y!
   clear hswap hdiv
   induction m generalizing y with
   | zero =>
@@ -910,7 +891,6 @@ lemma avg_prefWeight {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ : Ω.Nonempty
       rw [Finset.prod_ite_eq' Finset.univ j0 (fun _ => baseStepFactor Ω ord j0 y)]
       simp
     rw [hprod_split, ih (Nat.le_of_succ_le hm) y0 hy0_mem]
-    -- Now show fibreProb Ω S y0 * baseStepFactor Ω ord j0 y = fibreProb Ω S1 y!
     have hpos0 : 0 < fibreProb Ω S y0 := fibreProb_pos_of_mem_image Ω S hy0_mem
     have hbase : baseStepFactor Ω ord j0 y =
         if y (ord[j0]) then condProb Ω S (ord[j0]) y0 else 1 - condProb Ω S (ord[j0]) y0 := rfl
@@ -944,8 +924,7 @@ lemma avg_prefWeight {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ : Ω.Nonempty
       · subst hx; simp only [true_or, ↓reduceIte]
       · by_cases hxS : x ∈ S <;> simp only [hx, hxS, false_or, ↓reduceIte]
     cases hyb : y (ord[j0])
-    · -- y (ord[j0]) = false
-      simp only [Bool.false_eq_true, ↓reduceIte]
+    · simp only [Bool.false_eq_true, ↓reduceIte]
       have h1 : fibreProb Ω S y0 * (1 - condProb Ω S (ord[j0]) y0)
           = fibreProb Ω S y0 - pushProb Ω (unifW Ω) (fun v => (v (ord[j0]), restrictVec S v)) (true, y0) := by
         unfold condProb; rw [mul_sub, mul_one, mul_div_cancel₀ _ (ne_of_gt hpos0)]
@@ -966,8 +945,7 @@ lemma avg_prefWeight {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ : Ω.Nonempty
       change fibreProb Ω S y0 - pushProb Ω (unifW Ω) (fun v => (v (ord[j0]), restrictVec S v)) (true, y0) = fibreProb Ω S1 y
       unfold fibreProb at hF ⊢
       linarith
-    · -- y (ord[j0]) = true
-      simp only [↓reduceIte]
+    · simp only [↓reduceIte]
       unfold condProb
       rw [mul_div_cancel₀ _ (ne_of_gt hpos0)]
       unfold fibreProb pushProb
@@ -1022,7 +1000,6 @@ lemma ciid_protocol_bound {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ : Ω.Non
     have h2 : (2 : ℝ) ^ ord.length ≠ 0 := by positivity
     field_simp [h2]
   have hΞ_ne : Ξ.Nonempty := (Finset.univ_nonempty).product (hΩ.product hΩ)
-  -- Step 1: H(C) ≤ log |Ω|
   have hC_sub : Ξ.image C ⊆ Ω := by
     intro v hv
     rcases Finset.mem_image.mp hv with ⟨⟨σ, a, b⟩, hp, rfl⟩
@@ -1035,13 +1012,11 @@ lemma ciid_protocol_bound {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ : Ω.Non
       exact_mod_cast Finset.card_le_card hC_sub
     have himg_pos : (0 : ℝ) < (Ξ.image C).card := Nat.cast_pos.mpr (hΞ_ne.image C).card_pos
     exact le_trans h1 (Real.log_le_log himg_pos hcard_le)
-  -- Step 2: Chain rule for H(C) along ord
   have hchain : rvEnt Ξ W C =
       ∑ k : Fin ord.length, coordCondEnt Ξ W C (ord[k]) ((ord.take k).toFinset) := by
     have h1 := subEnt_append_list Ξ W C ∅ ord hnd (by simp)
     simp only [Finset.empty_union, hcov, subEnt_univ, subEnt_empty Ξ W hW_sum C, sub_zero] at h1
     exact h1
-  -- Step 3: For each k, condition on (σ_{<k}, a_{<k}, b_{<k}) where σ_{<k} zeroes coordinates ≥ k
   have hstep : ∀ k : Fin ord.length,
       (∑ σ : Fin ord.length → Bool,
         ∑ x ∈ Ω.image (restrictVec ((ord.take k).toFinset)),
@@ -1069,16 +1044,13 @@ lemma ciid_protocol_bound {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ : Ω.Non
       unfold coordCondEnt
       rw [hcomp]
       exact condRvEnt_le_of_comp Ξ W hW_nn (fun p => C p i) Gmap ψ
-    -- Evaluate condRvEnt Ξ W (fun p => C p i) Gmap via condRvEnt_bool_eq_sum_h!
     rw [condRvEnt_bool_eq_sum_h Ξ W hW_nn] at hmono
-    -- Note that prefWeight Ω ord σ k x depends ONLY on mask σ!
     have hpref_mask : ∀ σ x, prefWeight Ω ord σ k x = prefWeight Ω ord (mask σ) k x := by
       intro σ x; unfold prefWeight
       apply Finset.prod_congr rfl; intro j _
       by_cases hj : (j : ℕ) < k
       · simp only [hj, ↓reduceIte, mask]
       · simp [hj]
-    -- Compute pushProb for any (τ, x, y) in Ξ.image Gmap:
     let Mset := SigmaSet.image mask
     have hGimg : Ξ.image Gmap = Mset ×ˢ ((Ω.image (restrictVec S)) ×ˢ (Ω.image (restrictVec S))) := by
       ext ⟨τ, x, y⟩
@@ -1089,7 +1061,6 @@ lemma ciid_protocol_bound {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ : Ω.Non
       · rintro ⟨⟨σ, hσ, hτ⟩, ⟨a, ha, hx⟩, ⟨b, hb, hy⟩⟩
         exact ⟨σ, a, b, ⟨hσ, ha, hb⟩, hτ, hx, hy⟩
     rw [hGimg] at hmono
-    -- For each τ ∈ Mset, how many σ ∈ SigmaSet satisfy mask σ = τ? And what are their values at k?
     have hfib_den : ∀ τ ∈ Mset, ∀ x ∈ Ω.image (restrictVec S), ∀ y ∈ Ω.image (restrictVec S),
         pushProb Ξ W Gmap (τ, x, y)
         = (∑ σ ∈ SigmaSet.filter (fun σ => mask σ = τ), (1 / (2 : ℝ) ^ ord.length))
@@ -1129,7 +1100,6 @@ lemma ciid_protocol_bound {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ : Ω.Non
           _ = (1 / (2 : ℝ) ^ ord.length) * prefWeight Ω ord τ k x * prefWeight Ω ord τ k y := by
               rw [hpref_mask σ x, hpref_mask σ y, hmask]
       rw [Finset.sum_congr rfl hinner, ← Finset.sum_mul, ← Finset.sum_mul]
-    -- Similarly compute numerator pushProb (C p i = true, Gmap p = (τ, x, y)):
     have hfib_num : ∀ τ ∈ Mset, ∀ x ∈ Ω.image (restrictVec S), ∀ y ∈ Ω.image (restrictVec S),
         pushProb Ξ W (fun p => (C p i, Gmap p)) (true, (τ, x, y))
         = (∑ σ ∈ SigmaSet.filter (fun σ => mask σ = τ), (1 / (2 : ℝ) ^ ord.length))
@@ -1145,8 +1115,6 @@ lemma ciid_protocol_bound {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ : Ω.Non
         simp only [Ξ, C, Gmap, Finset.mem_filter, Finset.mem_product, Prod.mk.injEq, Bool.and_eq_true]
         tauto
       rw [hfilt, Finset.sum_product]
-      -- First prove for any σ with mask σ = τ and x ∈ Ω.image (restrictVec S):
-      -- ∑_{a ∈ Ω, a i = true, a_S = x} fullWeight Ω ord σ a = prefWeight Ω ord τ k x * perturbProb (condProb Ω S i x) (σ k)!
       have htrue_sum : ∀ σ ∈ SigmaSet.filter (fun σ => mask σ = τ), ∀ z ∈ Ω.image (restrictVec S),
           ∑ a ∈ Ω.filter (fun a => a i = true ∧ restrictVec S a = z), fullWeight Ω ord σ a
           = prefWeight Ω ord τ k z * perturbProb (condProb Ω S i z) (σ k) := by
@@ -1198,7 +1166,6 @@ lemma ciid_protocol_bound {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ : Ω.Non
             · have hne : t ≠ i := fun h => hi_not_S (h ▸ ht)
               simp [ht, hne]
             · simp [ht, hz_prop t ht]
-          -- Split prefWeight at k+1 into prefWeight at k * stepFactor at k
           unfold prefWeight
           have hterm : ∀ j : Fin ord.length,
               (if (j : ℕ) < (k : ℕ) + 1 then stepFactor Ω ord j (σ j) zT else 1)
@@ -1246,7 +1213,6 @@ lemma ciid_protocol_bound {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ : Ω.Non
               exact hmemT (Finset.mem_image.mpr ⟨a, h.1, haS1⟩)
             rw [hnum0, zero_div]
           rw [hq0]; unfold perturbProb; ring
-      -- Substitute htrue_sum into the sum over σ:
       have hinner : ∀ σ ∈ SigmaSet.filter (fun σ => mask σ = τ),
           ∑ ab ∈ (Ω.filter (fun a => a i = true ∧ restrictVec S a = x))
                 ×ˢ (Ω.filter (fun b => b i = true ∧ restrictVec S b = y)), W (σ, ab)
@@ -1268,7 +1234,6 @@ lemma ciid_protocol_bound {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ : Ω.Non
               * (perturbProb (condProb Ω S i x) (σ k) * perturbProb (condProb Ω S i y) (σ k)) := by
               rw [htrue_sum σ hσ x hx, htrue_sum σ hσ y hy]; ring
       rw [Finset.sum_congr rfl hinner]
-      -- Now pair each σ with flip σ k (involution on SigmaSet.filter (mask σ = τ)) to average σ k!
       set Fτ := SigmaSet.filter (fun σ => mask σ = τ)
       let flip : (Fin ord.length → Bool) → (Fin ord.length → Bool) :=
         fun σ j => if j = k then !(σ k) else σ j
@@ -1316,7 +1281,6 @@ lemma ciid_protocol_bound {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ : Ω.Non
       rw [← Finset.mul_sum, havg_sum]
       rw [Finset.sum_const, nsmul_eq_mul]
       ring
-    -- Now rewrite the sum over Mset × (Ω.image) × (Ω.image) back to the sum over σ ∈ SigmaSet!
     have hsum_eq :
         ∑ p ∈ Mset ×ˢ ((Ω.image (restrictVec S)) ×ˢ (Ω.image (restrictVec S))),
           pushProb Ξ W Gmap p * h (pushProb Ξ W (fun q => (C q i, Gmap q)) (true, p) / pushProb Ξ W Gmap p)
@@ -1362,7 +1326,6 @@ lemma ciid_protocol_bound {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ : Ω.Non
                       * h (I_fun (condProb Ω S i x) (condProb Ω S i y)) := by
               rw [Finset.sum_comm]
               conv_rhs => rw [Finset.sum_comm]
-              -- Pull the sum over σ outside both x and y
               have hpull : ∀ x ∈ Ω.image (restrictVec S),
                   ∑ y ∈ Ω.image (restrictVec S),
                     (∑ σ ∈ SigmaSet.filter (fun σ => mask σ = τ), (1 / (2 : ℝ) ^ ord.length))
@@ -1499,7 +1462,6 @@ lemma localG_decomposition {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ : Ω.No
               * J_fun (condProb Ω S i x) (condProb Ω S i y))
       + qStar * L * (∑ σ : Fin ord.length → Bool, (1 / (2 : ℝ) ^ ord.length) * (tZ σ - t) ^ 2) := by
   intro S i t tZ
-  -- 1. Expand E[F] = localU + qStar * L * t^2 - 2 * s * e:
   have hEF : (∑ a ∈ Ω, ∑ b ∈ Ω, unifW Ω a * unifW Ω b * F_fun (Qrv Ω S i a) (Qrv Ω S i b))
       = localU Ω ord k + qStar * L * t ^ 2
         - 2 * margProb Ω i * coordCondEnt Ω (unifW Ω) id i S := by
@@ -1526,7 +1488,6 @@ lemma localG_decomposition {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ : Ω.No
         = margProb Ω i * coordCondEnt Ω (unifW Ω) id i S := by
       simp_rw [← Finset.mul_sum, ← Finset.sum_mul, expect_Qrv, coordCondEnt_eq_expect_h]
     rw [hphi2, hse1, hse2]; ring
-  -- 2. Expand E_K[J] = localV - L * E[tZ^2]:
   have hEJ : (∑ σ : Fin ord.length → Bool,
         ∑ x ∈ Ω.image (restrictVec S), ∑ y ∈ Ω.image (restrictVec S),
           (1 / (2 : ℝ) ^ ord.length) * prefWeight Ω ord σ k x * prefWeight Ω ord σ k y
@@ -1551,7 +1512,6 @@ lemma localG_decomposition {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ : Ω.No
     apply Finset.sum_congr rfl; intro σ _
     simp_rw [← Finset.mul_sum, ← Finset.sum_mul]
     simp only [tZ]; ring
-  -- 3. Variance identity: E[(tZ - t)^2] = E[tZ^2] - t^2 using E[tZ] = t!
   have hEtZ : ∑ σ : Fin ord.length → Bool, (1 / (2 : ℝ) ^ ord.length) * tZ σ = t := by
     simp only [tZ, Finset.mul_sum]
     rw [Finset.sum_comm]
@@ -1643,7 +1603,6 @@ lemma fibre_inequality {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ : Ω.Nonemp
     ∑ k : Fin ordR.length,
       ∑ v ∈ Ω, unifW Ω v * (Qrv Ω S (ordR[k]) v - mStar)
         * h (Qrv Ω (S ∪ (ordR.take k).toFinset) (ordR[k]) v) ≤ 0 := by
-  -- Build a complete nodup order ord = S.toList ++ ordR on Fin n
   let ordS : List (Fin n) := S.toList
   have hndS : ordS.Nodup := Finset.nodup_toList S
   have hS_eq : ordS.toFinset = S := Finset.toList_toFinset S
@@ -1655,8 +1614,6 @@ lemma fibre_inequality {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ : Ω.Nonemp
     exact hdisj a hb (by rwa [← hS_eq, List.mem_toFinset])
   have hcov_ord : ord.toFinset = Finset.univ := by
     simp [ord, List.toFinset_append, hS_eq, hcov]
-  -- Partition Ω by y = restrictVec S v ∈ Ω.image (restrictVec S)!
-  -- On each fibre Ωy := Ω.filter (restrictVec S v = y), Ωy is nonempty and AndClosed!
   have hfibre_sum :
       ∑ k : Fin ordR.length,
         ∑ v ∈ Ω, unifW Ω v * (Qrv Ω S (ordR[k]) v - mStar)
@@ -1667,7 +1624,6 @@ lemma fibre_inequality {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ : Ω.Nonemp
               * coordCondEnt (Ω.filter (fun v => restrictVec S v = y))
                   (unifW (Ω.filter (fun v => restrictVec S v = y))) id
                   (ordR[k]) (S ∪ (ordR.take k).toFinset) := by
-    -- Group v ∈ Ω by restrictVec S v = y for each k, then swap sums!
     have hstep1 : ∀ k : Fin ordR.length,
         ∑ v ∈ Ω, unifW Ω v * (Qrv Ω S (ordR[k]) v - mStar)
           * h (Qrv Ω (S ∪ (ordR.take k).toFinset) (ordR[k]) v)
@@ -1692,7 +1648,6 @@ lemma fibre_inequality {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ : Ω.Nonemp
       have hfp : fibreProb Ω S y = (Ωy.card : ℝ) / (Ω.card : ℝ) := by
         unfold fibreProb pushProb unifW
         rw [Finset.sum_const, nsmul_eq_mul, mul_one_div]
-      -- For every v ∈ Ωy, Qrv Ω P i v = Qrv Ωy P i v!
       have hQ_eq : ∀ v ∈ Ωy, Qrv Ω P i v = Qrv Ωy P i v := by
         intro v hv
         unfold Qrv condProb fibreProb pushProb unifW
@@ -1756,14 +1711,12 @@ lemma fibre_inequality {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ : Ω.Nonemp
       rw [ha1, hb1, Bool.and_self]
     · simp only [hj, ↓reduceIte]
       have ha1 := congr_fun hay j; simpa [restrictVec, hj] using ha1
-  -- Apply global_budget_bound and localG_nonneg to Ωy along ord!
   have hgb := global_budget_bound Ωy hΩy_ne hΩy_AC ord hnd hcov_ord (le_of_lt htau0) (by linarith)
   have hgnn : 0 ≤ ∑ j : Fin ord.length, localG Ωy ord j :=
     Finset.sum_nonneg fun j _ => localG_nonneg Ωy hΩy_ne ord hnd j htau0 htau1 hF
   have hsum_le : ∑ j : Fin ord.length,
       (margProb Ωy (ord[j]) - mStar) * coordCondEnt Ωy (unifW Ωy) id (ord[j]) ((ord.take j).toFinset)
       ≤ 0 := by linarith
-  -- Split sum over ord = ordS ++ ordR: terms in ordS have coordCondEnt = 0 (since v is constant on S in Ωy!)
   have hsplit_ord : ∑ j : Fin ord.length,
         (margProb Ωy (ord[j]) - mStar) * coordCondEnt Ωy (unifW Ωy) id (ord[j]) ((ord.take j).toFinset)
       = ∑ k : Fin ordR.length,
@@ -1846,11 +1799,6 @@ lemma cauchy_schwarz_fibre {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ : Ω.No
     {S P : Finset (Fin n)} (hSP : S ⊆ P) (i : Fin n) :
     (∑ v ∈ Ω, unifW Ω v * Real.sqrt (Qrv Ω P i v * h (Qrv Ω P i v))) ^ 2
       ≤ ∑ v ∈ Ω, unifW Ω v * Qrv Ω S i v * h (Qrv Ω P i v) := by
-  -- Step 1: On each fibre y = restrictVec S v, by Cauchy–Schwarz:
-  -- (∑_{v ∈ Ωy} u(v) √(Q(v) h(Q(v))))^2 ≤ (∑_{v ∈ Ωy} u(v) Q(v)) * (∑_{v ∈ Ωy} u(v) h(Q(v)))
-  -- = (fibreProb Ω S y * condProb Ω S i y) * (∑_{v ∈ Ωy} u(v) h(Q(v)))
-  -- = fibreProb Ω S y * (∑_{v ∈ Ωy} u(v) * Qrv Ω S i v * h(Q(v)))!
-  -- Step 2: Sum √(f_y) over y using Cauchy–Schwarz again with weights fibreProb Ω S y (summing to 1)!
   set Y := Ω.image (restrictVec S)
   let A : (Fin n → Bool) → ℝ := fun y =>
     ∑ v ∈ Ω.filter (fun v => restrictVec S v = y),
@@ -1865,7 +1813,6 @@ lemma cauchy_schwarz_fibre {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ : Ω.No
     rw [← Finset.sum_fiberwise_of_maps_to (g := restrictVec S) (t := Y)
           (fun v hv => Finset.mem_image_of_mem _ hv)]
   rw [hLHS, hRHS]
-  -- Fibrewise Cauchy–Schwarz: (A y)^2 ≤ fibreProb Ω S y * B y!
   have hfib : ∀ y ∈ Y, (A y) ^ 2 ≤ fibreProb Ω S y * B y := by
     intro y _
     set Ωy := Ω.filter (fun v => restrictVec S v = y)
@@ -1891,7 +1838,6 @@ lemma cauchy_schwarz_fibre {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ : Ω.No
       have hq := Qrv_mem_Icc Ω P i v
       exact Real.sq_sqrt (mul_nonneg (unifW_nonneg Ω v) (h_nonneg hq.1 hq.2))
     rw [Finset.sum_congr rfl h1, Finset.sum_congr rfl h2, Finset.sum_congr rfl h3] at hcs
-    -- Substitute tower property sum_fibre_Qrv!
     have htower := sum_fibre_Qrv Ω hSP i y
     rw [htower] at hcs
     have hB_eq : condProb Ω S i y * (∑ v ∈ Ωy, unifW Ω v * h (Qrv Ω P i v)) = B y := by
@@ -1901,7 +1847,6 @@ lemma cauchy_schwarz_fibre {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ : Ω.No
       unfold Qrv; rw [hvy]; ring
     linarith [show fibreProb Ω S y * condProb Ω S i y * (∑ v ∈ Ωy, unifW Ω v * h (Qrv Ω P i v))
       = fibreProb Ω S y * B y by rw [mul_assoc, hB_eq]]
-  -- Outer Cauchy–Schwarz over y ∈ Y: (∑ A y)^2 ≤ (∑ fibreProb Ω S y) * (∑ B y) = 1 * (∑ B y)!
   have hA_le : ∀ y ∈ Y, A y ≤ Real.sqrt (fibreProb Ω S y) * Real.sqrt (B y) := by
     intro y hy
     have hA_nn : 0 ≤ A y := Finset.sum_nonneg fun v _ => mul_nonneg (unifW_nonneg Ω v) (Real.sqrt_nonneg _)

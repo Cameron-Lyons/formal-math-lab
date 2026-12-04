@@ -526,8 +526,7 @@ lemma log_one_add_div_sub_bounds (N : ℕ) {R u : ℝ} (hR : R < 1) (hu0 : 0 ≤
       mul_eq_zero, OfNat.ofNat_ne_zero, false_or]
     apply Finset.sum_eq_zero; intro k _; simp
   constructor
-  · -- rem is monotone increasing on [0, R], so rem u ≥ rem 0 = 0!
-    have hmono : MonotoneOn rem (Set.Icc 0 R) := by
+  · have hmono : MonotoneOn rem (Set.Icc 0 R) := by
       apply monotoneOn_of_deriv_nonneg (convex_Icc 0 R)
       · intro t ht; exact (hrem_deriv t ht).continuousAt.continuousWithinAt
       · intro t ht; exact (hrem_deriv t (interior_subset ht)).differentiableAt.differentiableWithinAt
@@ -539,8 +538,7 @@ lemma log_one_add_div_sub_bounds (N : ℕ) {R u : ℝ} (hR : R < 1) (hu0 : 0 ≤
         positivity
     rw [← hrem0]
     exact hmono ⟨le_rfl, le_trans hu0 huR⟩ ⟨hu0, huR⟩ hu0
-  · -- g(t) := 2 * t^(2N+1) / ((2N+1)(1 - R^2)) - rem t is monotone increasing on [0, R]!
-    let g (t : ℝ) : ℝ := 2 * t ^ (2 * N + 1) / ((2 * N + 1 : ℝ) * (1 - R ^ 2)) - rem t
+  · let g (t : ℝ) : ℝ := 2 * t ^ (2 * N + 1) / ((2 * N + 1 : ℝ) * (1 - R ^ 2)) - rem t
     have hg_deriv : ∀ t ∈ Set.Icc (0 : ℝ) R,
         HasDerivAt g (2 * t ^ (2 * N) / (1 - R ^ 2) - 2 * t ^ (2 * N) / (1 - t ^ 2)) t := by
       intro t ht
@@ -600,7 +598,6 @@ lemma log_one_add_div_sub_bounds_neg (N : ℕ) {R u : ℝ} (hR : R < 1) (hu0 : u
 def LN2 : Interval := ⟨780414346020669, 780414346020670⟩
 
 lemma mem_LN2 : mem LN2 L := by
-  -- Use log_one_add_div_sub_bounds with N = 18, u = 1/3, R = 1/3!
   have hb := log_one_add_div_sub_bounds 18 (R := 1 / 3) (u := 1 / 3) (by norm_num) (by norm_num) le_rfl
   dsimp only at hb
   have h2 : (1 + (1 / 3 : ℝ)) / (1 - 1 / 3) = 2 := by norm_num
@@ -617,24 +614,19 @@ lemma mem_LN2 : mem LN2 L := by
       push_cast; norm_num [Finset.sum_range_succ, Finset.sum_range_zero]
     push_cast at hhi ⊢; linarith [hb.2]
 
-/-- Compute an enclosure of `2 * ∑_{k < 10} u^(2k+1)/(2k+1)` plus remainder for `u = (num / den)` with `|u| ≤ 1/7`! -/
+/-- Compute an enclosure of `2 * ∑_{k < 10} u^(2k+1)/(2k+1)` plus remainder for `u = (num / den)` with `|u| ≤ 1/5`! -/
 def logReducedCore (num den : ℤ) : Interval :=
-  -- u = num / den with |u| ≤ 1/7, den > 0
-  -- Evaluate term by term using Interval arithmetic!
   let u := ofRat num den.toNat
   let u2 := mul u u
-  -- Compute sum_{k=0}^9 u^(2k+1) / (2k+1) using Horner/iterative powers (only 10 terms!)
   let rec loop (k : ℕ) (p : Interval) (acc : Interval) : Interval :=
     match k with
     | 0 => acc
     | k' + 1 =>
-      let idx := 10 - k  -- 0, 1, ..., 9
+      let idx := 10 - k
       let denom := 2 * idx + 1
       let term := divPos p (ofInt denom)
       loop k' (mul p u2) (add acc term)
   let s := mul (ofInt 2) (loop 10 u (ofInt 0))
-  -- Remainder bound for |u| ≤ 1/7, N = 10: 2 * (1/7)^21 / (21 * 48/49) < 1 / 2^55 < 1 / SCALE!
-  -- So adding [-1, +1] ULPs strictly covers the remainder!
   ⟨s.lo - 1, s.hi + 1⟩
 
 lemma mem_logReducedCore {num den : ℤ} (hden : 0 < den)
@@ -658,7 +650,6 @@ lemma mem_logReducedCore {num den : ℤ} (hden : 0 < den)
     have h1mu : 1 - (num : ℝ) / (den : ℝ) ≠ 0 := by
       have := (abs_le.mp hub).2; linarith
     field_simp [ne_of_gt hdenR, h1mu]
-  -- Prove loop invariant by explicit unfolding (10 steps!):
   have hloop : mem (logReducedCore.loop (mul (ofRat num den.toNat) (ofRat num den.toNat)) 10
       (ofRat num den.toNat) (ofInt 0))
       (∑ k ∈ Finset.range 10, uR ^ (2 * k + 1) / (2 * k + 1 : ℝ)) := by
@@ -706,7 +697,6 @@ lemma mem_logReducedCore {num den : ℤ} (hden : 0 < den)
     simpa [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] using h0
   have hs_mem := mem_mul (mem_ofInt 2) hloop
   push_cast at hs_mem
-  -- Remainder bound: 2 * (1/5)^21 / (21 * (1 - (1/5)^2)) < 1 / SCALE!
   have hrem_tiny : 2 * (1 / 5 : ℝ) ^ (2 * 10 + 1) / ((2 * 10 + 1 : ℝ) * (1 - (1 / 5 : ℝ) ^ 2))
       ≤ (1 : ℝ) / (SCALE : ℝ) := by
     unfold SCALE; norm_num
@@ -741,17 +731,13 @@ def logNat (a : ℕ) : Interval :=
   else
     let k := Nat.log2 a
     let p2 := 2 ^ k
-    -- a ∈ [p2, 2*p2). If 3 * a ≤ 4 * p2, use e = k - SCALE_BITS and y = a / p2 ∈ [1, 4/3];
-    -- else use e = k + 1 - SCALE_BITS and y = a / (2 * p2) ∈ [2/3, 1)!
     if 3 * a ≤ 4 * p2 then
       let e : ℤ := (k : ℤ) - (SCALE_BITS : ℤ)
-      -- y = a / p2, so u = (y - 1)/(y + 1) = (a - p2) / (a + p2) ∈ [0, 1/7]
       let core := logReducedCore ((a : ℤ) - (p2 : ℤ)) ((a : ℤ) + (p2 : ℤ))
       add (mul (ofInt e) LN2) core
     else
       let e : ℤ := (k : ℤ) + 1 - (SCALE_BITS : ℤ)
       let p2' := 2 * p2
-      -- y = a / p2', so u = (a - p2') / (a + p2') ∈ [-1/7, 0]
       let core := logReducedCore ((a : ℤ) - (p2' : ℤ)) ((a : ℤ) + (p2' : ℤ))
       add (mul (ofInt e) LN2) core
 
@@ -763,7 +749,6 @@ lemma mem_logNat {a : ℕ} (ha : 0 < a) : mem (logNat a) (Real.log ((a : ℝ) / 
   have ha_ge : p2 ≤ a := Nat.log2_self_le (Nat.ne_of_gt ha)
   have ha_lt : a < 2 * p2 := by
     have := Nat.lt_log2_self (n := a)
-    -- Use Nat.log2_lt: a < 2^(log2 a + 1)
     have hlt : a < 2 ^ (k + 1) := by
       by_contra h
       push Not at h
@@ -773,8 +758,7 @@ lemma mem_logNat {a : ℕ} (ha : 0 < a) : mem (logNat a) (Real.log ((a : ℝ) / 
   have hp2_pos : 0 < p2 := Nat.pow_pos (by decide)
   have hS_eq : (SCALE : ℝ) = (2 : ℝ) ^ (SCALE_BITS : ℕ) := by unfold SCALE SCALE_BITS; push_cast; norm_num
   split_ifs with hcase
-  · -- Branch 1: 3 * a ≤ 4 * p2, so y = a / p2 ∈ [1, 4/3], u ∈ [0, 1/7]!
-    let num : ℤ := (a : ℤ) - (p2 : ℤ)
+  · let num : ℤ := (a : ℤ) - (p2 : ℤ)
     let den : ℤ := (a : ℤ) + (p2 : ℤ)
     have hden_pos : 0 < den := by omega
     have hub : |(num : ℝ) / (den : ℝ)| ≤ 1 / 5 := by
@@ -801,8 +785,7 @@ lemma mem_logNat {a : ℕ} (ha : 0 < a) : mem (logNat a) (Real.log ((a : ℝ) / 
           Real.log_zpow]; rfl
     rw [hlog_eq]
     exact mem_add (mem_mul (mem_ofInt _) mem_LN2) hcore
-  · -- Branch 2: 4 * p2 < 3 * a and a < 2 * p2, so y = a / (2 * p2) ∈ [2/3, 1), u ∈ [-1/5, 0]!
-    set p2' := 2 * p2
+  · set p2' := 2 * p2
     have hp2'_pos : 0 < p2' := by omega
     let num : ℤ := (a : ℤ) - (p2' : ℤ)
     let den : ℤ := (a : ℤ) + (p2' : ℤ)
@@ -968,8 +951,7 @@ lemma mem_hIv {I : Interval} {x : ℝ} (hx : mem I x) (hx0 : 0 ≤ x) (hx1 : x �
   unfold mem hIv
   dsimp only
   constructor
-  · -- Lower bound: by concavity of h, min(h(a/S), h(b/S)) ≤ h(x)!
-    have hmin_le : min (h ((a : ℝ) / SCALE)) (h ((b : ℝ) / SCALE)) ≤ h x := by
+  · have hmin_le : min (h ((a : ℝ) / SCALE)) (h ((b : ℝ) / SCALE)) ≤ h x := by
       by_cases hab : (a : ℝ) / SCALE = (b : ℝ) / SCALE
       · have hxe : x = (a : ℝ) / SCALE := le_antisymm (by linarith) hax
         rw [hxe, hab, min_self]
@@ -993,8 +975,7 @@ lemma mem_hIv {I : Interval} {x : ℝ} (hx : mem I x) (hx0 : 0 ≤ x) (hx1 : x �
       rw [Int.cast_min, min_div_pos (le_of_lt hS)]
       exact min_le_min hha.1 hhb.1
     exact le_trans hlo_le hmin_le
-  · -- Upper bound by monotonicity split at 1/2:
-    split_ifs with h1 h2
+  · split_ifs with h1 h2
     · have hb_half : (b : ℝ) / SCALE ≤ 1 / 2 := by
         rw [← hhalf_eq]; exact div_le_div_of_nonneg_right (by exact_mod_cast h1) (le_of_lt hS)
       exact le_trans (h_mono_left ⟨hx0, le_trans hxb hb_half⟩ ⟨hb0, hb_half⟩ hxb) hhb.2

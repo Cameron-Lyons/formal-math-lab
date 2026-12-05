@@ -1,8 +1,8 @@
 # Erdős problem 160 and colorings of four-term arithmetic progressions
 
-Color the integers $[N] = \{1, 2, \dots, N\}$ so that **every four-term arithmetic progression (4-AP)** — four equally spaced numbers $a, a+d, a+2d, a+3d$ with common difference $d > 0$ — displays **at least three distinct colors**. Let $h(N)$ denote the minimum number of colors needed.
+Color the integers $[N] = \{1, 2, \dots, N\}$ so that every four-term arithmetic progression (4-AP), four equally spaced numbers $a, a+d, a+2d, a+3d$ with common difference $d > 0$, displays at least three distinct colors. Let $h(N)$ denote the minimum number of colors needed.
 
-Erdős and Freud asked how fast $h(N)$ grows ([Problem #160](https://www.erdosproblems.com/160)). Right now, the frontier sits at **$N = 78$**: Scott Schluer's certificate rules out 6 colors already at $[54]$ ([six-color exclusion](https://github.com/scottschluer/erdos160/tree/c5745c8e359e4f0602382c18bc512c0e9559207b/results/erdos160-small-values)), while Arhan Canli found a valid 7-coloring of $[77]$ ([Canli's witness](https://github.com/arhancanli/quantavane-erdos-results/blob/6a4c61d4b873f9cccc66c903993d319d3d2c1250/160/witness/k7_N77.txt)). Appending color 4 to Canli’s word and giving position 3 a fresh color yields an eight-coloring of $[78]$. Thus $h(78)$ is **either 7 or 8**. [Verification of the eight-coloring](#3-edit-distance-from-canlis-77-position-coloring)
+Erdős and Freud asked how fast $h(N)$ grows ([Problem #160](https://www.erdosproblems.com/160)). The smallest open length is $N = 78$: Scott Schluer's certificate rules out 6 colors at $[54]$ ([six-color exclusion](https://github.com/scottschluer/erdos160/tree/c5745c8e359e4f0602382c18bc512c0e9559207b/results/erdos160-small-values)), while Arhan Canli found a valid 7-coloring of $[77]$ ([Canli's witness](https://github.com/arhancanli/quantavane-erdos-results/blob/6a4c61d4b873f9cccc66c903993d319d3d2c1250/160/witness/k7_N77.txt)). Appending color 4 to Canli's word and giving position 3 a fresh color yields an eight-coloring of $[78]$, so $h(78)$ is either 7 or 8. [Verification of the eight-coloring](#3-edit-distance-from-canlis-77-position-coloring)
 
 ## The asymptotic growth exponent exists
 
@@ -344,7 +344,7 @@ $r$ polynomials of degree at most **four**. If $n>4r$, every midpoint
 $x$ lies on a nonconstant ABBA progression of the form $x-3v,x-v,x+v,x+3v$.
 Indeed, the coefficients of the odd powers of $t$ in $F_j(x+tv)$ are a
 linear form $L_j(v)$ and a homogeneous cubic $C_j(v)$. They have a common
-nonzero zero by Chevalley–Warning. To see this directly, sum
+nonzero zero by Chevalley-Warning. To see this directly, sum
 $\prod_j(1-L_j(v)^{p-1})(1-C_j(v)^{p-1})$ over $v\in\mathbb F_p^n$.
 Its degree is at most $4r(p-1)<n(p-1)$, so each monomial sums to zero:
 some coordinate has exponent strictly below $p-1$. The number of common
@@ -389,11 +389,11 @@ Rather than storing 78 separate colorings, the certificate in [data/colorings.tx
 
 1. Read each word both forward and reversed (reversing preserves all 4-APs).
 2. In each orientation, check all $\sum_{d=1}^{25} (78 - 3d) = \mathbf{975}$ four-term arithmetic progressions in $[78]$ and collect the failing ones (those with fewer than 3 colors).
-3. A word certifies the deletion of position $i$ if and only if **every failing progression contains $i$** — so removing $i$ eliminates every violation simultaneously.
+3. A word certifies the deletion of position $i$ if and only if every failing progression contains $i$, so removing $i$ eliminates every violation simultaneously.
 
 For every one of the 78 positions $i$, [scripts/verify_deletions.py](scripts/verify_deletions.py) finds a certifying word (the choice of word may depend on $i$).
 
-**Lean 4 formalization:** Lean's kernel independently checks these witnesses and proves the restriction argument in [Deletions.lean](Erdos160Growth/Deletions.lean). The formal theorem `Erdos160.proper_subset_colorable` takes any proper subset of $[78]$ and returns a valid coloring into `Fin 7`.
+**Lean 4 formalization.** Lean's kernel independently checks these witnesses and proves the restriction argument in [Deletions.lean](Erdos160Growth/Deletions.lean). The formal theorem `Erdos160.proper_subset_colorable` takes any proper subset of $[78]$ and returns a valid coloring into `Fin 7`.
 
 For the matching lower bound, let $B=[74]\setminus\{25,30,35\}$. A
 six-coloring of $B$ would induce one of 17,855 possible equality patterns
@@ -448,24 +448,24 @@ for the full interval, this proves that $[54]$ is vertex-critical.
 
 ## 2. An exact maximum for periodic colorings
 
-A coloring has **period $p$** if positions $x$ and $x + p$ always receive the same color whenever both belong to the interval — equivalently, the coloring is a prefix of an infinite repeating pattern of length $p$.
+A coloring has period $p$ if positions $x$ and $x + p$ receive the same color whenever both belong to the interval, meaning the coloring is a prefix of an infinite repeating pattern of length $p$.
 
-**Theorem.** *The longest interval admitting a valid 7-coloring of period at most 40 has length **69**. Furthermore, every valid 7-coloring of $[78]$ must have period **at least 54**.*
+**Theorem.** *The longest interval admitting a valid 7-coloring of period at most 40 has length 69. Every valid 7-coloring of $[78]$ has period at least 54.*
 
 ### Lower bound ($N = 69$, period $23$)
 
-Repeating the following 23-symbol block three times produces a valid 7-coloring of $[69]$; direct enumeration confirms all $\sum_{d=1}^{22}(69 - 3d) = \mathbf{759}$ four-term progressions use at least three colors:
+Repeating the following 23-symbol block three times produces a valid 7-coloring of $[69]$; direct enumeration confirms all $\sum_{d=1}^{22}(69 - 3d) = 759$ four-term progressions use at least three colors:
 
 ```text
 0 0 1 2 3 0 0 4 1 1 3 5 3 2 6 1 4 2 6 4 5 6 5
 ```
 
-### Why small and even periods fail immediately
+### Why small and even periods fail
 
-Index the $N$ positions from $0$ to $N - 1$. Two immediate obstructions wipe out small periods and *all* relevant even periods before any computer search begins:
+Index the $N$ positions from $0$ to $N - 1$. Two direct obstructions exclude small periods and all relevant even periods before any computer search begins:
 
-- **Too-short periods ($3p < N$):** The four positions $0, p, 2p, 3p$ all lie inside $\{0, \dots, N-1\}$ and are congruent modulo $p$, so they form a **monochromatic** (1-color) 4-AP. This rules out every $p \le 23$ on $[70]$ and every $p \le 25$ on $[78]$.
-- **Even periods ($3p/2 < N$):** The four positions $0, p/2, p, 3p/2$ all fit in $\{0, \dots, N-1\}$. Because $0 \equiv p \pmod p$ and $p/2 \equiv 3p/2 \pmod p$, those four positions repeat an $A, B, A, B$ pattern and use **at most 2 colors**. This eliminates every even period up to $46$ on $[70]$ (and up to $50$ on $[78]$), leaving only odd periods below those cutoffs.
+- **Short periods ($3p < N$).** The four positions $0, p, 2p, 3p$ lie inside $\{0, \dots, N-1\}$ and are congruent modulo $p$, forming a monochromatic 4-AP. This rules out every $p \le 23$ on $[70]$ and every $p \le 25$ on $[78]$.
+- **Even periods ($3p/2 < N$).** The four positions $0, p/2, p, 3p/2$ fit in $\{0, \dots, N-1\}$. Because $0 \equiv p \pmod p$ and $p/2 \equiv 3p/2 \pmod p$, those four positions repeat an $A, B, A, B$ pattern and use at most 2 colors. This excludes every even period up to $46$ on $[70]$ and up to $50$ on $[78]$, leaving only odd periods below those cutoffs.
 
 ### Why odd periods with $2p \le N$ force every cyclic 4-AP
 
@@ -495,7 +495,7 @@ Because cyclic constraints are symmetric modulo $p$, they make the exhaustive se
 - To guarantee at least 3 colors on $E$, any single color class must leave **at least 2 elements of $E$ outside it** (otherwise the remaining elements could contribute at most 1 more color). The verifier first generates all color classes satisfying this condition.
 - Two disjoint admissible classes can coexist in a valid coloring if and only if their union contains **no** full residue set $E$:
   - For $|E| = 4$, each admissible class holds at most 2 elements of $E$, so two classes fail together precisely when they hold complementary pairs of $E$.
-  - For $|E| = 3$, each admissible class holds at most 1 element of $E$ (so two classes can cover at most 2 of its 3 elements). This cleanly handles repeated residues at composite periods.
+  - For $|E| = 3$, each admissible class holds at most 1 element of $E$ (so two classes can cover at most 2 of its 3 elements). This handles repeated residues at composite periods.
 - The search selects **7 nonempty**, disjoint, pairwise-compatible classes covering all $p$ residues (restricting to exactly 7 nonempty classes is lossless, since splitting a color class into two colors never breaks validity).
 - To prune the search, classes are tried in decreasing order of size, pruning whenever the remaining classes are too small to cover the uncovered residues. For cyclic searches, symmetry fixes a largest class up to translation and multiplication by a unit modulo $p$; for interval searches, only reflection of the interval is used.
 
@@ -521,7 +521,7 @@ containing that block. Thus the maximum possible length is **73**.
 
 ## 3. Edit distance from Canli's 77-position coloring
 
-A natural way to hunt for a 7-coloring of $[78]$ is to start from Canli's valid 7-coloring of $[77]$, tack on a 78th color, and then "repair" a small number of positions to remove any bad 4-APs. Our third result proves that **no local repair exists anywhere near Canli's word**.
+One way to search for a 7-coloring of $[78]$ is to start from Canli's valid 7-coloring of $[77]$, append a 78th color, and repair a small number of positions to remove any bad 4-APs. Our third result proves that no local repair exists near Canli's word.
 
 Using Canli's color labels `0` through `6`, append color `4` at position 78. Out of all 975 four-term progressions in $[78]$, **only a single progression fails**:
 
@@ -543,13 +543,13 @@ Allowing the positions to shift gives a separate bound. After any relabeling of 
 
 The branch-and-bound verifier ([scripts/repair.cpp](scripts/repair.cpp)) starts with all 78 positions marked "available for editing" and searches exhaustively for any valid coloring within edit budget $r = 20$:
 
-- **Must-hit sets (hitting-set constraints):** Every currently failing 4-AP forces an edit inside a specific subset of its positions:
-  - If a failing progression has **three copies of one color** (a 3+1 failure), at least one of those **three** positions must change (recoloring only the odd position still leaves three identical colors, so at most 2 colors total). If all four positions agree, any three of them suffice for this constraint.
-  - If a failing progression is a **two-pair failure** (2+2), at least one of its **four** positions must change.
-- **Availability and disjoint-packing pruning:** Intersect each must-hit set with the currently available positions.
-  - If any intersection is empty, that failure can no longer be repaired — prune this branch immediately.
-  - Pairwise **disjoint** must-hit sets require distinct edits. If more disjoint sets exist than the remaining edit budget, prune; if the count *equals* the remaining budget, then every remaining edit is forced to lie inside their union.
-- **Complete branching:** Pick one must-hit set and branch on its *first* position to be changed, in increasing order — locking earlier candidates in that set to their current colors (marking them unavailable) and trying all 6 alternative colors at the selected position.
+- **Must-hit sets (hitting-set constraints).** Every currently failing 4-AP forces an edit inside a specific subset of its positions:
+  - If a failing progression has three copies of one color (a 3+1 failure), at least one of those three positions must change (recoloring only the odd position still leaves three identical colors, so at most 2 colors total). If all four positions agree, any three of them suffice for this constraint.
+  - If a failing progression is a two-pair failure (2+2), at least one of its four positions must change.
+- **Availability and disjoint-packing pruning.** Intersect each must-hit set with the currently available positions.
+  - If any intersection is empty, that failure can no longer be repaired, so prune this branch.
+  - Pairwise disjoint must-hit sets require distinct edits. If more disjoint sets exist than the remaining edit budget, prune; if the count equals the remaining budget, then every remaining edit is forced to lie inside their union.
+- **Complete branching.** Pick one must-hit set and branch on its first position to be changed, in increasing order, locking earlier candidates in that set to their current colors (marking them unavailable) and trying all 6 alternative colors at the selected position.
 
 Because every edit within budget must hit every active constraint at some first index, this explores **every possible repair within budget**, including repairs that temporarily pass through intermediate words with *more* failing progressions. The radius-20 search exhaustively explored **3,296,047,255** nodes and found zero valid 7-colorings.
 
@@ -648,10 +648,10 @@ python3 scripts/verify_deletions.py --check-repairs /tmp/erdos160-repair --radiu
 - The six-color exclusion for single deletions from $[78]$ uses the compiled puncture solver. A fresh checkpoint directory runs every solver case. Reuse the directory to resume an interrupted run.
 - The class-extension exclusions, periodic exclusions and edit-distance lower bounds rely on compiled C++20 exhaustive checks running outside Lean. The periodic verifier also checks the length-69 positive witness; to test a single period and length directly (for example, period 41 on $[78]$), run `/tmp/erdos160-periods 41 78`.
 - The reflection census at lengths 71 and 73 was also replayed using CaDiCaL 2.1.2 with internal checking. The script accepts an external binary through `--solver` and can export the CNF through `--dimacs`. The arbitrary-palette one-transposition proof uses a separate Python constraint search.
-- **Open status:** The unrestricted search has produced neither a 7-color witness on $[78]$ nor an exclusion of all such witnesses.
+- **Open status.** The unrestricted search has produced neither a 7-color witness on $[78]$ nor an exclusion of all such witnesses.
 
 ## References
 
 - [Erdős Problem #160](https://www.erdosproblems.com/160)
-- [Scott Schluer — six-color exclusion](https://github.com/scottschluer/erdos160/tree/c5745c8e359e4f0602382c18bc512c0e9559207b/results/erdos160-small-values) on $[54]$
-- [Arhan Canli — seven-coloring witness](https://github.com/arhancanli/quantavane-erdos-results/blob/6a4c61d4b873f9cccc66c903993d319d3d2c1250/160/witness/k7_N77.txt) on $[77]$
+- [Scott Schluer: six-color exclusion](https://github.com/scottschluer/erdos160/tree/c5745c8e359e4f0602382c18bc512c0e9559207b/results/erdos160-small-values) on $[54]$
+- [Arhan Canli: seven-coloring witness](https://github.com/arhancanli/quantavane-erdos-results/blob/6a4c61d4b873f9cccc66c903993d319d3d2c1250/160/witness/k7_N77.txt) on $[77]$

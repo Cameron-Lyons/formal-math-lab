@@ -132,7 +132,7 @@ def main():
         if isinstance(ell_key, int):
             equal(direct[ell_key, k], value)
     # Reading the recorded physical audit of every compressed generator record
-    # checks completeness against the external counter, not just an equality
+    # checks completeness against the external counter rather than only equality
     # between potential counts derived using the generator's counting formula.
     geometry = rows(
         "corner-geometry.txt",

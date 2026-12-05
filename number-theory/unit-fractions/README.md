@@ -1,6 +1,6 @@
 # Reciprocal Rado numbers $f_2(k) = 3k^2$
 
-Color $\{1, \ldots, N\}$ red or blue; $f_2(k)$ is the smallest $N$ forcing a monochromatic solution (repeated denominators allowed) to $1/x_1 + \cdots + 1/x_k = 1/y$ (Gaiser–Ramezanpour Conjecture 1.3, `arXiv:2607.04373`).
+Color $\{1, \ldots, N\}$ red or blue; $f_2(k)$ is the smallest $N$ forcing a monochromatic solution (repeated denominators allowed) to $1/x_1 + \cdots + 1/x_k = 1/y$ (Gaiser-Ramezanpour Conjecture 1.3, `arXiv:2607.04373`).
 
 | Case | Main theorem | Result | Write-up |
 | --- | --- | --- | --- |

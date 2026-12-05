@@ -26,7 +26,7 @@ std::array<Mask, Limit> covers, conflicts;
 std::array<int, Limit> degree;
 int goal = 133;
 
-// The separate large-member verifier excludes every member of size 12–16
+// The separate large-member verifier excludes every member of size 12 to 16
 // from a family of at least 130. This makes each longer row a pure interval.
 int maximum_size() { return goal >= 130 ? 11 : N; }
 

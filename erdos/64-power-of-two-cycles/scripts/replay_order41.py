@@ -1,4 +1,4 @@
-"""Replay the finite searches proving the Erdős–Gyárfás conjecture through 41."""
+"""Replay the finite searches proving the Erdős-Gyárfás conjecture through 41."""
 
 import argparse
 import re

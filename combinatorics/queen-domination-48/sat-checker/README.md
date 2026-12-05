@@ -2,7 +2,7 @@
 
 `qdcheck` is a standalone, Mathlib-free Lean 4 executable that checks SAT refutation proofs (**LRAT certificates**) for every case of Jason Davies' frame split directly inside Lean's verified standard-library LRAT checker (`Std.Tactic.BVDecide.LRAT`).
 
-For each case `cs` in `QueenDomSat.enumCases n k`, running `qdcheck n k CERTDIR` reads the compressed certificate `CERTDIR/<ml>_<mr>_<mb>_<mt>_<dR>_<dC>_<dT>_<dS>.lrat.zst`, builds the formula `QueenDomSat.caseFormula n k cs` using our Lean encoder (`../sat-encoder`), and checks the refutation. Its key architectural feature is **proof-carrying output**: the program can print its success status line *only* by constructing a value of type
+For each case `cs` in `QueenDomSat.enumCases n k`, running `qdcheck n k CERTDIR` reads the compressed certificate `CERTDIR/<ml>_<mr>_<mb>_<mt>_<dR>_<dC>_<dT>_<dS>.lrat.zst`, builds the formula `QueenDomSat.caseFormula n k cs` using our Lean encoder (`../sat-encoder`), and checks the refutation. The program produces proof-carrying output: it can print its success status line only by constructing a value of type
 
 ```lean
 PLift (∀ cs ∈ QueenDomSat.enumCases n k, (QueenDomSat.caseFormula n k cs).Unsat)
@@ -29,11 +29,11 @@ c time: wall_s=809.860 worker_cpu_s=2778.953 process_cpu_s=2807.000 decompress_c
 s ALL VERIFIED n=48 k=24 cases=47580
 ```
 
-- **Outcome:** Exit code `0`, with 47,580 of 47,580 cases verified and 0 failed.
-- **Performance:** Wall time 810 s; total CPU time 3,238 s (54 min) across `qdcheck` and its child processes (2,807 s in the checker process and 431 s in decompression); peak memory 390 MB across all 5 threads.
-- **Hardest and easiest cases:** The largest case is `(0,1,0,1,0,0,0,0)` (2.25 GB of LRAT text, 2,390,553 lemmas, 75 s of CPU). At the other extreme, unit propagation alone refutes 22,753 cases (their proof is simply the empty clause with hints).
-- **Cross-check (not required for the theorem):** The case list in the log matches `runs/d_48_24.jsonl` exactly, and every case reads the exact `lrat_bytes` recorded there.
-- **Reproducibility across earlier builds:** Four earlier runs on the same day used two earlier versions differing only in text formatting and the internal server exit code (`Main.lean`, one line of `Verify.lean`, and `oneLineStr` in `Decompress.lean`):
+- **Outcome.** Exit code `0`, with 47,580 of 47,580 cases verified and 0 failed.
+- **Timing and memory.** Wall time 810 s; total CPU time 3,238 s (54 min) across `qdcheck` and its child processes (2,807 s in the checker process and 431 s in decompression); peak memory 390 MB across all 5 threads.
+- **Hardest and easiest cases.** The largest case is `(0,1,0,1,0,0,0,0)` (2.25 GB of LRAT text, 2,390,553 lemmas, 75 s of CPU). At the other extreme, unit propagation alone refutes 22,753 cases, whose proof is the empty clause with hints.
+- **Cross-check (not required for the theorem).** The case list in the log matches `runs/d_48_24.jsonl` exactly, and every case reads the exact `lrat_bytes` recorded there.
+- **Reproducibility across earlier builds.** Four earlier runs on the same day used two earlier versions differing only in text formatting and the internal server exit code (`Main.lean`, one line of `Verify.lean`, and `oneLineStr` in `Decompress.lean`):
   - binary `1ca0e023928ed2a520e888808de31ac60d8f7ed00ad0c4a5f152db1ab8b4996d`: 616 s (5 threads), 779 s (6 threads), and 1,378 s (2 threads);
   - binary `8daa81085f4b5dc1cb3bd2950e019f2e2b72b32457aba43c1ec8c9324642f377`: 744 s (5 threads).
 
@@ -41,9 +41,9 @@ s ALL VERIFIED n=48 k=24 cases=47580
 
 ## Program limits (robustness, not soundness)
 
-- **Adversarial resource limits:** `qdcheck` is not hardened against deliberately adversarial certificates crafted to waste CPU or RAM: a numeral with several hundred thousand digits takes minutes to lex (quadratic in digit count), and a lemma ID near $2^{27}$ inflates the clause-renumbering table to 1 GB or more (~2 GB peak observed). Neither issue can ever cause a false success line, and the actual SAT certificates contain nothing like this.
-- **Trailing data and unknown deletions:** Content after the first derived empty clause is ignored, and deletion hints targeting an unknown clause ID are skipped.
-- **Checking against `debug.skipKernelTC`:** `#print axioms` (`QueenDomCheck/Axioms.lean`) would not detect a declaration checked under `set_option debug.skipKernelTC`. Neither `sat-encoder` nor `sat-checker` contains any `set_option`. To verify this mechanically, replay the compiled modules directly through Lean's kernel:
+- **Adversarial resource limits.** `qdcheck` is not hardened against deliberately adversarial certificates crafted to waste CPU or RAM: a numeral with several hundred thousand digits takes minutes to lex (quadratic in digit count), and a lemma ID near $2^{27}$ inflates the clause-renumbering table to 1 GB or more (~2 GB peak observed). Neither issue can cause a false success line, and the actual SAT certificates contain nothing like this.
+- **Trailing data and unknown deletions.** Content after the first derived empty clause is ignored, and deletion hints targeting an unknown clause ID are skipped.
+- **Checking against `debug.skipKernelTC`.** `#print axioms` (`QueenDomCheck/Axioms.lean`) would not detect a declaration checked under `set_option debug.skipKernelTC`. Neither `sat-encoder` nor `sat-checker` contains any `set_option`. To verify this mechanically, replay the compiled modules directly through Lean's kernel:
   - In `../sat-encoder`:
     ```sh
     lake env leanchecker QueenDomSat.Encode QueenDomSat.Cases QueenDomSat.Formula QueenDomSat.Lemmas
@@ -84,27 +84,27 @@ Here `proof` returns the next chunk of LRAT text (or an empty array at EOF), and
 
 ## How a success value is constructed
 
-1. **Enumerate cases:** `enumCases n k` builds the full case list (47,580 cases for `(48, 24)`).
-2. **Parallel per-case verification:** `jobs` worker threads (dedicated tasks inside one process) pull cases from a shared counter. For each case `cs`, a worker:
+1. **Enumerate cases.** `enumCases n k` builds the full case list (47,580 cases for `(48, 24)`).
+2. **Parallel per-case verification.** `jobs` worker threads (dedicated tasks inside one process) pull cases from a shared counter. For each case `cs`, a worker:
    - Fetches the cached base formula for `cs`'s deficit vector. `BaseCNF.build` converts the clauses of `enc.Base` (roughly 130,000 to 240,000 clauses for `(48, 24)`, depending on the deficit vector) once per deficit vector per thread (11 deficit vectors for `(48, 24)`, handed out in groups) and keeps the proof `cnf = toCNF (mkBase n k dR dC dT dS).cls`.
    - Calls `prepare` to append the frame-dependent extra clauses; `caseFormula_eq` (from `QueenDomSat.caseCNF_eq`) proves the resulting CNF equals `caseFormula n k cs`.
    - Runs `checkStream` to stream the decompressed certificate chunk by chunk. The untrusted normalizer turns LRAT text into `IntAction`s, and `Verified.runFrom` feeds them to Std's verified `State.checkRup`, `checkRat`, `checkEmpty`, `add`, and `deleteMany`. The checker state preserves the invariant that refuting the current clause database refutes the original formula, via Std's soundness lemmas (`entails_clause_of_checkRup`, `unsat_of_unsat_of_checkRat`, `entails_deleteMany`, `entails_clause_empty_of_checkEmpty`, etc.). Once the empty clause is verified, the worker holds a proof of `(caseFormula n k cs).Unsat` (`Prepared.unsat` transports it across the formula equality).
    - Returns `(index, ⟨cs, proof⟩ : {cs // (caseFormula n k cs).Unsat})`.
-3. **Global assembly:** The main thread places each result into its slot in an array aligned with `enumCases n k`. `covers` verifies that slot `i` holds a verified proof for the `i`-th case in the list, and `forall_of_covers` lifts that check into `∀ cs ∈ enumCases n k, (caseFormula n k cs).Unsat`.
-4. **Tamper-resistant status line:** `Main.lean` prints `s ALL VERIFIED n=<n> k=<k> cases=<N>` and exits with code `0` *only* in the `.ok` branch of matching on that proof value. Every other stdout line is prefixed with `c ` via `comment` and `oneLineStr` (which replaces control characters with `?`), preventing external strings (paths, OS errors, or `zstd` error messages) from forging a status line.
+3. **Global assembly.** The main thread places each result into its slot in an array aligned with `enumCases n k`. `covers` verifies that slot `i` holds a verified proof for the `i`-th case in the list, and `forall_of_covers` lifts that check into `∀ cs ∈ enumCases n k, (caseFormula n k cs).Unsat`.
+4. **Tamper-resistant status line.** `Main.lean` prints `s ALL VERIFIED n=<n> k=<k> cases=<N>` and exits with code `0` only in the `.ok` branch of matching on that proof value. Every other stdout line is prefixed with `c ` via `comment` and `oneLineStr` (which replaces control characters with `?`), preventing external strings (paths, OS errors, or `zstd` error messages) from forging a status line.
 
-*Note on proof erasure:* Because Lean erases proof terms at run time, "holding a proof" means Lean's kernel type-checked the program at build time, guaranteeing that the branch printing `s ALL VERIFIED` can only execute when every runtime check (`checkRup .. = true`, `covers .. = true`, etc.) returned `true`.
+**Proof erasure.** Because Lean erases proof terms at run time, "holding a proof" means Lean's kernel type-checked the program at build time. The branch printing `s ALL VERIFIED` can therefore execute only when every runtime check (`checkRup .. = true`, `covers .. = true`, etc.) returned `true`.
 
 ## Trust boundary: what is trusted and what is not
 
 ### Trusted
 
-- **Lean's kernel and statement definitions:** The kernel checked every definition and proof in `sat-checker`, `sat-encoder`, and `Std` at build time, including `QueenDomSat.enumCases`, `QueenDomSat.caseFormula` (unfolding to `mkBase`, `caseExtra`, `toCNF`, etc.), and `Std.Sat.CNF.Unsat`.
-- **Std's LRAT checker:** `Std.Tactic.BVDecide.LRAT.Internal.State.{ofCNF, checkRup, checkRat, checkEmpty, add, deleteMany}` and their soundness lemmas, used unmodified; our streaming driver in `Stream.lean` is proved from the exact same public lemmas as Std's own `LRAT.check_sound` (`checkChunks_sound`).
-- **Compiler, runtime, OS, and hardware:** We trust that compiled code matches its Lean definitions (encoder, case list, checker, and glue in `Verify.lean`, `Combine.lean`, `Formula.lean`), including runtime primitives for arrays, natural numbers, hash maps, threads, reference counting, and the `implemented_by`/`extern` replacements inside Lean core and Std (such as `Array.map` and clause iteration in `Std.Sat.CNF.Clause`). This matches the trust model of any `native_decide`-free Lean executable.
+- **Lean's kernel and statement definitions.** The kernel checked every definition and proof in `sat-checker`, `sat-encoder`, and `Std` at build time, including `QueenDomSat.enumCases`, `QueenDomSat.caseFormula` (unfolding to `mkBase`, `caseExtra`, `toCNF`, etc.), and `Std.Sat.CNF.Unsat`.
+- **Std's LRAT checker.** `Std.Tactic.BVDecide.LRAT.Internal.State.{ofCNF, checkRup, checkRat, checkEmpty, add, deleteMany}` and their soundness lemmas, used unmodified; our streaming driver in `Stream.lean` is proved from the same public lemmas as Std's own `LRAT.check_sound` (`checkChunks_sound`).
+- **Compiler, runtime, OS, and hardware.** We trust that compiled code matches its Lean definitions (encoder, case list, checker, and glue in `Verify.lean`, `Combine.lean`, `Formula.lean`), including runtime operations for arrays, natural numbers, hash maps, threads, reference counting, and the `implemented_by`/`extern` replacements inside Lean core and Std (such as `Array.map` and clause iteration in `Std.Sat.CNF.Clause`). This matches the trust model of any `native_decide`-free Lean executable.
   - None of `native_decide`, `sorry`, `axiom`, `unsafe`, `implemented_by`, `extern`, or `opaque` appear in this package's code (only in comments).
   - Three loops in the untrusted lexer use `partial def`, and `while`/`repeat` loops appear in the lexer and `IO` code, including `checkStream`. Lean's kernel type-checks the loop body of `checkStream` (returning `verified h` requires `h : cnf.Unsat`); trusting that the compiled loop faithfully runs that body is part of trusting the compiler.
-- **Standard axioms only:** `propext`, `Classical.choice`, and `Quot.sound` (enforced by `QueenDomCheck/Axioms.lean`; the build fails if any other axiom appears).
+- **Standard axioms only.** `propext`, `Classical.choice`, and `Quot.sound` (enforced by `QueenDomCheck/Axioms.lean`; the build fails if any other axiom appears).
 
 ### Not trusted
 
@@ -134,12 +134,12 @@ qdcheck n k CERTDIR [--jobs N] [--log FILE] [--limit M | --cases FILE]
 
 ### Runtime notes
 
-- **Dependency:** Requires `zstd` on `PATH` (invoked as `zstd -dc -- FILE`).
-- **Output and exit codes:** Stdout consists of `c ...` comment lines followed by a single final status line (`s ...`); verify both the exit code and the status line (as `scripts/run_check.py` does). Passing `--version` anywhere prints the version and exits `0` without a status line. The internal `--decompress-server` flag streams decompressed bytes to stdout and never exits `0`. For an empty case list (such as `(48, 23)`, where no case is admissible), `qdcheck` reads no certificates and prints `s ALL VERIFIED n=48 k=23 cases=0`, which is why the status line always reports the case count.
+- **Dependency.** Requires `zstd` on `PATH` (invoked as `zstd -dc -- FILE`).
+- **Output and exit codes.** Stdout consists of `c ...` comment lines followed by a single final status line (`s ...`); verify both the exit code and the status line (as `scripts/run_check.py` does). Passing `--version` anywhere prints the version and exits `0` without a status line. The internal `--decompress-server` flag streams decompressed bytes to stdout and never exits `0`. For an empty case list (such as `(48, 23)`, where no case is admissible), `qdcheck` reads no certificates and prints `s ALL VERIFIED n=48 k=23 cases=0`, which is why the status line always reports the case count.
   - `0`: `s ALL VERIFIED n=.. k=.. cases=..` (entire case list; never returned with `--limit` or `--cases`).
   - `1`: `s NOT VERIFIED ...` (every case is still attempted; failures and reasons go to stderr, the log, and the first 200 to stdout).
   - `2`: usage error.
   - `3`: `s SUBSET VERIFIED ...` (all selected cases via `--limit M` for the first `M` cases, or `--cases FILE` with 8 integers per line, passed; never certifies the full case list even if the subset equals it).
-- **JSONL log format (`--log FILE`):** Writes one JSON object per case (`case`, `verdict` = `verified`/`failed`, `reason`, `clauses`, `lemmas`, `hints`, `steps`, `bytes` of LRAT text read, `zst_bytes`, `zstd_rc`, `cpu_ms` of the worker thread, `wall_ms`, `base_cpu_ms` if a base formula was built, and `worker`), followed by `{"summary": {...}}`, whose `all_verified` field is `true` only in the `s ALL VERIFIED` branch.
-- **Decompression server:** By default, each worker communicates with a helper process (`qdcheck --decompress-server`, launched before spawning worker threads) that runs `zstd -dc` per certificate and frames the byte stream. Forking directly from a multi-threaded checker costs more than verifying a small certificate; `--direct-zstd` spawns `zstd` directly and was slower in every benchmark.
-- **Memory footprint:** Each thread holds the cached base formula for its current deficit vector (~30 MB for $n = 48$), the active proof's live clauses, and one 4 MiB read buffer.
+- **JSONL log format (`--log FILE`).** Writes one JSON object per case (`case`, `verdict` = `verified`/`failed`, `reason`, `clauses`, `lemmas`, `hints`, `steps`, `bytes` of LRAT text read, `zst_bytes`, `zstd_rc`, `cpu_ms` of the worker thread, `wall_ms`, `base_cpu_ms` if a base formula was built, and `worker`), followed by `{"summary": {...}}`, whose `all_verified` field is `true` only in the `s ALL VERIFIED` branch.
+- **Decompression server.** By default, each worker communicates with a helper process (`qdcheck --decompress-server`, launched before spawning worker threads) that runs `zstd -dc` per certificate and frames the byte stream. Forking directly from a multi-threaded checker costs more than verifying a small certificate; `--direct-zstd` spawns `zstd` directly and was slower in every benchmark.
+- **Memory footprint.** Each thread holds the cached base formula for its current deficit vector (~30 MB for $n = 48$), the active proof's live clauses, and one 4 MiB read buffer.

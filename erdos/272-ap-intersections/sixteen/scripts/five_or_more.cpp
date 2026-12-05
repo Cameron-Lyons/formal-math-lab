@@ -1,5 +1,6 @@
 // Every admissible family of subsets of [16] with all sizes >= 5 has size <= 93.
 // Build: c++ -O2 -std=c++20 five_or_more.cpp -o five_or_more
+#include "five_or_more_bound.hpp"
 #include <algorithm>
 #include <array>
 #include <bit>
@@ -119,5 +120,6 @@ int main() {
     for (int p : longest_choices) largest = std::max(largest, family_bound(p));
     std::cout << triples.size() << " nonprogression triples, " << longest_choices.size()
               << " cases, maximum certified upper bound " << largest << '\n';
-    return triples.size() == 504 && longest_choices.size() == 56 && largest == 93 ? 0 : 1;
+    return triples.size() == 504 && longest_choices.size() == 56 &&
+           largest == erdos272_private::at_least_five_bound ? 0 : 1;
 }

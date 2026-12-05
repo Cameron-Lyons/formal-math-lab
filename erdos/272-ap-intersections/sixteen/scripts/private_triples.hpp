@@ -1,6 +1,7 @@
 // Shared integer bounds from the private nonprogression triples on [16].
 #pragma once
 
+#include "five_or_more_bound.hpp"
 #include <algorithm>
 #include <array>
 #include <bit>
@@ -14,7 +15,6 @@ namespace erdos272_private {
 constexpr int n = 16;
 constexpr int limit = 1 << n;
 constexpr int max_price = 5;
-constexpr int at_least_five_bound = 93; // See five_or_more.cpp.
 
 struct Triple {
     int mask;

@@ -1,14 +1,14 @@
 # Equation 17260: partial finite-model obstructions
 
-A **finite magma** of order $n$ is a set of $n$ elements with an $n \times n$ multiplication table $a \star b$ (with no associativity or commutativity assumed). In the [Equational Theories Project](https://teorth.github.io/equational_theories/), **Equation 17260** (opposite-operation dual **Equation 28740**, obtained by transposing the table) is the law
+A finite magma of order $n$ is a set of $n$ elements with an $n \times n$ multiplication table $a \star b$, with no associativity or commutativity assumed. In the [Equational Theories Project](https://teorth.github.io/equational_theories/), Equation 17260 (opposite-operation dual Equation 28740, obtained by transposing the table) is the law
 
 $$
 x = (y \star x) \star \bigl(z \star (x \star (z \star z))\bigr)
 $$
 
-for all $x, y, z$ — written in ETP notation as `x = (y ◇ x) ◇ (z ◇ (x ◇ (z ◇ z)))`.
+for all $x, y, z$, written in ETP notation as `x = (y ◇ x) ◇ (z ◇ (x ◇ (z ◇ z)))`.
 
-The trivial 1-element magma satisfies every law, and *infinite* models of Equation 17260 are known to exist (`arXiv:2609.05690`). Whether any **nontrivial finite magma** ($n \ge 2$) satisfies Equation 17260 remains **open**. This Lean 4 library narrows the search by giving pure kernel-checked proofs of structural and counting restrictions that any nontrivial finite model would have to satisfy.
+The trivial 1-element magma satisfies every law, and infinite models of Equation 17260 exist (`arXiv:2609.05690`). Whether any nontrivial finite magma ($n \ge 2$) satisfies Equation 17260 remains open. This Lean 4 library gives pure kernel-checked proofs of structural and counting restrictions that any nontrivial finite model must satisfy.
 
 ## At a glance
 
@@ -18,18 +18,18 @@ The trivial 1-element magma satisfies every law, and *infinite* models of Equati
 | Law | `x = (y ◇ x) ◇ (z ◇ (x ◇ (z ◇ z)))` |
 | Status | Partial results only; finite nontrivial existence remains open. Infinite models exist (`arXiv:2609.05690`). |
 | Main theorems | `Equation17260.subsingleton_of_surjective_square`, `subsingleton_of_one_idempotent`, `subsingleton_of_square_two_cycle`, `subsingleton_of_left_cancel`, `subsingleton_of_right_cancel`, `affine_subsingleton` |
-| Verification | `lake exe cache get && lake build` (Lean 4.36.0 + mathlib v4.36.0; pure kernel proofs, no `sorry`, no `native_decide`) |
-| Prior art | Checked 23 November 2026: infinite models, exclusions through order 10, and no finite linear models are prior work; novelty of the other partial obstructions is unverified. |
+| Verification | `lake exe cache get && lake build` (Lean 4.36.0 and mathlib v4.36.0; pure kernel proofs, no `sorry`, no `native_decide`) |
+| Prior art | Checked 23 November 2026. Infinite models, exclusions through order 10, and no finite linear models are prior work; novelty of the other partial obstructions is unverified. |
 
 ## Proved obstructions
 
-In Lean, `Subsingleton` means the magma has at most one element (so no nontrivial model exists). A magma obeying Equation 17260 collapses to a `Subsingleton` if **any** of the following holds:
+In Lean, `Subsingleton` means the magma has at most one element, so no nontrivial model exists. A magma obeying Equation 17260 is a `Subsingleton` if any of the following holds:
 
-* **An idempotent element:** there exists $e$ with $e \star e = e$ (a diagonal entry equal to its own label).
-* **Surjective squaring:** every element appears on the diagonal as $x \star x$ for some $x$ (no finiteness assumption needed).
-* **A 2-cycle of squaring:** two elements swap under squaring, $a \star a = b$ and $b \star b = a$.
-* **Left or right cancellation:** every row has all distinct entries (left cancellation), or every column has all distinct entries (right cancellation).
-* **An affine operation:** $x \star y = A(x) + B(y) + c$, where $A, B$ are additive endomorphisms of a commutative additive monoid — generalizing linear tables $ax + by + c \pmod n$ (no finiteness assumption needed).
+* **An idempotent element.** There exists $e$ with $e \star e = e$ (a diagonal entry equal to its own label).
+* **Surjective squaring.** Every element appears on the diagonal as $x \star x$ for some $x$ (no finiteness assumption needed).
+* **A 2-cycle of squaring.** Two elements swap under squaring, $a \star a = b$ and $b \star b = a$.
+* **Left or right cancellation.** Every row has all distinct entries (left cancellation), or every column has all distinct entries (right cancellation).
+* **An affine operation.** $x \star y = A(x) + B(y) + c$, where $A, B$ are additive endomorphisms of a commutative additive monoid, generalizing linear tables $ax + by + c \pmod n$ without a finiteness assumption.
 
 **What this forces on any hypothetical finite model.** In any nontrivial finite magma satisfying Equation 17260, the squaring map $x \mapsto x \star x$ must simultaneously:
 
@@ -37,11 +37,11 @@ In Lean, `Subsingleton` means the magma has at most one element (so no nontrivia
 2. send two distinct elements to the same square (a collision, forced on a finite set whenever a map is not surjective), and
 3. contain no cycles of length 1 or 2 (every cycle of squaring has length $\ge 3$).
 
-So far, these structural constraints do not yet force a contradiction.
+These structural constraints do not yet force a contradiction.
 
-### A two-line taste of the algebra
+### Right-cancellation proof
 
-Right cancellation kills Equation 17260 in just two steps. Fix any $x, z$ and let $t = z \star (x \star (z \star z))$. Because the right-hand side of the law does not depend on $y$, we get
+Right cancellation forces a `Subsingleton` in two steps. Fix any $x, z$ and let $t = z \star (x \star (z \star z))$. Because the right-hand side of the law does not depend on $y$, we get
 
 $$
 (y \star x) \star t = x = (x \star x) \star t \quad \text{for every } y.
@@ -51,7 +51,7 @@ Canceling $t$ on the right yields $y \star x = x \star x$, and canceling $x$ on 
 
 ## Main theorem endpoints
 
-All declarations below live in the `Equation17260` namespace and assume `Law op` (`Subsingleton` means at most one element):
+All declarations below are in the `Equation17260` namespace and assume `Law op` (`Subsingleton` means at most one element):
 
 | Declaration | File | Additional assumption and conclusion |
 | --- | --- | --- |
@@ -63,7 +63,7 @@ All declarations below live in the `Equation17260` namespace and assume `Law op`
 | `exists_square_collision`, `exists_not_square` | [Squares17260.lean](Equation17260/Squares17260.lean) | Every finite nontrivial model has a square collision and a missing square (`exists_not_square` holds without finiteness). |
 | `sum_column_card_le`, `card_le_row_card_sq` | [Finite17260.lean](Equation17260/Finite17260.lean) | Finite column-image and row-image cardinality bounds. |
 
-**Where to read next:** Start with [Cancellation17260.lean](Equation17260/Cancellation17260.lean) and [Squares17260.lean](Equation17260/Squares17260.lean). [Affine17260.lean](Equation17260/Affine17260.lean) rules out affine operations, and [Finite17260.lean](Equation17260/Finite17260.lean) proves the counting bounds.
+**Where to read next.** Start with [Cancellation17260.lean](Equation17260/Cancellation17260.lean) and [Squares17260.lean](Equation17260/Squares17260.lean). [Affine17260.lean](Equation17260/Affine17260.lean) rules out affine operations, and [Finite17260.lean](Equation17260/Finite17260.lean) proves the counting bounds.
 
 ## Check the proofs
 

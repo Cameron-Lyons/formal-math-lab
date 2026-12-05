@@ -1,6 +1,6 @@
-# Equational Theories Project (Finite Magmas)
+# Equational Theories Project (finite magmas)
 
-Machine-checked finite magma spectrum exclusions, explicit models, and structural obstructions for laws from the [Equational Theories Project](https://teorth.github.io/equational_theories/).
+This directory holds machine-checked finite magma spectrum exclusions, explicit models, and structural obstructions for laws from the [Equational Theories Project](https://teorth.github.io/equational_theories/).
 
 | Package | Law(s) and result | Build command | Main declaration(s) |
 | --- | --- | --- | --- |
@@ -10,4 +10,4 @@ Machine-checked finite magma spectrum exclusions, explicit models, and structura
 | [Equation 1486 finite spectrum](e1486-order-15/) | Rules out orders 12, 14, 15 and exhibits kernel-checked models of orders 17 and 26 for `x = (y ◇ x) ◇ (x ◇ (z ◇ z))` (dual E2126). | `lake build` | `E1486.Simple.noTable`, `E1486.Order12.noTable`, `E1486.Order14.noTable`, `E1486.Order17.exists_table`, `E1486.Order26.exists_table` |
 | [Equation 17260 partial results](e17260-partial-results/) | Structural `Subsingleton` obstructions and finite counting bounds for `x = (y ◇ x) ◇ (z ◇ (x ◇ (z ◇ z)))` (dual E28740). | `lake exe cache get && lake build` | `Equation17260.subsingleton_of_surjective_square`, `Equation17260.affine_subsingleton` |
 
-> **Resource note:** `e670-order-10`, `e677-e255-order-9`, and `e1486-order-15` replay large SAT/LRAT proofs via Lean's native evaluator; see each folder's README for runtimes and memory requirements.
+> **Resource note.** `e670-order-10`, `e677-e255-order-9`, and `e1486-order-15` replay large SAT/LRAT proofs via Lean's native evaluator. See each folder's README for runtimes and memory requirements.

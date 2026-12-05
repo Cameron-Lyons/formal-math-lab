@@ -52,7 +52,7 @@ def encode(deck, variable_input=None):
 
 
 def unpack(deck, layer, model):
-    """A card’s position is its number of predecessors in the total order."""
+    """A card's position is its number of predecessors in the total order."""
     return sorted(deck, key=lambda a: sum(layer[b, a] in model for b in deck if a != b))
 
 

@@ -1,34 +1,34 @@
 # Formal Math Lab
 
-A collection of machine-checked Lean 4 proofs, explicit finite-case constructions, structural obstructions, and reproducible computational verifications across combinatorics, Ramsey theory, finite algebra (the Equational Theories Project), number theory, Erdős problems, OEIS conjectures, and discrete geometry.
+This repository collects machine-checked Lean 4 proofs, explicit finite-case constructions, structural obstructions, and reproducible computational verifications across combinatorics, Ramsey theory, finite algebra (the Equational Theories Project), number theory, Erdős problems, OEIS conjectures, and discrete geometry.
 
-Each Lean project folder is a standalone [Lake](https://lean-lang.org/) package with its own pinned Lean toolchain, `warningAsError = true`, and README. Every folder states the math problem in plain terms, explains how the proof works, links the source references, lists the exact Lean theorem names and build commands, and spells out its verification boundary.
+Each Lean project folder is a standalone [Lake](https://lean-lang.org/) package with its own pinned Lean toolchain, `warningAsError = true`, and README. Every folder states the math problem, explains the proof, cites its source references, lists exact Lean theorem names and build commands, and states its verification boundary.
 
 ---
 
 ## Repository layout
 
-Problems are organized into five domain directories—each with its own index of results, build commands, and Lean declaration names:
+Five domain directories organize the problems. Each has its own index of results, build commands, and Lean declaration names:
 
-- [`combinatorics/`](combinatorics/) — Ramsey theory, grid snakes, box-free colorings, coverings, queen domination, impartial games, graph conjectures, and extremal combinatorics.
-- [`erdos/`](erdos/) — Erdős problems and variants (Lean formalizations and computational/written proofs).
-- [`etp/`](etp/) — Finite magma spectrum and implication results for the Equational Theories Project (plus [shared order-10 SAT infrastructure](etp/common/)).
-- [`number-theory/`](number-theory/) — Unit-fraction colorings, Diophantine equations, sums of three cubes, and arctangent sums.
-- [`oeis/`](oeis/) — OEIS exact formulas and recurrences.
+- [`combinatorics/`](combinatorics/) covers Ramsey theory, grid snakes, box-free colorings, coverings, queen domination, impartial games, graph conjectures, and extremal combinatorics.
+- [`erdos/`](erdos/) covers Erdős problems and variants, including Lean formalizations and computational or written proofs.
+- [`etp/`](etp/) covers finite magma spectrum and implication results for the Equational Theories Project, along with [shared order-10 SAT code](etp/common/).
+- [`number-theory/`](number-theory/) covers unit-fraction colorings, Diophantine equations, sums of three cubes, and arctangent sums.
+- [`oeis/`](oeis/) covers OEIS exact formulas and recurrences.
 
 ---
 
 ## How to read the verification levels
 
-Different problems here use different verification pipelines, and every folder explicitly states which one it relies on:
+Problems here use three verification pipelines, and each folder states which one it relies on:
 
-- **Pure Lean kernel proof** — Every deduction and finite check is verified directly by Lean's small trusted kernel (no `sorry`, no `native_decide`, standard axioms only).
-- **Lean + `native_decide` or SAT/LRAT certificates** — Lean's kernel proves the mathematical reduction, while large finite checks or SAT refutations (LRAT proofs) are verified by Lean's compiled runtime evaluator (placing Lean's compiler/runtime inside the trust boundary).
-- **Written proof + standalone C++/Python verifiers** — A human-readable mathematical reduction paired with fast, self-contained C++23 or Python checkers (often with Lean checking the constructive lower bound independently).
+- **Pure Lean kernel proof.** Lean's trusted kernel checks every deduction and finite computation directly, with no `sorry`, no `native_decide`, and standard axioms only.
+- **Lean with `native_decide` or SAT/LRAT certificates.** Lean's kernel proves the mathematical reduction, while Lean's compiled runtime checks large finite computations or LRAT SAT refutations. This places Lean's compiler and runtime inside the trust boundary.
+- **Written proof with standalone C++ or Python verifiers.** A human-readable mathematical reduction pairs with self-contained C++23 or Python checkers, often with Lean checking the constructive lower bound independently.
 
 ---
 
-## Highlights: settled problems and exact values
+## Settled problems and exact values
 
 See each domain README for the complete tables of partial results, bounds, build commands, and theorem names.
 
@@ -36,22 +36,22 @@ See each domain README for the complete tables of partial results, bounds, build
 
 | Problem | What is proved | Prior art and status |
 | --- | --- | --- |
-| [Seven slabs tiling a cube](combinatorics/seven-slabs/) | Slabs of orders $1$–$7$ cannot tile a cube, even with arbitrary real positions and 3D rotations. | Jandhyala ruled out $4, 5, 6$ slabs and left $7$ untested. |
+| [Seven slabs tiling a cube](combinatorics/seven-slabs/) | Slabs of orders $1$ to $7$ cannot tile a cube, even with arbitrary real positions and 3D rotations. | Jandhyala ruled out $4, 5, 6$ slabs and left $7$ untested. |
 | [Five-row matchstick grid](combinatorics/five-row-matchsticks/) | Minimum edges to remove in a $5 \times n$ grid to break every rectangle is $5$ ($n=1$) and $\lfloor (10n+4)/3 \rfloor$ ($n \ge 2$). | Niu and Tang (`10.1016/j.tcs.2026.116199`) bounded the height-5 minimum within 1. |
 | [Box-free $6 \times 7 \times n$ grid](combinatorics/box-free/6x7/) | Exact maximum box-free 2-coloring height is $n = 52$ (pure kernel proof). | Settles Genkin Question 8.1 (`10.5281/zenodo.24457907`). |
-| [Queen domination on $Q_{48}$](combinatorics/queen-domination-48/) | $\gamma(Q_{48}) = i(Q_{48}) = 25$ via both a [non-SAT Lean search](combinatorics/queen-domination-48/combinatorial/) and [kernel-checked CNF + LRAT](combinatorics/queen-domination-48/sat/). | Independent verification alongside Đukić (22 Nov 2026) and Östergård–Weakley (2001). |
+| [Queen domination on $Q_{48}$](combinatorics/queen-domination-48/) | $\gamma(Q_{48}) = i(Q_{48}) = 25$ via both a [non-SAT Lean search](combinatorics/queen-domination-48/combinatorial/) and [kernel-checked CNF + LRAT](combinatorics/queen-domination-48/sat/). | Independent verification alongside Đukić (22 Nov 2026) and Östergård-Weakley (2001). |
 | [Seven-cycle Ramsey threshold](combinatorics/seven-cycle/) | Exact 3-color, $\le 2$-change threshold $R_3^2(C_7) = 11$. | Settles one finite case of Allen et al. Problem 22 (`arXiv:2607.03243`). |
 | [Manabe subtraction games](combinatorics/manabe-subtraction/) | Exact unique Grundy value $3$ and preperiod/period for both $\{3, 8, 11k+1\}$ and $\{3, 8, 11k+7\}$. | Proves Manabe `arXiv:2609.05358` Example 1 for both residue classes. |
-| [Covering design $C(14, 6, 3)$](combinatorics/covering/14-6-3/) | Exact minimum is 25 six-element blocks (C++23 exclusion + explicit cover). | Exact determination for $C(14, 6, 3)$. |
-| [Grid snakes (heights 13, 14, 15)](combinatorics/grid-snakes/) | Exact periodicity/formulas for $13 \times n$, $14 \times n$ (Lean 4), and $15 \times n$. | Extends Niu (`arXiv:2611.26640`, heights $\le 12$). |
+| [Covering design $C(14, 6, 3)$](combinatorics/covering/14-6-3/) | Exact minimum is 25 six-element blocks (C++23 exclusion and explicit cover). | Exact determination for $C(14, 6, 3)$. |
+| [Grid snakes (heights 13, 14, 15)](combinatorics/grid-snakes/) | Exact periodicity and formulas for $13 \times n$, $14 \times n$ (Lean 4), and $15 \times n$. | Extends Niu (`arXiv:2611.26640`, heights $\le 12$). |
 
 ### Number theory, ETP, Erdős, and OEIS
 
-| Domain & Problem | What is proved | Index |
+| Domain and problem | What is proved | Index |
 | --- | --- | --- |
-| [Reciprocal Rado numbers](number-theory/unit-fractions/) | $f_2(k) = 3k^2$ for **all even $k \ge 4$** and for **$k = 33$** in pure Lean 4 stdlib (Gaiser–Ramezanpour Conjecture 1.3). | [Number theory](number-theory/) |
+| [Reciprocal Rado numbers](number-theory/unit-fractions/) | $f_2(k) = 3k^2$ for all even $k \ge 4$ and for $k = 33$ in pure Lean 4 stdlib (Gaiser-Ramezanpour Conjecture 1.3). | [Number theory](number-theory/) |
 | [ETP Equations 1486, 670, 677](etp/) | Settles all five open finite orders of E1486 ($12, 14, 15, 17, 26$), rules out order 10 for E670 and E677, and proves `E677 -> E255` at order 9. | [ETP](etp/) |
-| [Erdős #602, #708 ($n=6$), and Formal Conjectures variants](erdos/) | Proves #602 in full (ZFC), #708 ($g(6)=8$), #344 ($\sqrt{2N}$), #387 (Schinzel, large $k$), #338 (restricted order), and disproves #211 ($1/6$) and #1066 (higher dim). | [Erdős](erdos/) |
+| [Erdős #602, #708 ($n=6$), and Formal Conjectures variants](erdos/) | Proves #602 in full (ZFC), #708 ($g(6)=8$), #344 ($\sqrt{2N}$), #387 (Schinzel, large $k$), #338 (restricted order), and disproves #211 ($1/6$) and #1066 (higher dimensions). | [Erdős](erdos/) |
 | [Erdős #160, #272, #311, #475, #64](erdos/) | Existence of the #160 growth exponent; exact #272 maxima on $13, 14, 15$ points; #311 prime congruences, $\liminf < 0.812741$, and exact values through $N=200$; #475 at primes $41, 43, 47, 53$ and $\le 4$ omissions; #64 through 41 vertices. | [Erdős](erdos/) |
 | [OEIS A026019, A176755, A401159](oeis/) | Lean 4 proofs of Mathar's recurrences and exact degree-6 formula for three-column binary matrices. | [OEIS](oeis/) |
 
@@ -61,16 +61,16 @@ See each domain README for the complete tables of partial results, bounds, build
 
 With [`elan`](https://github.com/leanprover/elan) installed, `cd` into any Lean package directory and run `lake build` (or `lake exe cache get && lake build` for Mathlib packages):
 
-- **Lean 4.36.0 (stdlib only, 30 packages):** pure stdlib proofs and SAT/LRAT checkers across `combinatorics/`, `erdos/`, `etp/`, and `number-theory/`.
-- **Lean 4.36.0 + Mathlib `v4.36.0` (16 packages):** analytic, algebraic, and graph-theoretic formalizations.
-- **Lean 4.33.1 + Mathlib / Formal Conjectures (6 packages):** `erdos/{211-one-sixth,338-restricted-order,344-sqrt-two,387-schinzel,602-property-b,1066-higher-dimensions}` (pinned to upstream `formal-conjectures`'s Lean 4.33.1 toolchain).
+- **Lean 4.36.0 (stdlib only, 30 packages).** Pure stdlib proofs and SAT/LRAT checkers across `combinatorics/`, `erdos/`, `etp/`, and `number-theory/`.
+- **Lean 4.36.0 with Mathlib `v4.36.0` (16 packages).** Analytic, algebraic, and graph-theoretic formalizations.
+- **Lean 4.33.1 with Mathlib and Formal Conjectures (6 packages).** `erdos/{211-one-sixth,338-restricted-order,344-sqrt-two,387-schinzel,602-property-b,1066-higher-dimensions}`, pinned to upstream `formal-conjectures`'s Lean 4.33.1 toolchain.
 
-CI verifies every pull request via:
+CI checks every pull request with four jobs:
 
-- `python3 -m scripts.ci.check_repo` — static Lean proof hygiene (`sorry`/`admit`/axioms/`unsafe`/`@[implemented_by]`/`native_decide` disclosure), package reachability, `warningAsError = true`, `snake_case` package names, Markdown links and `#anchors`, and `SHA256SUMS`.
-- `uv sync --locked --group dev --group flint --group sat` + Ruff, `ty`, auto-discovered unit tests, and fast standalone verifiers (`python3 -m scripts.ci.run_checks`).
-- `python3 -m scripts.ci.check_c_cpp` — strict `-Wall -Wextra -Wpedantic -Werror` C23/C++23 builds on both GCC and Clang.
-- Affected Lean package builds + `leanchecker` via `.github/actions/build-lean-package`, with package overrides declared in [scripts/ci/packages.toml](scripts/ci/packages.toml).
+- `python3 -m scripts.ci.check_repo` verifies static Lean proof hygiene (`sorry`, `admit`, axioms, `unsafe`, `@[implemented_by]`, and `native_decide` disclosure), package reachability, `warningAsError = true`, `snake_case` package names, Markdown links and `#anchors`, and `SHA256SUMS`.
+- `uv sync --locked --group dev --group flint --group sat` runs Ruff, `ty`, auto-discovered unit tests, and fast standalone verifiers via `python3 -m scripts.ci.run_checks`.
+- `python3 -m scripts.ci.check_c_cpp` compiles C23 and C++23 sources with `-Wall -Wextra -Wpedantic -Werror` on both GCC and Clang.
+- `.github/actions/build-lean-package` builds affected Lean packages and runs `leanchecker`, using package overrides in [scripts/ci/packages.toml](scripts/ci/packages.toml).
 
 ---
 

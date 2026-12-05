@@ -51,6 +51,15 @@ LEAN_IMPORT_RE = re.compile(
 )
 MD_LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
 HEADING_RE = re.compile(r"^#{1,6}\s+(.*)$")
+ACTIONLINT_PIN_RE = re.compile(
+    r"docker://rhysd/actionlint@sha256:[0-9a-f]{64}\s+#\s*v?(\d+(?:\.\d+)+)"
+)
+ACTIONLINT_NOTE_RE = re.compile(r"#.*\bactionlint\s+v?(\d+(?:\.\d+)+)")
+ACTIONLINT_LABELS_RE = re.compile(
+    r"^self-hosted-runner:[ \t]*\n[ \t]+labels:[ \t]*\n((?:[ \t]+-[ \t]*\S+[ \t]*(?:\n|$))+)",
+    re.MULTILINE,
+)
+RUNS_ON_RE = re.compile(r"^\s*runs-on:\s*([\w.-]+)\s*$", re.MULTILINE)
 
 ALLOWED_AXIOMS: frozenset[tuple[str, str]] = frozenset(
     {
@@ -64,6 +73,14 @@ ALLOWED_AXIOMS: frozenset[tuple[str, str]] = frozenset(
 ALLOWED_SRC_DIR_PACKAGES: frozenset[str] = frozenset(
     {
         "combinatorics/three-color-t-boards",
+    }
+)
+
+# Trusted checkers whose dependencies may only be core Lean (with Std) and
+# local path packages, so no Mathlib or other external code enters their base.
+CORE_ONLY_PACKAGES: frozenset[str] = frozenset(
+    {
+        "combinatorics/queen-domination-48/sat-checker",
     }
 )
 
@@ -480,6 +497,106 @@ def check_lean_reachability(
     return errors
 
 
+def check_core_only_packages(
+    repo_root: Path,
+    packages: dict[str, LeanPackage],
+    core_only: Iterable[str] = CORE_ONLY_PACKAGES,
+) -> list[str]:
+    """Reject any non-path dependency of a core-only package or its local deps."""
+    errors: list[str] = []
+    for root in sorted(core_only):
+        if root not in packages:
+            errors.append(
+                f"scripts/ci/check_repo.py: stale CORE_ONLY_PACKAGES entry `{root}`"
+            )
+            continue
+        closure: set[str] = set()
+        stack = [root]
+        while stack:
+            pkg_rel = stack.pop()
+            if pkg_rel in closure or pkg_rel not in packages:
+                continue
+            closure.add(pkg_rel)
+            stack.extend(packages[pkg_rel].local_deps)
+
+        reason = f"`{root}` may use only core Lean and local path packages"
+        for pkg_rel in sorted(closure):
+            pkg_dir = repo_root / pkg_rel
+            lakefile = tomllib.loads(
+                (pkg_dir / "lakefile.toml").read_text(encoding="utf-8")
+            )
+            requires = lakefile.get("require", [])
+            errors.extend(
+                f"{pkg_rel}/lakefile.toml: requires non-path package "
+                f"`{req.get('name') if isinstance(req, dict) else req}`; {reason}"
+                for req in (requires if isinstance(requires, list) else [requires])
+                if not (isinstance(req, dict) and isinstance(req.get("path"), str))
+            )
+            manifest_path = pkg_dir / "lake-manifest.json"
+            if not manifest_path.is_file():
+                continue
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            errors.extend(
+                f"{pkg_rel}/lake-manifest.json: locks non-path package "
+                f"`{dep.get('name')}`; {reason}"
+                for dep in manifest.get("packages", [])
+                if isinstance(dep, dict) and dep.get("type") != "path"
+            )
+    return errors
+
+
+def check_actionlint_config(repo_root: Path) -> list[str]:
+    """Tie the actionlint runner-label override to the pinned actionlint version.
+
+    The override exists only because the pinned actionlint does not yet know a
+    GitHub-hosted runner label. Each overridden label must still be a workflow
+    `runs-on` value, and the version named in the config's note must match the
+    pin in `ci.yml`, so bumping actionlint forces the override to be rechecked.
+    """
+    config_path = repo_root / ".github" / "actionlint.yaml"
+    if not config_path.is_file():
+        return []
+    config = config_path.read_text(encoding="utf-8")
+    labels_block = ACTIONLINT_LABELS_RE.search(config)
+    if labels_block is None:
+        return []
+    labels = re.findall(r"-[ \t]*(\S+)", labels_block.group(1))
+
+    workflows = sorted((repo_root / ".github" / "workflows").glob("*.y*ml"))
+    runs_on = {
+        label
+        for workflow in workflows
+        for label in RUNS_ON_RE.findall(workflow.read_text(encoding="utf-8"))
+    }
+    errors = [
+        f".github/actionlint.yaml: runner label `{label}` is not used by any "
+        "workflow `runs-on`; remove it"
+        for label in labels
+        if label not in runs_on
+    ]
+
+    ci_path = repo_root / ".github" / "workflows" / "ci.yml"
+    pin = (
+        ACTIONLINT_PIN_RE.search(ci_path.read_text(encoding="utf-8"))
+        if ci_path.is_file()
+        else None
+    )
+    note = ACTIONLINT_NOTE_RE.search(config)
+    if pin is None:
+        errors.append(
+            ".github/workflows/ci.yml: no `rhysd/actionlint@sha256:… # <version>` "
+            "pin found to check the runner-label override against"
+        )
+    elif note is None or note.group(1) != pin.group(1):
+        checked = f"actionlint {note.group(1)}" if note else "an unnamed version"
+        errors.append(
+            f".github/actionlint.yaml: runner-label override was checked against "
+            f"{checked}, but ci.yml pins actionlint {pin.group(1)}; drop the "
+            "override if that version knows the labels, else update the note"
+        )
+    return errors
+
+
 def _git_tracked_files(repo_root: Path) -> list[str]:
     out = subprocess.check_output(
         ["git", "ls-files", "-z"],
@@ -738,6 +855,8 @@ def check_repository(repo_root: Path = REPO_ROOT) -> list[str]:
     errors.extend(check_native_decide_disclosure(repo_root, packages, tracked))
     errors.extend(check_markdown_links(repo_root, tracked))
     errors.extend(check_sha256sums(repo_root, tracked))
+    errors.extend(check_core_only_packages(repo_root, packages))
+    errors.extend(check_actionlint_config(repo_root))
 
     return errors
 

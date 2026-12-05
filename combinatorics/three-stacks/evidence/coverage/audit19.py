@@ -435,7 +435,6 @@ def write_archive(
         (stage / "sha256.json").write_text(
             json.dumps(entries, indent=2) + "\n", encoding="utf-8"
         )
-        # Validate what was copied, then publish the complete directory at once.
         audit_archive(stage, None, False)
         stage.rename(dst)
 

@@ -57,10 +57,8 @@ struct Graph40 {
                 if (__builtin_popcountll(P) < k) return 0;
                 continue;
             }
-            // Branch on best_v: include
             uint64_t sub = find_indep_ge(P & ~(adj[best_v] | (1ULL << best_v)), k - 1);
             if (sub) return forced | (1ULL << best_v) | sub;
-            // Exclude best_v
             P &= ~(1ULL << best_v);
             if (__builtin_popcountll(P) < k) return 0;
         }
@@ -73,7 +71,6 @@ struct Group40 {
     int inv[40];
 
     bool verify_axioms() const {
-        // Identity is 0
         for (int a = 0; a < 40; a++) {
             if (mul[0][a] != a || mul[a][0] != a) return false;
             if (mul[a][inv[a]] != 0 || mul[inv[a]][a] != 0) return false;
@@ -134,22 +131,19 @@ Group40 make_sdp(const string& name, const int pmul[8][8], const int phi[8]) {
 vector<Group40> build_all_14_groups() {
     int pm_C8[8][8], pm_C4C2[8][8], pm_C2C2C2[8][8], pm_D8[8][8], pm_Q8[8][8];
 
-    // 1. C8: 0..7
     for (int i = 0; i < 8; i++)
         for (int j = 0; j < 8; j++)
             pm_C8[i][j] = (i + j) % 8;
 
-    // 2. C4 x C2: (a, b) -> a + 4*b (a in 0..3, b in 0..1)
     for (int a1 = 0; a1 < 4; a1++) for (int b1 = 0; b1 < 2; b1++)
         for (int a2 = 0; a2 < 4; a2++) for (int b2 = 0; b2 < 2; b2++)
             pm_C4C2[a1 + 4*b1][a2 + 4*b2] = ((a1 + a2) % 4) + 4*((b1 + b2) % 2);
 
-    // 3. C2^3: bitwise xor
     for (int i = 0; i < 8; i++)
         for (int j = 0; j < 8; j++)
             pm_C2C2C2[i][j] = i ^ j;
 
-    // 4. D8: r^a s^b -> a + 4*b (a in 0..3, b in 0..1), s r^a = r^{-a} s
+    // D8: r^a s^b -> a + 4*b (a in 0..3, b in 0..1), s r^a = r^{-a} s
     for (int a1 = 0; a1 < 4; a1++) for (int b1 = 0; b1 < 2; b1++)
         for (int a2 = 0; a2 < 4; a2++) for (int b2 = 0; b2 < 2; b2++) {
             int a = b1 ? (a1 - a2 + 4) % 4 : (a1 + a2) % 4;
@@ -157,7 +151,7 @@ vector<Group40> build_all_14_groups() {
             pm_D8[a1 + 4*b1][a2 + 4*b2] = a + 4*b;
         }
 
-    // 5. Q8: 0=1, 1=i, 2=-1, 3=-i, 4=j, 5=k, 6=-j, 7=-k
+    // Q8: 0=1, 1=i, 2=-1, 3=-i, 4=j, 5=k, 6=-j, 7=-k
     // Represent as i^a j^b with i^4=1, j^2=i^2, j i = i^3 j
     for (int a1 = 0; a1 < 4; a1++) for (int b1 = 0; b1 < 2; b1++)
         for (int a2 = 0; a2 < 4; a2++) for (int b2 = 0; b2 < 2; b2++) {
@@ -194,27 +188,18 @@ vector<Group40> build_all_14_groups() {
     return gs;
 }
 
-// Exhaustively enumerate ALL maximal triangle-free Cayley graphs for group G with |S| <= 9
-// Wait: any triangle-free Cayley graph with |S| <= 9 is a subgraph of a MAXIMAL triangle-free Cayley graph?
-// CAREFUL: What if a maximal triangle-free Cayley graph has |S| >= 10?!
-// If |S| >= 10, then N(0) = S is ALREADY an independent set of size >= 10, so alpha >= 10!
-// WAIT: If S has |S| <= 9 and is NOT maximal as a triangle-free symmetric set, adding more symmetric pairs
-// to make it maximal could either keep |S'| <= 9 (and alpha(S') <= alpha(S)) OR push |S'| >= 10!
-// So to be 100% EXACT and sound, we simply enumerate ALL symmetric product-free sets S with 5 <= |S| <= 9
-// (Wait: and even skip subsets of already-checked sets with |S'| <= 9! Better: enumerate ALL symmetric product-free sets with |S| <= 9 — there are very few!).
+// Enumerates every symmetric product-free S with 4 <= |S| <= 9. If |S| >= 10, N(0) = S is
+// already an independent set of size 10. Cay(G, S) is triangle-free iff S is product-free:
+// u, u*s1, u*s1*s2 is a triangle iff s1*s2 is in S.
 void check_cayley_group(const Group40& G) {
-    // Partition G \ {0} into inverse pairs {a, inv[a]}
     vector<uint64_t> pairs;
     vector<int> pair_sz;
-    uint64_t seen = 1ULL; // skip 0
+    uint64_t seen = 1ULL;
     for (int a = 1; a < 40; a++) {
         if ((seen >> a) & 1) continue;
         int b = G.inv[a];
         uint64_t mask = (1ULL << a) | (1ULL << b);
         seen |= mask;
-        // Skip pair if a == b? Wait: if a^2 = 0 (involution), a * a = 0, not a triangle! (0 is not in S).
-        // What if a^3 = 0 (order 3)? Impossible since 3 does not divide 40!
-        // Still check if pair itself contains a triangle: a*b in pair? a*a in pair?
         bool self_tri = false;
         vector<int> elems = {a};
         if (b != a) elems.push_back(b);
@@ -227,24 +212,15 @@ void check_cayley_group(const Group40& G) {
         }
     }
     int P = pairs.size();
-    // Precompute for each pair i and j: what elements are forbidden if we pick both, or actually:
-    // S is triangle-free iff for all x, y in S, x*y not in S!
-    // In Cayley graphs, edges are (u, u*s) for s in S. Triangle u, u*s1, u*s1*s2 iff s1*s2 in S!
-    // Check incrementally when adding pair idx to S!
-    // Precompute pair elements
     vector<vector<int>> pelems(P);
     for (int i = 0; i < P; i++) {
         uint64_t m = pairs[i];
         while (m) { int x = __builtin_ctzll(m); m &= m - 1; pelems[i].push_back(x); }
     }
 
-    // Collect all valid S with 4 <= |S| <= 9 (and maximal among |S| <= 9)
-    // Wait: we only need to test S that CANNOT be extended by another pair while staying |S| <= 9!
-    // Because if S subset S' with |S'| <= 9 and S' is triangle-free, then alpha(S') <= alpha(S).
-    // So if alpha(S') >= 10, then alpha(S) >= 10 automatically!
-    // Let's count both total valid S (|S|<=9) and maximal-within-|S|<=9!
+    // Only S that no further pair extends within |S| <= 9 are tested: if S is a subset of a
+    // product-free S' with |S'| <= 9, then alpha(S') <= alpha(S).
     long long total_valid = 0, max_checked = 0, hits = 0;
-    // Track how many have alpha >= 10 vs alpha <= 9.
 
     function<void(int, uint64_t, uint64_t, int)> dfs = [&](int idx, uint64_t S, uint64_t forbid, int deg) {
         if (deg >= 4) total_valid++;
@@ -252,11 +228,6 @@ void check_cayley_group(const Group40& G) {
         for (int i = idx; i < P; i++) {
             if (deg + pair_sz[i] > 9) continue;
             if (pairs[i] & forbid) continue;
-            // Check if pairs[i] * S or S * pairs[i] hits pairs[i] (since S*S is already in forbid,
-            // wait: forbid should contain S*S AND S^{-1}*S = S*S!
-            // If we add x in pairs[i]: we need x*y not in S (i.e. x not in S*y^{-1} = S*S),
-            // AND y*x not in S (x not in y^{-1}*S = S*S),
-            // AND x*y not in pairs[i] (for y in S -> S*pairs[i] disjoint from pairs[i], same as x*x' not in S -> x*x' in S? Wait: pairs[i]*pairs[i] disjoint from S!)
             bool ok = true;
             for (int x : pelems[i]) {
                 for (int y : pelems[i]) {
@@ -266,7 +237,6 @@ void check_cayley_group(const Group40& G) {
             }
             if (!ok) continue;
             extended = true;
-            // Compute new forbid = forbid | (S * pairs[i]) | (pairs[i] * S) | (pairs[i] * pairs[i])
             uint64_t nforbid = forbid;
             uint64_t m = S;
             while (m) {
@@ -282,7 +252,6 @@ void check_cayley_group(const Group40& G) {
                     nforbid |= (1ULL << G.mul[x][y]);
             dfs(i + 1, S | pairs[i], nforbid, deg + pair_sz[i]);
         }
-        // Check if S can be extended by ANY earlier pair < idx (to see if S is truly maximal within deg <= 9)
         if (!extended && deg >= 4) {
             bool can_ext_earlier = false;
             for (int i = 0; i < idx; i++) {
@@ -308,7 +277,7 @@ void check_cayley_group(const Group40& G) {
                     }
                     gr.adj[u] = nb;
                 }
-                // Vertex-transitive: 0 is in SOME max IS! So we can fix 0 in the IS and search for size 9 in V \ N[0]!
+                // Cay(G, S) is vertex-transitive, so some maximum independent set contains 0.
                 uint64_t rem = Graph40::FULL & ~(gr.adj[0] | 1ULL);
                 uint64_t witness = gr.find_indep_ge(rem, 9);
                 if (witness == 0) {
@@ -328,27 +297,19 @@ void check_cayley_group(const Group40& G) {
          << " | " << G.fingerprint() << "\n";
 }
 
-// Also check ALL bicirculant graphs on 40 vertices (2 orbits of C_20: 0..19 and 20..39)
-// Edges:
-//   within A (0..19): circulant diff set S_A subset {1..19}, symmetric, tri-free
-//   within B (20..39): circulant diff set S_B subset {1..19}, symmetric, tri-free
+// Bicirculant graphs on 40 vertices (2 orbits of C_20: A = 0..19 and B = 20..39):
+//   within A: circulant diff set S_A subset {1..19}, symmetric
+//   within B: circulant diff set S_B subset {1..19}, symmetric
 //   between A and B: i in A adjacent to 20 + ((i + d) % 20) for d in S_AB subset {0..19}
-// Triangle-free iff:
-//   1. S_A is sum-free mod 20 (no x,y in S_A with (x+y)%20 in S_A)
-//   2. S_B is sum-free mod 20
-//   3. For all d1, d2 in S_AB: (d1 - d2) mod 20 NOT in S_A and NOT in S_B!
-//      (Wait: A-A-B triangle: i in A, i+a in A, i+d1 in B adjacent to i+a iff d1-a in S_AB -> d1-d2 = a in S_A!
-//       B-B-A triangle: i in A, i+d1 in B, i+d2 in B adjacent iff d1-d2 in S_B!)
-//   SO S_AB MUST BE AN INDEPENDENT SET IN THE CIRCULANT GRAPH C_20(S_A U S_B)!!
+// Triangle-free iff S_A and S_B are sum-free mod 20 and S_AB is an independent set in the
+// circulant graph C_20(S_A U S_B).
 // Degree constraints:
 //   deg(A) = |S_A| + |S_AB| in [4, 9]
 //   deg(B) = |S_B| + |S_AB| in [4, 9]
 //   By symmetry swap A <-> B: |S_A| <= |S_B| (or S_A <= S_B lex).
-//   Also we can shift S_AB so that 0 in S_AB (if S_AB non-empty; if S_AB empty, disconnected -> alpha = alpha(A)+alpha(B) >= 6+6 = 12 > 9!).
+//   Also we can shift S_AB so that 0 in S_AB (if S_AB non-empty; if S_AB empty, disconnected -> alpha = alpha(A)+alpha(B) >= 6+6 = 12 > 9).
 void check_bicirculants_40() {
     cout << "\n=== Exhaustive Bicirculant (C_20-invariant) Search on 40 vertices ===\n";
-    // Enumerate all symmetric sum-free subsets S of Z_20 \ {0} with |S| <= 8
-    // Pairs in Z_20 \ {0}: {1,19}, {2,18}, ..., {9,11}, {10} (10 pairs)
     vector<uint32_t> pairs;
     for (int d = 1; d <= 9; d++) pairs.push_back((1U << d) | (1U << (20 - d)));
     pairs.push_back(1U << 10);
@@ -368,8 +329,6 @@ void check_bicirculants_40() {
     }
     cout << "Valid sum-free symmetric sets in Z_20 (|S|<=8): " << valid_S.size() << "\n";
 
-    // Filter valid_S up to Z_20^* automorphism? Better: keep all valid_S for S_B, only canonical for S_A!
-    // Units mod 20: {1, 3, 7, 9, 11, 13, 17, 19}
     int units[8] = {1, 3, 7, 9, 11, 13, 17, 19};
     auto apply_unit = [&](uint32_t S, int u) {
         uint32_t R = 0;
@@ -393,14 +352,11 @@ void check_bicirculants_40() {
     cout << "Unique (S_A, S_B) pairs up to swap & Z_20^*: " << uniq_pairs.size() << "\n";
 
     long long total_bicirc = 0, tested_bicirc = 0, hits = 0;
-    // For each (SA, SB), find all maximal-within-deg<=9 independent sets S_AB in C_20(SA | SB) containing 0!
-    // Wait: what if alpha(C_20(SA)) >= 10 or alpha(C_20(SB)) >= 10? Immediate skip!
     auto circ20_alpha_ge = [](uint32_t S, int k) {
         uint32_t adj[20] = {0};
         for (int i = 0; i < 20; i++)
             for (int d = 1; d < 20; d++)
                 if ((S >> d) & 1) adj[i] |= (1U << ((i + d) % 20));
-        // 0 in IS
         function<bool(uint32_t, int)> rec = [&](uint32_t P, int r) -> bool {
             if (r <= 0) return true;
             if (__builtin_popcount(P) < r) return false;
@@ -416,8 +372,7 @@ void check_bicirculants_40() {
         if (circ20_alpha_ge(SA, 10) || circ20_alpha_ge(SB, 10)) { skipped_ab++; continue; }
         int dA = __builtin_popcount(SA), dB = __builtin_popcount(SB);
         int max_ab = 9 - max(dA, dB);
-        int min_ab = max(1, 5 - min(dA, dB)); // deg >= 5 (or >= 4; let's use 4 to be completely unconditional!)
-        min_ab = max(1, 4 - min(dA, dB));
+        int min_ab = max(1, 4 - min(dA, dB));
         if (min_ab > max_ab) continue;
 
         uint32_t U = SA | SB;
@@ -432,17 +387,15 @@ void check_bicirculants_40() {
         function<void(uint32_t, uint32_t, uint32_t, int)> dfs_ab = [&](uint32_t cur, uint32_t cand, uint32_t skipped, int sz) {
             if (sz == max_ab || cand == 0) {
                 if (sz >= min_ab) {
-                    // Check if any skipped vertex could still be added (if sz < max_ab)
                     if (sz < max_ab) {
                         uint32_t m = skipped;
                         while (m) {
                             int v = __builtin_ctz(m);
                             m &= m - 1;
-                            if ((adjU[v] & cur) == 0) return; // not maximal within max_ab
+                            if ((adjU[v] & cur) == 0) return;
                         }
                     }
                     total_bicirc++;
-                    // Build 40-vertex graph
                     Graph40 gr;
                     for (int i = 0; i < 20; i++) {
                         uint64_t nbA = 0, nbB = 0;
@@ -460,12 +413,7 @@ void check_bicirculants_40() {
                         gr.adj[20 + i] = nbB;
                     }
                     tested_bicirc++;
-                    // Check if alpha(gr) >= 10!
-                    // Note: every IS of size 10 has either some vertex in A (by C_20 symmetry, wlog 0 in IS!)
-                    // OR lies entirely in B (already ruled out since alpha(B) < 10!).
-                    // WAIT A SECOND! THAT'S 100% EXACT!
-                    // Since alpha(B) <= 9, ANY independent 10-set MUST contain at least one vertex in A!
-                    // By C_20 symmetry, we can assume vertex 0 is in the independent 10-set!
+                    // Since alpha(B) <= 9, every independent 10-set meets A; by C_20 symmetry it contains 0.
                     uint64_t rem = Graph40::FULL & ~(gr.adj[0] | 1ULL);
                     if (gr.find_indep_ge(rem, 9) == 0) {
                         hits++;
@@ -477,9 +425,7 @@ void check_bicirculants_40() {
             }
             int v = __builtin_ctz(cand);
             uint32_t rest = cand & ~(1U << v);
-            // Include v
             dfs_ab(cur | (1U << v), rest & ~adjU[v], skipped & ~adjU[v], sz + 1);
-            // Exclude v
             dfs_ab(cur, rest, skipped | (1U << v), sz);
         };
         dfs_ab(1U, initP, 0U, 1);

@@ -38,7 +38,6 @@ LEFT_19 = (
 )
 LEFT_8 = (31607, 20181, 29109, 4973, 30427, 19894, 23404, 30424)
 
-# Choose the two ends by the width modulo six.
 CAPS = (
     (LEFT_10, RIGHT_8),
     (LEFT_12, RIGHT_19),

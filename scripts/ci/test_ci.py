@@ -209,7 +209,6 @@ class PackageDiscoveryTests(unittest.TestCase):
 
     def test_reverse_dependencies_propagate(self) -> None:
         packages = discover_packages(REPO_ROOT)
-        # Shared ETP library affects both order-10 packages, while e670 does NOT affect e677.
         self.assertEqual(
             affected_packages(packages, ["etp/common/Order10Sat/Cubes.lean"]),
             ["etp/common", "etp/e670-order-10", "etp/e677-e255-order-9"],

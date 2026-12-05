@@ -171,7 +171,6 @@ lemma sum_subsetWeight {n : ℕ} (G : Finset (Fin n)) (t : ℝ) :
   have hpow := add_pow (1 - t) t G.card
   rw [sub_add_cancel, one_pow] at hpow
   symm; rw [hpow]
-  -- Group S ∈ G.powerset by S.card ∈ range (G.card + 1)!
   rw [← Finset.sum_fiberwise_of_maps_to (g := Finset.card) (t := Finset.range (G.card + 1))
         (fun S hS => Finset.mem_range.mpr (Nat.lt_succ_of_le (Finset.card_le_card (Finset.mem_powerset.mp hS))))]
   apply Finset.sum_congr rfl
@@ -202,7 +201,6 @@ lemma hasDerivAt_gH {n : ℕ} (Ω : Finset (Fin n → Bool)) (G : Finset (Fin n)
     HasDerivAt (gH Ω G)
       (-∑ i ∈ G, ∑ S ∈ (G.erase i).powerset,
           subsetWeight (G.erase i) t S * coordCondEnt Ω (unifW Ω) id i S) t := by
-  -- Differentiate term-by-term in gH:
   have hterm_deriv : ∀ S ∈ G.powerset,
       HasDerivAt (fun u => subsetWeight G u S * subEnt Ω (unifW Ω) id S)
         ((-(S.card : ℝ) * (1 - t) ^ (S.card - 1) * t ^ (G.card - S.card)
@@ -226,7 +224,6 @@ lemma hasDerivAt_gH {n : ℕ} (Ω : Finset (Fin n → Bool)) (G : Finset (Fin n)
           * subEnt Ω (unifW Ω) id S)) t :=
     HasDerivAt.fun_sum hterm_deriv
   apply hsum_deriv.congr_deriv
-  -- Re-index both halves using |S| = ∑ i ∈ S, 1 and |G \ S| = ∑ i ∈ G \ S, 1!
   have hsplit : ∑ S ∈ G.powerset,
         ((-(S.card : ℝ) * (1 - t) ^ (S.card - 1) * t ^ (G.card - S.card)
           + ((G.card - S.card : ℕ) : ℝ) * (1 - t) ^ S.card * t ^ (G.card - S.card - 1))
@@ -248,12 +245,10 @@ lemma hasDerivAt_gH {n : ℕ} (Ω : Finset (Fin n → Bool)) (G : Finset (Fin n)
       ring
     rw [Finset.sum_congr rfl hrew, Finset.sum_add_distrib, Finset.sum_neg_distrib]
   rw [hsplit]
-  -- Swap sum over S and i in both sums!
   have hpart1 : ∑ S ∈ G.powerset, ∑ i ∈ S,
         (1 - t) ^ (S.card - 1) * t ^ (G.card - S.card) * subEnt Ω (unifW Ω) id S
       = ∑ i ∈ G, ∑ S' ∈ (G.erase i).powerset,
           subsetWeight (G.erase i) t S' * subEnt Ω (unifW Ω) id (insert i S') := by
-    -- Write both sides as sums over pairs (i, S) with i ∈ S ⊆ G
     have hL : ∑ S ∈ G.powerset, ∑ i ∈ S,
           (1 - t) ^ (S.card - 1) * t ^ (G.card - S.card) * subEnt Ω (unifW Ω) id S
         = ∑ i ∈ G, ∑ S ∈ G.powerset.filter (fun S => i ∈ S),
@@ -341,7 +336,6 @@ lemma CH_eq_deltaH_sub_mul_deriv {n : ℕ} (Ω : Finset (Fin n → Bool)) (G : F
       subsetWeight (G.erase i) t S * coordCondEnt Ω (unifW Ω) id i S
     CH Ω G t = deltaH Ω G t - t * (gH' + subEnt Ω (unifW Ω) id G) := by
   intro gH'
-  -- Show -t * gH' = ∑ S ∈ G.powerset, subsetWeight G t S * ∑ i ∈ G \ S, coordCondEnt Ω (unifW Ω) id i S!
   have htg : -t * gH' =
       ∑ S ∈ G.powerset, subsetWeight G t S * ∑ i ∈ G \ S, coordCondEnt Ω (unifW Ω) id i S := by
     dsimp only [gH']
@@ -575,7 +569,6 @@ lemma card_perm_take_eq {n : ℕ} {G : Finset (Fin n)} {gList : List (Fin n)}
         ((permList gList π).take k).toFinset = S)).card
       = Nat.factorial k * Nat.factorial (gList.length - k) := by
   set d := gList.length
-  -- Pull S back to A : Finset (Fin d) := {j : Fin d | gList[j] ∈ S}
   let A : Finset (Fin d) := Finset.univ.filter (fun j : Fin d => gList[j] ∈ S)
   let K : Finset (Fin d) := Finset.univ.filter (fun j : Fin d => (j : ℕ) < k)
   have hKcard : K.card = k := by
@@ -598,7 +591,6 @@ lemma card_perm_take_eq {n : ℕ} {G : Finset (Fin n)} {gList : List (Fin n)}
     rw [Finset.card_compl, Fintype.card_fin, hKcard]
   have hAc_card : Aᶜ.card = d - k := by
     rw [Finset.card_compl, Fintype.card_fin, hAcard]
-  -- Characterize the filter condition as: ∀ j, j ∈ K ↔ π j ∈ A
   have hchar : ∀ π : Equiv.Perm (Fin d),
       ((permList gList π).take k).toFinset = S ↔ (∀ j : Fin d, j ∈ K ↔ π j ∈ A) := by
     intro π
@@ -645,7 +637,6 @@ lemma card_perm_take_eq {n : ℕ} {G : Finset (Fin n)} {gList : List (Fin n)}
         let a : Fin d := ⟨idx, hidx⟩
         have haA : a ∈ A := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hxS⟩
         refine ⟨π.symm a, (hiff (π.symm a)).mpr (by simpa using haA), by simp [a]⟩
-  -- Build explicit bijection between Equiv.Perm K × Equiv.Perm Kᶜ and the filtered Finset!
   let e1 : {j : Fin d // j ∈ K} ≃ {j : Fin d // j ∈ A} :=
     Fintype.equivOfCardEq (by simp [hKcard, hAcard])
   let e2 : {j : Fin d // j ∈ Kᶜ} ≃ {j : Fin d // j ∈ Aᶜ} :=
@@ -724,7 +715,6 @@ lemma avg_perm_subset {n : ℕ} {G : Finset (Fin n)} {gList : List (Fin n)}
                 * ∑ π : Equiv.Perm (Fin gList.length), φ (((permList gList π).take k).toFinset)) := by
   set d := gList.length
   have hGd : G.card = d := by rw [← hcov, List.toFinset_card_of_nodup hnd]
-  -- Group G.powerset by S.card = k
   rw [← Finset.sum_fiberwise_of_maps_to (g := Finset.card) (t := Finset.range (d + 1))
         (fun S hS => Finset.mem_range.mpr (Nat.lt_succ_of_le (by rw [← hGd]; exact Finset.card_le_card (Finset.mem_powerset.mp hS))))]
   apply Finset.sum_congr rfl
@@ -733,7 +723,6 @@ lemma avg_perm_subset {n : ℕ} {G : Finset (Fin n)} {gList : List (Fin n)}
   have hfilt : G.powerset.filter (fun S => S.card = k) = G.powersetCard k := by
     ext S; simp [Finset.mem_powersetCard]
   rw [hfilt]
-  -- Group ∑_π φ(take_k(π)) by the resulting k-element subset S ∈ G.powersetCard k!
   have hmaps : ∀ π ∈ (Finset.univ : Finset (Equiv.Perm (Fin d))),
       ((permList gList π).take k).toFinset ∈ G.powersetCard k := by
     intro π _
@@ -808,7 +797,6 @@ lemma hasDerivAt_binLe (d : ℕ) {j : ℕ} (hj : j < d) (t : ℝ) :
             + ((d - k : ℕ) : ℝ) * (1 - t) ^ k * t ^ (d - k - 1))) t :=
     HasDerivAt.fun_sum hterm
   apply hsum.congr_deriv
-  -- Prove telescoping sum by induction on j < d!
   clear hterm hsum
   induction j with
   | zero =>
@@ -816,7 +804,6 @@ lemma hasDerivAt_binLe (d : ℕ) {j : ℕ} (hj : j < d) (t : ℝ) :
   | succ m ih =>
     have hm : m < d := Nat.lt_of_succ_lt hj
     rw [Finset.sum_range_succ, ih hm]
-    -- Cancellation: (d - m) * C(d, m) = (m + 1) * C(d, m + 1)!
     have hchoose : ((d - m : ℕ) : ℝ) * (Nat.choose d m : ℝ)
         = ((m + 1 : ℕ) : ℝ) * (Nat.choose d (m + 1) : ℝ) := by
       have hnat : (m + 1) * Nat.choose d (m + 1) = (d - m) * Nat.choose d m := by
@@ -866,7 +853,6 @@ lemma binLe_nonneg (d j : ℕ) {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
 /-- Exact identity `∑_{j=0}^{d-1} binLe d t j = d * t`. -/
 lemma sum_binLe (d : ℕ) (t : ℝ) :
     ∑ j : Fin d, binLe d t j = (d : ℝ) * t := by
-  -- Swap sums: ∑_{j=0}^{d-1} ∑_{k=0}^j P(k) = ∑_{k=0}^d (d - k) P(k)
   unfold binLe
   have hswap : ∑ j : Fin d, ∑ k ∈ Finset.range ((j : ℕ) + 1),
         (Nat.choose d k : ℝ) * (1 - t) ^ k * t ^ (d - k)
@@ -901,7 +887,6 @@ lemma sum_binLe (d : ℕ) (t : ℝ) :
       omega
     rw [hcard]
   rw [hswap]
-  -- Now evaluate ∑_{k=0}^d (d - k) C(d, k) (1 - t)^k t^(d - k) = d * t * ((1 - t) + t)^(d - 1) = d * t!
   rcases d with _ | d'
   · simp
   · rw [Finset.sum_range_succ]
@@ -915,10 +900,8 @@ lemma sum_binLe (d : ℕ) (t : ℝ) :
       have hk_le : k ≤ d' := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
       have hnat : (d' + 1 - k) * Nat.choose (d' + 1) k = (d' + 1) * Nat.choose d' k := by
         have h1 := Nat.choose_mul_succ_eq d' (d' - k)
-        -- Use symmetry or direct formula: (d'+1-k) * C(d'+1, k) = (d'+1) * C(d', k)
         have h2 : Nat.choose (d' + 1) k * (d' + 1 - k) = (d' + 1) * Nat.choose d' k := by
           have := Nat.choose_succ_right_eq (d' + 1) (d' - k)
-          -- Easier: prove via factorials!
           have hf1 := Nat.choose_mul_factorial_mul_factorial (Nat.le_succ_of_le hk_le)
           have hf2 := Nat.choose_mul_factorial_mul_factorial hk_le
           have hsub : d' + 1 - k = (d' - k) + 1 := by omega
@@ -981,18 +964,15 @@ lemma three_vertex_triangle (d : ℕ) {j : ℕ} (hj : j < d) (hD : DParam < kapp
   have hint_w : IntervalIntegrable (fun t => fTheta t * binLe d t j) MeasureTheory.volume a0Param 1 :=
     (continuousOn_fTheta.mul (by unfold binLe; fun_prop)).intervalIntegrable
   refine ⟨?_, ?_, ?_⟩
-  · -- w_j ≤ 1
-    rw [← integral_fTheta hD]
+  · rw [← integral_fTheta hD]
     apply intervalIntegral.integral_mono_on ha0 hint_w continuousOn_fTheta.intervalIntegrable
     intro t ht
     have hf : 0 ≤ fTheta t := fTheta_nonneg (lt_of_lt_of_le a0Param_pos ht.1) hD
     have hb : binLe d t j ≤ 1 := binLe_le_one hj (le_trans (le_of_lt a0Param_pos) ht.1) ht.2
     nlinarith
-  · -- ω_j = a0 - binLe d a0 j ≤ a0
-    unfold omWeight
+  · unfold omWeight
     linarith [binLe_nonneg d j (le_of_lt a0Param_pos) ha0]
-  · -- w_j + ω_j ≥ a0  <=>  w_j ≥ binLe d a0 j
-    unfold omWeight wWeight
+  · unfold omWeight wWeight
     have hconst : binLe d a0Param j = ∫ t in a0Param..1, fTheta t * binLe d a0Param j := by
       rw [intervalIntegral.integral_mul_const, integral_fTheta hD, one_mul]
     have hle : ∫ t in a0Param..1, fTheta t * binLe d a0Param j ≤ ∫ t in a0Param..1, fTheta t * binLe d t j := by
@@ -1037,7 +1017,6 @@ lemma deltaH_a0_eq_perm_avg {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ : Ω.N
   set d := gList.length
   unfold deltaH gH
   rw [avg_perm_subset hnd hcov a0Param (fun S => subEnt Ω (unifW Ω) id S)]
-  -- For each π and k ≤ d, subEnt(take_k(π)) = ∑_{j < k} e_{π, j}!
   have hchain_take : ∀ (π : Equiv.Perm (Fin d)) (k : ℕ), k ≤ d →
       subEnt Ω (unifW Ω) id (((permList gList π).take k).toFinset)
       = ∑ j : Fin d, if (j : ℕ) < k then
@@ -1075,7 +1054,6 @@ lemma deltaH_a0_eq_perm_avg {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ : Ω.N
     rw [htake_d] at h
     rw [h]
     apply Finset.sum_congr rfl; intro j _; simp [j.isLt]
-  -- Swap sums in gH(a0):
   have hgH_eq : ∑ k ∈ Finset.range (d + 1),
         (Nat.choose d k : ℝ) * (1 - a0Param) ^ k * a0Param ^ (d - k)
           * ((1 / (Nat.factorial d : ℝ))
@@ -1110,7 +1088,6 @@ lemma deltaH_a0_eq_perm_avg {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ : Ω.N
     apply Finset.sum_congr rfl; intro j _
     rw [← Finset.sum_mul]
     congr 1
-    -- ∑_{k=0}^d (if j < k then P(k) else 0) = 1 - binLe d a0 j!
     have hpow := add_pow (1 - a0Param) a0Param d
     rw [sub_add_cancel, one_pow] at hpow
     have hsplit : ∑ k ∈ Finset.range (d + 1),
@@ -1134,7 +1111,6 @@ lemma deltaH_a0_eq_perm_avg {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ : Ω.N
         _ = 1 := hpow.symm
     unfold binLe
     linarith
-  -- Also write (1 - a0Param) * subEnt(G) as permutation average of ∑_j (1 - a0Param) * e_{π, j}
   have hfact_ne : (Nat.factorial d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero d)
   have hHG_avg : (1 - a0Param) * subEnt Ω (unifW Ω) id G
       = (1 / (Nat.factorial d : ℝ)) *
@@ -1489,14 +1465,12 @@ lemma fibre_term_lower_bound {n : ℕ} (Ω : Finset (Fin n → Bool)) (_hΩ : Ω
       - DParam * e - kappaParam * (coordCondEnt Ω (unifW Ω) id i S - e)
     ≤ ∑ v ∈ Ω, unifW Ω v * (Qrv Ω S i v - mStar) * h (Qrv Ω P i v) := by
   intro e t Rbar
-  -- Split LHS: E[(p - mStar) h(Q)] = E[(Q - mStar) h(Q)] - E[(Q - p) h(Q)]
   have hsplit : ∑ v ∈ Ω, unifW Ω v * (Qrv Ω S i v - mStar) * h (Qrv Ω P i v)
       = (∑ v ∈ Ω, unifW Ω v * (Qrv Ω P i v - mStar) * h (Qrv Ω P i v))
         - (∑ v ∈ Ω, unifW Ω v * (Qrv Ω P i v - Qrv Ω S i v) * h (Qrv Ω P i v)) := by
     rw [← Finset.sum_sub_distrib]
     apply Finset.sum_congr rfl; intro v _; ring
   rw [hsplit]
-  -- Bound 1: E[(Q - mStar) h(Q)] ≥ -DParam * e + (bm / pStar) * e + bm * cParam * t - Rbar
   have hb1 : -DParam * e + (bm / pStar) * e + bm * cParam * t - Rbar
       ≤ ∑ v ∈ Ω, unifW Ω v * (Qrv Ω P i v - mStar) * h (Qrv Ω P i v) := by
     have hpt : ∀ x : ℝ, 0 ≤ x → x ≤ 1 →
@@ -1526,10 +1500,8 @@ lemma fibre_term_lower_bound {n : ℕ} (Ω : Finset (Fin n → Bool)) (_hΩ : Ω
     have hq := Qrv_mem_Icc Ω P i v
     have hmul := mul_le_mul_of_nonneg_left (hpt _ hq.1 hq.2) (unifW_nonneg Ω v)
     linarith
-  -- Bound 2: E[(Q - p) h(Q)] ≤ kappaParam * (H(A_i | A_S) - e) + CcovParam * Rbar
   have hb2 : ∑ v ∈ Ω, unifW Ω v * (Qrv Ω P i v - Qrv Ω S i v) * h (Qrv Ω P i v)
       ≤ kappaParam * (coordCondEnt Ω (unifW Ω) id i S - e) + CcovParam * Rbar := by
-    -- Partition Ω by y = restrictVec S v ∈ Ω.image (restrictVec S)
     set Y := Ω.image (restrictVec S)
     rw [← Finset.sum_fiberwise_of_maps_to (g := restrictVec S) (t := Y)
           (fun v hv => Finset.mem_image_of_mem _ hv)]
@@ -1618,19 +1590,15 @@ theorem master_contradiction {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ2 : 2 
     False := by
   have hΩ : Ω.Nonempty := Finset.card_pos.mp (by omega)
   have hH_pos : 0 < Real.log Ω.card := Real.log_pos (by exact_mod_cast (show 1 < Ω.card by omega))
-  -- Step 1: Peel coordinates into (G, ordT)
   rcases peel_coords Ω zParam with ⟨G, ordT, hndT, hdisjT, hcovGT, hG_ent, hT_ent⟩
-  -- Case split on G = ∅ vs G.Nonempty!
   by_cases hG_empty : G = ∅
-  · -- Case d = 0: ordT is a complete ordering of Fin n, every coordinate has e_k < zParam!
-    subst hG_empty
+  · subst hG_empty
     simp only [Finset.empty_union] at hcovGT hT_ent
     have hfib := fibre_inequality Ω hΩ hAC ∅ ordT hndT (by simp) (by simp [hcovGT])
       loc.htau0 loc.htau1 (fun x y hx0 hx1 hy0 hy1 => loc.hF_nonneg hx0 hx1 hy0 hy1)
     have hU := independent_protocol_bound Ω hΩ hAC ordT hndT hcovGT
     have hgb := global_budget_bound Ω hΩ hAC ordT hndT hcovGT (le_of_lt loc.htau0) (by linarith [loc.htau1])
     have hH := log_card_eq_sum_coordCondEnt Ω hΩ ordT hndT hcovGT
-    -- Combine: ∑_k (E[(p_k - mStar) h(Q_k)] + muU*(U_k - e_k) + mug*(g_k + 2(s_k - mStar)e_k)) ≤ 0!
     have hsum_le : ∑ k : Fin ordT.length,
         PhiT (margProb Ω (ordT[k]))
           (coordCondEnt Ω (unifW Ω) id (ordT[k]) ((ordT.take k).toFinset))
@@ -1678,7 +1646,6 @@ theorem master_contradiction {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ2 : 2 
       have hmuU := muUParam_nonneg
       have hmug := mugParam_nonneg
       nlinarith
-    -- On the other hand, every term is ≥ 0, and since ∑ e_k = log |Ω| > 0, some term has e_k > 0 hence > 0!
     have hex_pos : ∃ k : Fin ordT.length,
         0 < coordCondEnt Ω (unifW Ω) id (ordT[k]) ((ordT.take k).toFinset) := by
       by_contra hall
@@ -1719,8 +1686,7 @@ theorem master_contradiction {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ2 : 2 
           (localU Ω ordT k) (localG Ω ordT k) :=
       Finset.sum_pos' hall_nn ⟨k0, Finset.mem_univ _, hk0_strict⟩
     linarith
-  · -- Case d ≥ 1 (G.Nonempty)!
-    have hG_ne : G.Nonempty := Finset.nonempty_iff_ne_empty.mpr hG_empty
+  · have hG_ne : G.Nonempty := Finset.nonempty_iff_ne_empty.mpr hG_empty
     let gList : List (Fin n) := G.toList
     have hndG : gList.Nodup := Finset.nodup_toList G
     have hcovG : gList.toFinset = G := Finset.toList_toFinset G
@@ -1730,7 +1696,6 @@ theorem master_contradiction {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ2 : 2 
       rw [← this]; exact hG_ne.card_pos
     have hfact_pos : (0 : ℝ) < Nat.factorial d := Nat.cast_pos.mpr (Nat.factorial_pos d)
     have hfact_ne : (Nat.factorial d : ℝ) ≠ 0 := ne_of_gt hfact_pos
-    -- For each permutation π : Equiv.Perm (Fin d), form complete compatible order ord_π := permList gList π ++ ordT!
     let ordP : Equiv.Perm (Fin d) → List (Fin n) := fun π => permList gList π ++ ordT
     have hordP_len : ∀ π, (ordP π).length = d + ordT.length := fun π => by simp [ordP, permList, d]
     have hordP_nd : ∀ π, (ordP π).Nodup := fun π => by
@@ -1741,7 +1706,6 @@ theorem master_contradiction {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ2 : 2 
       exact hdisjT a hb haG
     have hordP_cov : ∀ π, (ordP π).toFinset = Finset.univ := fun π => by
       simp [ordP, List.toFinset_append, permList_toFinset, hcovG, hcovGT]
-    -- Helpers to index into G-part (j : Fin d) and T-part (l : Fin ordT.length) of ordP π:
     let idxG (π : Equiv.Perm (Fin d)) (j : Fin d) : Fin (ordP π).length :=
       ⟨j.1, by rw [hordP_len]; omega⟩
     let idxT (π : Equiv.Perm (Fin d)) (l : Fin ordT.length) : Fin (ordP π).length :=
@@ -1765,7 +1729,6 @@ theorem master_contradiction {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ2 : 2 
         List.take_of_length_le (by omega)
       simp only [ordP, idxT, List.take_append, hlen, htk, Nat.add_sub_cancel_left,
         List.toFinset_append, permList_toFinset, hcovG]
-    -- STEP A: For EVERY π and EVERY k ∈ {0, ..., d}, apply fibre_inequality to S = take_k(π), ordR = drop_k(π) ++ ordT!
     have hfib_k : ∀ (π : Equiv.Perm (Fin d)) (k : ℕ), k ≤ d →
         (∑ j : Fin d, if k ≤ (j : ℕ) then
             ((bm / pStar) * coordCondEnt Ω (unifW Ω) id ((ordP π)[idxG π j]) (((ordP π).take (idxG π j)).toFinset)
@@ -1811,11 +1774,9 @@ theorem master_contradiction {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ2 : 2 
         simp only [ordR, List.toFinset_append, ← Finset.union_assoc, this, hcovGT]
       have hfi := fibre_inequality Ω hΩ hAC S ordR hndR hdisjR hcovR
         loc.htau0 loc.htau1 (fun x y hx0 hx1 hy0 hy1 => loc.hF_nonneg hx0 hx1 hy0 hy1)
-      -- Split hfi into (pL.drop k) part and ordT part!
       have hlen_drop : (pL.drop k).length = d - k := by simp [hlen_pL]
       have hlen_ordR : ordR.length = (d - k) + ordT.length := by simp [ordR, hlen_drop]
       rw [← (finCongr hlen_ordR.symm).sum_comp, Fin.sum_univ_add] at hfi
-      -- Lower-bound T-part by Cauchy–Schwarz:
       have hT_lb : ∑ l : Fin ordT.length,
             (((∑ v ∈ Ω, unifW Ω v * Real.sqrt (Qrv Ω (G ∪ (ordT.take l).toFinset) (ordT[l]) v
                 * h (Qrv Ω (G ∪ (ordT.take l).toFinset) (ordT[l]) v))) ^ 2)
@@ -1847,7 +1808,6 @@ theorem master_contradiction {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ2 : 2 
               - mStar * (∑ v ∈ Ω, unifW Ω v * h (Qrv Ω (G ∪ (ordT.take l).toFinset) (ordT[l]) v)) := by
           rw [Finset.mul_sum, ← Finset.sum_sub_distrib]; apply Finset.sum_congr rfl; intro v _; ring
         rw [hsub, ← he]; linarith
-      -- Lower-bound G \ S part using fibre_term_lower_bound!
       have hG_lb :
           (∑ j : Fin d, if k ≤ (j : ℕ) then
               ((bm / pStar) * coordCondEnt Ω (unifW Ω) id ((ordP π)[idxG π j]) (((ordP π).take (idxG π j)).toFinset)
@@ -1860,7 +1820,6 @@ theorem master_contradiction {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ2 : 2 
               ∑ v ∈ Ω, unifW Ω v * (Qrv Ω S (ordR[(finCongr hlen_ordR.symm) (Fin.castAdd ordT.length r)]) v - mStar)
                 * h (Qrv Ω (S ∪ (ordR.take ((finCongr hlen_ordR.symm) (Fin.castAdd ordT.length r))).toFinset)
                       (ordR[(finCongr hlen_ordR.symm) (Fin.castAdd ordT.length r)]) v) := by
-        -- Identify each r : Fin (d - k) with j = ⟨k + r, ...⟩ : Fin d!
         have hstep_r : ∀ r : Fin (d - k),
             let j : Fin d := ⟨k + r.1, by omega⟩
             ((bm / pStar) * coordCondEnt Ω (unifW Ω) id ((ordP π)[idxG π j]) (((ordP π).take (idxG π j)).toFinset)
@@ -1890,7 +1849,6 @@ theorem master_contradiction {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ2 : 2 
             exact mem_take_of_le (by simp [j]) hx
           exact fibre_term_lower_bound Ω hΩ hS_sub ((ordP π)[idxG π j]) loc
         have hsum_r := Finset.sum_le_sum fun r (_ : r ∈ Finset.univ) => hstep_r r
-        -- Rewrite the sum over r : Fin (d - k) into the LHS using chain rule and totalCorr!
         have hbij_sum : ∀ f : Fin d → ℝ,
             (∑ r : Fin (d - k), f ⟨k + r.1, by omega⟩) = ∑ j : Fin d, if k ≤ (j : ℕ) then f j else 0 := by
           intro f
@@ -1989,8 +1947,6 @@ theorem master_contradiction {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ2 : 2 
           unfold totalCorr; ring
         linarith
       linarith
-    -- STEP B: Average hfib_k over π ~ Unif(Perm (Fin d)), k ~ Bin(d, 1 - t), and integrate t ~ fTheta on [a0, 1]!
-    -- Define the permutation-averaged G-terms and T-terms:
     let baseG (π : Equiv.Perm (Fin d)) (j : Fin d) : ℝ :=
       (bm / pStar) * coordCondEnt Ω (unifW Ω) id ((ordP π)[idxG π j]) (((ordP π).take (idxG π j)).toFinset)
       + bm * cParam * (∑ v ∈ Ω, unifW Ω v * phi (Qrv Ω (((ordP π).take (idxG π j)).toFinset) ((ordP π)[idxG π j]) v))
@@ -2005,7 +1961,6 @@ theorem master_contradiction {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ2 : 2 
         - kappaParam * CH Ω G t
         + T_part ≤ 0 := by
       intro t ht0 ht1
-      -- Average hfib_k over k ~ Bin(d, 1 - t) and π ~ Unif(Perm (Fin d))!
       have havg_ineq :
           ∑ k ∈ Finset.range (d + 1),
             (Nat.choose d k : ℝ) * (1 - t) ^ k * t ^ (d - k)
@@ -2020,7 +1975,6 @@ theorem master_contradiction {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ2 : 2 
         apply mul_nonpos_of_nonneg_of_nonpos (by positivity)
         apply mul_nonpos_of_nonneg_of_nonpos (by positivity)
         exact Finset.sum_nonpos fun π _ => hfib_k π k hk_le
-      -- Expand each of the 4 terms in havg_ineq!
       have hbin_sum1 : ∑ k ∈ Finset.range (d + 1), (Nat.choose d k : ℝ) * (1 - t) ^ k * t ^ (d - k) = 1 := by
         have hpow := add_pow (1 - t) t d; rw [sub_add_cancel, one_pow] at hpow
         calc ∑ k ∈ Finset.range (d + 1), (Nat.choose d k : ℝ) * (1 - t) ^ k * t ^ (d - k)
@@ -2094,7 +2048,6 @@ theorem master_contradiction {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ2 : 2 
         simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
         ring
       linarith
-    -- Integrate hfib_t against fTheta(t) on [a0Param, 1]!
     have hfib_int :
         (1 / (Nat.factorial d : ℝ)) * (∑ π : Equiv.Perm (Fin d), ∑ j : Fin d, wWeight d j * baseG π j)
         - DParam * etaParam * subEnt Ω (unifW Ω) id G
@@ -2126,7 +2079,6 @@ theorem master_contradiction {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ2 : 2 
                 (fTheta_nonneg (lt_of_lt_of_le a0Param_pos ht.1) loc.hD_lt_kappa)
                 (hfib_t t (le_trans (le_of_lt a0Param_pos) ht.1) ht.2)
           _ = 0 := by simp
-      -- Evaluate the integral piece by piece!
       have h1 : IntervalIntegrable (fun t => fTheta t * ((1 / (Nat.factorial d : ℝ)) *
           ∑ π : Equiv.Perm (Fin d), ∑ j : Fin d, binLe d t j * baseG π j)) MeasureTheory.volume a0Param 1 :=
         (continuousOn_fTheta.mul hcont_base.continuousOn).intervalIntegrable
@@ -2152,7 +2104,6 @@ theorem master_contradiction {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ2 : 2 
       rw [hsplit_fn, intervalIntegral.integral_add ((h1.sub h2).sub h3) h4,
           intervalIntegral.integral_sub (h1.sub h2) h3,
           intervalIntegral.integral_sub h1 h2] at hle0
-      -- Evaluate each of the 4 integrals:
       have hint1 : ∫ t in a0Param..1, fTheta t * ((1 / (Nat.factorial d : ℝ)) *
             ∑ π : Equiv.Perm (Fin d), ∑ j : Fin d, binLe d t j * baseG π j)
           = (1 / (Nat.factorial d : ℝ)) * ∑ π : Equiv.Perm (Fin d), ∑ j : Fin d, wWeight d j * baseG π j := by
@@ -2185,7 +2136,6 @@ theorem master_contradiction {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ2 : 2 
         rw [intervalIntegral.integral_mul_const, integral_fTheta loc.hD_lt_kappa, one_mul]
       rw [hint1, hint2, hint3, hint4] at hle0
       exact hle0
-    -- STEP C: Combine hfib_int + permutation-averaged U-bound + global budget + zero-sum!
     let sG : Equiv.Perm (Fin d) → Fin d → ℝ := fun π j => margProb Ω ((ordP π)[idxG π j])
     let eG : Equiv.Perm (Fin d) → Fin d → ℝ := fun π j =>
       coordCondEnt Ω (unifW Ω) id ((ordP π)[idxG π j]) (((ordP π).take (idxG π j)).toFinset)
@@ -2336,7 +2286,6 @@ theorem master_contradiction {n : ℕ} (Ω : Finset (Fin n → Bool)) (hΩ2 : 2 
         mul_nonpos_of_nonneg_of_nonpos (by positivity) (Finset.sum_nonpos fun π _ => hG_pi π)
       have hmuU := muUParam_nonneg; have hmug := mugParam_nonneg
       nlinarith
-    -- STEP D: Every G-term is strictly positive (3-Vertex Triangle Lemma + hPolyG) and every T-term is ≥ 0!
     have hcomb_pos : 0 < totalComb := by
       apply mul_pos (by positivity)
       apply Finset.sum_pos _ Finset.univ_nonempty

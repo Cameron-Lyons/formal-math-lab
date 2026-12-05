@@ -49,9 +49,7 @@ extend-select = [
 ignore = [
     "E501",   # line length handled by ruff format
     "E741",   # single-letter math variable names (l, I, O)
-    "RUF001", # intentional Unicode math symbols in strings
     "RUF002", # intentional Unicode math symbols in docstrings
-    "RUF003", # intentional Unicode math symbols in comments
 ]
 
 [tool.ruff.format]

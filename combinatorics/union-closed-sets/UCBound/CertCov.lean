@@ -371,8 +371,7 @@ private lemma cov_int_Fa_nonneg (hR_nn : ∀ x, 0 ≤ x → x ≤ 1 → 0 ≤ R_
   have h_ha_div : h (2 / 3 : ℝ) / (2 / 3 : ℝ) ≤ h a / a :=
     h_div_id_antitone ⟨ha0, le_of_lt ha_lt⟩ ⟨by norm_num, by norm_num⟩ ha2
   by_cases hL : x ≤ 1 / 65536
-  · -- Analytic left tail x ∈ [0, 2^{-16}]
-    have hh_le : h x ≤ h (1 / 65536 : ℝ) := h_mono_left ⟨hx0, by linarith⟩ ⟨by norm_num, by norm_num⟩ hL
+  · have hh_le : h x ≤ h (1 / 65536 : ℝ) := h_mono_left ⟨hx0, by linarith⟩ ⟨by norm_num, by norm_num⟩ hL
     have hh_nn : 0 ≤ h x := h_nonneg hx0 hx1
     have h1 : 0 ≤ (39 / 100 : ℝ) * x * (h a / a) :=
       mul_nonneg (mul_nonneg (by norm_num) hx0) (div_nonneg (h_nonneg (le_of_lt ha0) (le_of_lt ha_lt)) (le_of_lt ha0))
@@ -386,8 +385,7 @@ private lemma cov_int_Fa_nonneg (hR_nn : ∀ x, 0 ≤ x → x ≤ 1 → 0 ≤ R_
     unfold Fa_fun; linarith
   · push Not at hL
     by_cases hRstrip : 255 / 256 ≤ x
-    · -- Analytic right tail x ∈ [1 - 2^{-8}, 1]
-      have hh_le : h x ≤ h (255 / 256 : ℝ) := h_anti_right ⟨by norm_num, by norm_num⟩ ⟨by linarith, hx1⟩ hRstrip
+    · have hh_le : h x ≤ h (255 / 256 : ℝ) := h_anti_right ⟨by norm_num, by norm_num⟩ ⟨by linarith, hx1⟩ hRstrip
       have hh_nn : 0 ≤ h x := h_nonneg hx0 hx1
       have hha_lb : (954 / 1000 : ℝ) ≤ h a / a := by linarith [h_two_thirds_gt]
       have h1 : (39 / 100 : ℝ) * (255 / 256) * (954 / 1000) ≤ (39 / 100 : ℝ) * x * (h a / a) := by nlinarith
@@ -398,8 +396,7 @@ private lemma cov_int_Fa_nonneg (hR_nn : ∀ x, 0 ≤ x → x ≤ 1 → 0 ≤ R_
           mul_le_mul_of_nonneg_left (le_of_lt (lt_of_le_of_lt hh_le h_255_256_lt)) (by norm_num)
         linarith
       unfold Fa_fun; linarith
-    · -- Certified 2D tree on [1/12, 2/3] × [2^{-16}, 1 - 2^{-8}]
-      push Not at hRstrip
+    · push Not at hRstrip
       have hS := SCALE_pos
       have ha_mem : mem ⟨ca1, ca2⟩ a := by
         constructor
@@ -516,25 +513,20 @@ private lemma cov_hi_Ghi_nonneg {a x : ℝ} (ha1 : 2 / 3 < a) (ha2 : a < 1) (hx0
     0 ≤ Ghi_fun a x := by
   have ha0 : 0 < a := by linarith
   by_cases hge : 1 - a ≤ x
-  · -- x ≥ 1 - a: (a - x)(h a - h x) ≤ 0, so Ghi_fun a x ≥ (39/100) * KL ≥ 0!
-    have hkl := KL_nonneg hx0 hx1 ha0 ha2
+  · have hkl := KL_nonneg hx0 hx1 ha0 ha2
     have hprod : (a - x) * (h a - h x) ≤ 0 := by
       rcases le_total x a with hxa | hax
-      · -- 1 - a ≤ x ≤ a: h x ≥ h a
-        have hhx : h a ≤ h x := by
+      · have hhx : h a ≤ h x := by
           rcases le_total x (1 / 2) with hx5 | hx5
           · rw [← h_symm a]; exact h_mono_left ⟨by linarith, by linarith⟩ ⟨hx0, hx5⟩ hge
           · exact h_anti_right ⟨hx5, hx1⟩ ⟨by linarith, le_of_lt ha2⟩ hxa
         nlinarith
-      · -- a ≤ x: h x ≤ h a
-        have hhx : h x ≤ h a := h_anti_right ⟨by linarith, le_of_lt ha2⟩ ⟨by linarith, hx1⟩ hax
+      · have hhx : h x ≤ h a := h_anti_right ⟨by linarith, le_of_lt ha2⟩ ⟨by linarith, hx1⟩ hax
         nlinarith
     unfold Ghi_fun; linarith
   · push Not at hge
-    -- Now x < 1 - a < 1/3
     by_cases ha15 : 15 / 16 ≤ a
-    · -- Analytic high-a tail: a ∈ [15/16, 1), x < 1 - a ≤ 1/16
-      have hx16 : x ≤ 1 / 16 := by linarith
+    · have hx16 : x ≤ 1 / 16 := by linarith
       have hha : h a ≤ h (1 / 16 : ℝ) := by
         rw [← h_symm a]; exact h_mono_left ⟨by linarith, by linarith⟩ ⟨by norm_num, by norm_num⟩ (by linarith)
       have hhx : h x ≤ h (1 / 16 : ℝ) := h_mono_left ⟨hx0, by linarith⟩ ⟨by norm_num, by norm_num⟩ hx16
@@ -560,14 +552,11 @@ private lemma cov_hi_Ghi_nonneg {a x : ℝ} (ha1 : 2 / 3 < a) (ha2 : a < 1) (hx0
       unfold Ghi_fun
       linarith [h_1_16_lt, L_gt_693]
     · push Not at ha15
-      -- Now a ∈ (2/3, 15/16) and x < 1 - a < 1/3
       by_cases hx12 : x ≤ 1 / 4096
-      · -- Analytic small-x tail: P(a, x) = P(a, 0) + (a - κ - x) h(x) + x (h(a) + κ log((1-a)/a))
-        have hdecomp : Ghi_fun a x = ((39 / 100 : ℝ) * (-Real.log (1 - a)) - a * h a)
+      · have hdecomp : Ghi_fun a x = ((39 / 100 : ℝ) * (-Real.log (1 - a)) - a * h a)
             + (a - 39 / 100 - x) * h x
             + x * (h a + (39 / 100 : ℝ) * (Real.log (1 - a) - Real.log a)) := by
           unfold Ghi_fun KL_fun; ring
-        -- f(a) = (39/100)*(-log(1-a)) - a*h(a) is monotone increasing on [2/3, 15/16]
         have hf_mono : MonotoneOn (fun t => (39 / 100 : ℝ) * (-Real.log (1 - t)) - t * h t) (Set.Icc (2 / 3 : ℝ) (15 / 16)) := by
           apply monotoneOn_of_deriv_nonneg (convex_Icc (2 / 3) (15 / 16))
           · intro t ht
@@ -627,8 +616,7 @@ private lemma cov_hi_Ghi_nonneg {a x : ℝ} (ha1 : 2 / 3 < a) (ha2 : a < 1) (hx0
           nlinarith
         rw [hdecomp]
         linarith [log_3_gt, h_two_thirds_lt]
-      · -- Certified 2D tree on [2/3, 15/16] × [2^{-12}, 1/3] with x < 1 - a
-        push Not at hx12
+      · push Not at hx12
         have hS := SCALE_pos
         have ha_mem : mem ⟨ca3, ca4⟩ a := by
           constructor
@@ -747,8 +735,7 @@ theorem cert_Cov (hR_nn : ∀ x, 0 ≤ x → x ≤ 1 → 0 ≤ R_fun x) :
   have hR_sum : 0 ≤ ∑ i ∈ s, w i * R_fun (Y i) :=
     Finset.sum_nonneg fun i hi => mul_nonneg (hw i hi) (hR_nn (Y i) (hY i hi).1 (hY i hi).2)
   rcases ha0.eq_or_lt with ha_eq0 | ha_pos
-  · -- a = 0: every i with w i > 0 has Y i = 0, hence h(Y i) = 0
-    have hzero : ∀ i ∈ s, w i * Y i = 0 :=
+  · have hzero : ∀ i ∈ s, w i * Y i = 0 :=
       (Finset.sum_eq_zero_iff_of_nonneg fun i hi => mul_nonneg (hw i hi) (hY i hi).1).mp ha_eq0.symm
     have hterm : ∀ i ∈ s, w i * h (Y i) = 0 := fun i hi => by
       rcases mul_eq_zero.mp (hzero i hi) with hwi | hYi
@@ -762,8 +749,7 @@ theorem cert_Cov (hR_nn : ∀ x, 0 ≤ x → x ≤ 1 → 0 ≤ R_fun x) :
     have hE0 : ∑ i ∈ s, w i * h (Y i) = 0 := Finset.sum_eq_zero hterm
     rw [hL0, hE0, ← ha_eq0, h_zero]; unfold kappaParam CcovParam; linarith
   rcases ha1.eq_or_lt with ha_eq1 | ha_lt1
-  · -- a = 1: every i with w i > 0 has Y i = 1, hence h(Y i) = 0
-    have hsum1 : ∑ i ∈ s, w i * (1 - Y i) = 0 := by
+  · have hsum1 : ∑ i ∈ s, w i * (1 - Y i) = 0 := by
       have : ∑ i ∈ s, w i * (1 - Y i) = (∑ i ∈ s, w i) - a := by
         simp_rw [mul_sub, mul_one, Finset.sum_sub_distrib]; rfl
       linarith
@@ -782,11 +768,9 @@ theorem cert_Cov (hR_nn : ∀ x, 0 ≤ x → x ≤ 1 → 0 ≤ R_fun x) :
         · have : Y i = 1 := by linarith
           simp [this, h_one]
     rw [hL0, hE0, ha_eq1, h_one]; unfold kappaParam CcovParam; linarith
-  -- Now 0 < a < 1: split into three regimes!
   unfold kappaParam CcovParam
   by_cases h1 : a < 1 / 12
-  · -- Regime 1: Low mean via concavity + Jensen
-    have hconc := cov_low_mean ha_pos h1
+  · have hconc := cov_low_mean ha_pos h1
     have hj := hconc.le_map_sum hw hsum (fun i hi => hY i hi)
     simp only [smul_eq_mul] at hj
     have ha_rew : ∑ i ∈ s, w i * Y i = a := rfl
@@ -799,8 +783,7 @@ theorem cert_Cov (hR_nn : ∀ x, 0 ≤ x → x ≤ 1 → 0 ≤ R_fun x) :
     linarith
   · push Not at h1
     by_cases h2 : a ≤ 2 / 3
-    · -- Regime 2: Interior mean via ∑ w_i Fa(a, Y_i) ≥ 0
-      have hsum_nn : 0 ≤ ∑ i ∈ s, w i * Fa_fun a (Y i) :=
+    · have hsum_nn : 0 ≤ ∑ i ∈ s, w i * Fa_fun a (Y i) :=
         Finset.sum_nonneg fun i hi =>
           mul_nonneg (hw i hi) (cov_int_Fa_nonneg hR_nn h1 h2 (hY i hi).1 (hY i hi).2)
       have hsum_eq : ∑ i ∈ s, w i * Fa_fun a (Y i)
@@ -833,8 +816,7 @@ theorem cert_Cov (hR_nn : ∀ x, 0 ≤ x → x ≤ 1 → 0 ≤ R_fun x) :
           apply Finset.sum_congr rfl; intro i _; ring
         rw [hsplit, hpart1, hpart2, hpart3]; ring
       linarith
-    · -- Regime 3: High mean via ∑ w_i Ghi(a, Y_i) ≥ 0
-      push Not at h2
+    · push Not at h2
       have hsum_nn : 0 ≤ ∑ i ∈ s, w i * Ghi_fun a (Y i) :=
         Finset.sum_nonneg fun i hi =>
           mul_nonneg (hw i hi) (cov_hi_Ghi_nonneg h2 ha_lt1 (hY i hi).1 (hY i hi).2)

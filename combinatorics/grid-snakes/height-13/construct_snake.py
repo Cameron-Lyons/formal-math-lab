@@ -17,7 +17,6 @@ RIGHT_5 = (7015, 2488, 6351, 6001, 7583)
 RIGHT_6 = (7013, 3511, 1240, 7279, 5041, 7903)
 RIGHT_8 = (7015, 3512, 5839, 7025, 2461, 6373, 5925, 7655)
 
-# The outer index is the width modulo six.
 CAPS = (
     (LEFT_12, RIGHT_6),
     (LEFT_11, RIGHT_8),

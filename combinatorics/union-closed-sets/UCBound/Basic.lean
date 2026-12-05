@@ -242,10 +242,6 @@ lemma rootEq_strictAntiOn_half_one : StrictAntiOn rootEq (Set.Icc (1 / 2) 1) := 
     rw [interior_Icc] at hx
     have hd := hasDerivAt_rootEq (by linarith [hx.1]) hx.2
     rw [hd.deriv]
-    -- Show log((1-x)/(1+x)) + 1/(1+x) < 0 for x > 1/2
-    -- Since f'(x) is strictly decreasing on (1/2, 1) and f'(1/2) = log(1/3) + 2/3 < 0
-    -- Actually simpler: for x ∈ (1/2, 1), let u = (1-x)/(1+x) ∈ (0, 1/3).
-    -- log u + (1+u)/2 < 0 since for u ∈ (0, 1/3), log u ≤ log(1/3) = -log 3 < -1, while (1+u)/2 < 2/3!
     have h1px : 0 < 1 + x := by linarith [hx.1]
     have h1mx : 0 < 1 - x := by linarith [hx.2]
     have hu_le : (1 - x) / (1 + x) < 1 / 3 := by
@@ -383,9 +379,6 @@ lemma contact_identity : h (rStar ^ 2) + qStar * L = 2 * rStar * hr := by
   unfold hr h
   rw [Real.log_pow, h1mr2, Real.log_mul (ne_of_gt h1mr) (ne_of_gt h1pr)]
   push_cast
-  -- Goal: -r^2*(2*log r) - (1-r)*(1+r)*(log(1-r)+log(1+r)) + (1-r)*log(1+r)
-  --     = 2*r*(-r*log r - (1-r)*log(1-r))
-  -- Expand and substitute (1-r)*log(1-r) = -r*log(1+r)!
   have hkey : (1 - rStar) * (1 + rStar) * (Real.log (1 - rStar) + Real.log (1 + rStar))
       = (1 + rStar) * ((1 - rStar) * Real.log (1 - rStar))
         + (1 - rStar) * (1 + rStar) * Real.log (1 + rStar) := by ring
@@ -556,7 +549,6 @@ lemma linear_v_b_identity (x : ℝ) :
 /-- Auxiliary: `u * exp(-u) ≤ exp(-1)` for all `u : ℝ`. -/
 lemma mul_exp_neg_le (u : ℝ) : u * Real.exp (-u) ≤ Real.exp (-1) := by
   have h := Real.add_one_le_exp (u - 1)
-  -- u ≤ exp(u - 1) = exp(u) * exp(-1)
   have h1 : u ≤ Real.exp (u - 1) := by linarith
   have h2 : u * Real.exp (-u) ≤ Real.exp (u - 1) * Real.exp (-u) :=
     mul_le_mul_of_nonneg_right h1 (le_of_lt (Real.exp_pos _))
@@ -599,7 +591,6 @@ lemma log_h_curv {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1 / 2) :
   have hht : 0 < h t := h_pos ht0 (by linarith)
   have h1mt : 0 < 1 - t := by linarith
   have hpos_den : 0 < (h t) ^ 2 := sq_pos_of_pos hht
-  -- Multiply both sides by (h t)^2 / t > 0:
   rw [← sub_nonneg]
   have hrew : t * ((1 / (t * (1 - t)) * h t + (hp t) ^ 2) / (h t) ^ 2) - (1 + t) * (hp t / h t)
       = (t / (h t) ^ 2) * (hp t / (1 - t) - t * (hp t) ^ 2
@@ -638,7 +629,6 @@ lemma log_h_curv {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1 / 2) :
     rw [h1] at this
     have h2 := (le_div_iff₀ h1mt).mp (show ell ≤ t / (1 - t) by exact this)
     linarith
-  -- Bounds on t * w^2 and t * w / (1 - t):
   have hu_pos : 0 ≤ Real.log (1 / t) := le_of_lt (Real.log_pos (by rw [one_lt_div ht0]; linarith))
   have htw2 : t * w ^ 2 ≤ 4 * Real.exp (-2) := by
     have h1 : w ^ 2 ≤ (Real.log (1 / t)) ^ 2 :=
@@ -660,8 +650,6 @@ lemma log_h_curv {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1 / 2) :
   by_cases hsign : 0 ≤ 1 / (1 - t) - (1 + t) * w
   · have hstep : 1 * (1 / (1 - t) - (1 + t) * w) ≤ ell / t * (1 / (1 - t) - (1 + t) * w) :=
       mul_le_mul_of_nonneg_right hell_ge hsign
-    -- w/(1-t) - t*w^2 + 1/(1-t) - (1+t)*w = 1/(1-t) - t*w^2 + w*(1/(1-t) - 1 - t)
-    -- Wait: 1/(1-t) - 1 - t = t^2/(1-t) ≥ 0!
     have hcoeff : 0 ≤ 1 / (1 - t) - (1 + t) := by
       have : 1 / (1 - t) - (1 + t) = t ^ 2 / (1 - t) := by field_simp [ne_of_gt h1mt]; ring
       rw [this]; positivity
@@ -683,7 +671,6 @@ lemma log_h_curv {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1 / 2) :
 lemma J_fun_nonneg_of_tau {x y : ℝ} (htau0 : 0 < tau) (htau1 : tau < 1 / 2)
     (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (hy0 : 0 ≤ y) (hy1 : y ≤ 1) :
     0 ≤ J_fun x y := by
-  -- Boundary cases x=0, y=0, x=1, y=1 are immediate!
   rcases hx0.eq_or_lt with rfl | hx0'
   · simp [J_fun]
   rcases hy0.eq_or_lt with rfl | hy0'
@@ -692,7 +679,6 @@ lemma J_fun_nonneg_of_tau {x y : ℝ} (htau0 : 0 < tau) (htau1 : tau < 1 / 2)
   · unfold J_fun; simp [phi_one, h_nonneg (le_of_lt hy0') hy1]
   rcases hy1.eq_or_lt with rfl | hy1'
   · unfold J_fun; simp [phi_one, h_nonneg (le_of_lt hx0') hx1]
-  -- Interior case: x, y ∈ (0, 1). By symmetry assume x ≤ y (if x = y, J_fun x x = 0).
   suffices hmain : ∀ u v : ℝ, 0 < u → u ≤ v → v < 1 → 0 ≤ J_fun u v by
     rcases le_total x y with hxy | hyx
     · exact hmain x y hx0' hxy hy1'
@@ -709,11 +695,6 @@ lemma J_fun_nonneg_of_tau {x y : ℝ} (htau0 : 0 < tau) (htau1 : tau < 1 / 2)
     have : L * Real.sqrt (h (I_fun u u) / L) * Real.sqrt (h (I_fun u u) / L) = h (I_fun u u) := by
       rw [mul_assoc, hsq, mul_div_cancel₀ _ hL]
     linarith
-  -- Show 2 * log(h(I(u,v))) ≥ log(h(I(u,u))) + log(h(I(v,v))) by showing
-  -- g(s) := log(h(I(s, v))) - log(h(I(s, u))) is decreasing in s on [u, v] (since g'(s) ≤ 0)!
-  -- Even simpler: show ∂_x log(h(I(x, y))) is decreasing in y for fixed x ∈ (0, 1)!
-  -- Because for each fixed x, d/dy [∂_x log(h(I(x, y)))] = ∂_xy log(h(I(x, y))) ≤ 0!
-  -- Let's prove: for any a, b ∈ (0, 1), I_fun a b ∈ (0, 1) and ∂_xy log(h(I(a, b))) ≤ 0!
   have hI_oo : ∀ a b : ℝ, 0 < a → a < 1 → 0 < b → b < 1 → 0 < I_fun a b ∧ I_fun a b < 1 := by
     intro a b ha0 ha1 hb0 hb1
     unfold I_fun
@@ -733,7 +714,6 @@ lemma J_fun_nonneg_of_tau {x y : ℝ} (htau0 : 0 < tau) (htau1 : tau < 1 / 2)
         have h5 : 0 ≤ b * (1 - a) := mul_nonneg (le_of_lt hb0) (by linarith)
         linarith
       nlinarith [mul_pos ha0 hb0]
-  -- Define F1(a, b) = ∂_a log(h(I(a, b))) = (hp(I(a, b)) / h(I(a, b))) * I_a(a, b)
   let Ix (a b : ℝ) : ℝ := b * (1 + tau * (1 - b) * (1 - 2 * a))
   let Iy (a b : ℝ) : ℝ := a * (1 + tau * (1 - a) * (1 - 2 * b))
   let Ixy (a b : ℝ) : ℝ := 1 + tau * (1 - 2 * a) * (1 - 2 * b)
@@ -754,12 +734,10 @@ lemma J_fun_nonneg_of_tau {x y : ℝ} (htau0 : 0 < tau) (htau1 : tau < 1 / 2)
     have hdh := (hasDerivAt_h hI.1 hI.2).comp a hdI
     have hdlog := (Real.hasDerivAt_log (ne_of_gt (h_pos hI.1 hI.2))).comp a hdh
     exact hdlog.congr_deriv (by dsimp only [F1]; ring)
-  -- Now show for fixed a ∈ (0, 1), b ↦ F1 a b is antitone on (0, 1) by showing its derivative wrt b ≤ 0!
   have hF1_anti : ∀ a : ℝ, 0 < a → a < 1 → AntitoneOn (fun b => F1 a b) (Set.Icc u v) := by
     intro a ha0 ha1
     apply antitoneOn_of_deriv_nonpos (convex_Icc u v)
-    · -- ContinuousOn on [u, v] ⊂ (0, 1)
-      have hsub : Set.Icc u v ⊆ Set.Ioo 0 1 := fun b hb => ⟨lt_of_lt_of_le hu0 hb.1, lt_of_le_of_lt hb.2 hv1⟩
+    · have hsub : Set.Icc u v ⊆ Set.Ioo 0 1 := fun b hb => ⟨lt_of_lt_of_le hu0 hb.1, lt_of_le_of_lt hb.2 hv1⟩
       intro b hb
       have hb' := hsub hb
       have hI := hI_oo a b ha0 ha1 hb'.1 hb'.2
@@ -823,7 +801,6 @@ lemma J_fun_nonneg_of_tau {x y : ℝ} (htau0 : 0 < tau) (htau1 : tau < 1 / 2)
             + hp (I_fun a b) / h (I_fun a b) * Ixy a b) b :=
         (hdhp.fun_div hdh (ne_of_gt (h_pos hI.1 hI.2))).fun_mul hdIx
       rw [hdF1.deriv]
-      -- Simplify derivative to: a''(z)*Ix*Iy + a'(z)*Ixy where z = I_fun a b!
       set z := I_fun a b
       have hhz : 0 < h z := h_pos hI.1 hI.2
       have hderiv_simp :
@@ -832,7 +809,6 @@ lemma J_fun_nonneg_of_tau {x y : ℝ} (htau0 : 0 < tau) (htau1 : tau < 1 / 2)
           = -((1 / (z * (1 - z)) * h z + (hp z) ^ 2) / (h z) ^ 2) * (Ix a b * Iy a b)
             + (hp z / h z) * Ixy a b := by ring
       rw [hderiv_simp]
-      -- Positivity of Ix, Iy, Ixy (explicit, fast, no slow nlinarith):
       have hB : 0 < 1 + tau * (1 - b) * (1 - 2 * a) := by
         have h1 : -(1 - b) ≤ (1 - b) * (1 - 2 * a) := by
           have : (1 - b) * (1 - 2 * a) - (-(1 - b)) = 2 * (1 - b) * (1 - a) := by ring
@@ -863,8 +839,7 @@ lemma J_fun_nonneg_of_tau {x y : ℝ} (htau0 : 0 < tau) (htau1 : tau < 1 / 2)
           have := mul_le_mul_of_nonneg_left h1 (le_of_lt htau0); linarith
         linarith
       by_cases hz : z < 1 / 2
-      · -- z < 1/2: use log_h_curv and z * Ixy ≤ (1 + z) * Ix * Iy!
-        set Af := 1 + tau * (1 - a) * (1 - b)
+      · set Af := 1 + tau * (1 - a) * (1 - b)
         set Bf := 1 + tau * (1 - b) * (1 - 2 * a)
         set Cf := 1 + tau * (1 - a) * (1 - 2 * b)
         have hA : 1 ≤ Af := by
@@ -965,8 +940,7 @@ lemma J_fun_nonneg_of_tau {x y : ℝ} (htau0 : 0 < tau) (htau1 : tau < 1 / 2)
           linarith
         have hdiv := le_of_mul_le_mul_left hcomb hI.1
         linarith
-      · -- z ≥ 1/2: hp z ≤ 0 and the first term is ≤ 0!
-        push Not at hz
+      · push Not at hz
         have hhp_nonpos : hp z ≤ 0 := by
           unfold hp
           exact Real.log_nonpos (le_of_lt (div_pos (by linarith [hI.2]) hI.1))
@@ -980,7 +954,6 @@ lemma J_fun_nonneg_of_tau {x y : ℝ} (htau0 : 0 < tau) (htau1 : tau < 1 / 2)
           mul_nonpos_of_nonpos_of_nonneg (div_nonpos_of_nonpos_of_nonneg hhp_nonpos (le_of_lt hhz))
             (le_of_lt hIxy_pos)
         linarith
-  -- Now apply Mean Value Theorem / antitone to G(s) := log h(I(s, v)) - log h(I(s, u)) on [u, v]!
   let G (s : ℝ) : ℝ := Real.log (h (I_fun s v)) - Real.log (h (I_fun s u))
   have hG_anti : AntitoneOn G (Set.Icc u v) := by
     apply antitoneOn_of_deriv_nonpos (convex_Icc u v)
@@ -1008,8 +981,6 @@ lemma J_fun_nonneg_of_tau {x y : ℝ} (htau0 : 0 < tau) (htau1 : tau < 1 / 2)
       linarith
   have hGv_le_Gu : G v ≤ G u := hG_anti (Set.left_mem_Icc.mpr (le_of_lt huv'))
     (Set.right_mem_Icc.mpr (le_of_lt huv')) (le_of_lt huv')
-  -- G v = log h(I(v,v)) - log h(I(v,u)) ≤ log h(I(u,v)) - log h(I(u,u)) = G u
-  -- Since I(v,u) = I(u,v), this gives log h(I(u,u)) + log h(I(v,v)) ≤ 2 * log h(I(u,v))!
   have hlog_ineq : Real.log (h (I_fun u u)) + Real.log (h (I_fun v v))
       ≤ 2 * Real.log (h (I_fun u v)) := by
     simp only [G] at hGv_le_Gu
@@ -1025,7 +996,6 @@ lemma J_fun_nonneg_of_tau {x y : ℝ} (htau0 : 0 < tau) (htau1 : tau < 1 / 2)
     have h1 : Real.log (h (I_fun u u) * h (I_fun v v)) ≤ Real.log (h (I_fun u v) ^ 2) := by
       rw [Real.log_mul (ne_of_gt hhuu) (ne_of_gt hhvv), Real.log_pow]; push_cast; linarith
     exact (Real.log_le_log_iff (mul_pos hhuu hhvv) (sq_pos_of_pos hhuv)).mp h1
-  -- Take square roots and rewrite L * phi u * phi v = sqrt(h(I(u,u)) * h(I(v,v)))!
   unfold J_fun phi
   have hL : 0 < L := L_pos
   have hprod : L * Real.sqrt (h (I_fun u u) / L) * Real.sqrt (h (I_fun v v) / L)
@@ -1044,8 +1014,6 @@ lemma J_fun_nonneg_of_tau {x y : ℝ} (htau0 : 0 < tau) (htau1 : tau < 1 / 2)
 /-- Elementary inequality `h(t) ≤ 2 L √(t(1-t))` (used for endpoint strips). -/
 lemma h_le_two_L_sqrt {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
     h t ≤ 2 * L * Real.sqrt (t * (1 - t)) := by
-  -- Actually even simpler: for t ∈ (0, 1), h(t) ≤ 2*sqrt(t*(1-t)) holds directly,
-  -- wait: at t = 1/2, 2*L*sqrt(1/4) = L = h(1/2), whereas 2*sqrt(1/4) = 1 > L!
   -- Proof of sharp h(t) ≤ 2 L sqrt(t(1-t)):
   -- By symmetry, assume t ∈ (0, 1/2]. Set N(t) = 2 t(1-t) hp(t) - (1-2t) h(t).
   -- N''(t) = -(1-2t)/(t(1-t)) < 0 on (0, 1/2), N(0+) = 0, N(1/2) = 0 => N(t) ≥ 0 on (0, 1/2],
@@ -1063,7 +1031,6 @@ lemma h_le_two_L_sqrt {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
       have hmul : (1 - t) * (1 - (1 - t)) = t * (1 - t) := by ring
       rwa [hmul] at this
   intro x hx0 hx1
-  -- Show N(u) = 2*u*(1-u)*hp(u) - (1-2*u)*h(u) ≥ 0 on (0, 1/2] by concavity of N on [0, 1/2]!
   let N (u : ℝ) : ℝ := 2 * u * (1 - u) * hp u - (1 - 2 * u) * h u
   have hN_cont : ContinuousOn N (Set.Icc 0 (1 / 2)) := by
     have hN_eq : ∀ u ∈ Set.Icc (0 : ℝ) (1 / 2),
@@ -1138,7 +1105,6 @@ lemma h_le_two_L_sqrt {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
     have hpt : (1 - 2 * u) • (0 : ℝ) + (2 * u) • (1 / 2 : ℝ) = u := by simp; ring
     rw [hpt, hN0, hNhalf, smul_zero, smul_zero, add_zero] at hcomb
     exact hcomb
-  -- Now Q(u) = h(u) / sqrt(u*(1-u)) is monotone on [x, 1/2]!
   let Q (u : ℝ) : ℝ := h u / Real.sqrt (u * (1 - u))
   have hQ_mono : MonotoneOn Q (Set.Icc x (1 / 2)) := by
     apply monotoneOn_of_deriv_nonneg (convex_Icc x (1 / 2))

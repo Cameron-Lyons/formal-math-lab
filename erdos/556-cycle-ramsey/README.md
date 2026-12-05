@@ -1,14 +1,14 @@
 # Erdős Problem #556: three-color nine-cycle Ramsey number R_3(C_9)
 
-Color every edge of the complete graph $K_N$ (where every pair of $N$ vertices is connected by an edge) with three colors. The **three-color cycle Ramsey number** $R_3(C_n)$ is the smallest $N$ that *forces* a monochromatic $n$-cycle $C_n$ (a closed loop of $n$ edges all in the same color), no matter how the edges are colored.
+Color every edge of the complete graph $K_N$ with three colors. The three-color cycle Ramsey number $R_3(C_n)$ is the smallest $N$ that forces a monochromatic $n$-cycle $C_n$ in every 3-coloring of $K_N$.
 
-**Erdős Problem #556** asks whether $R_3(C_n) \le 4n - 3$ for every odd $n \ge 5$ (matching the known lower bound $4n - 3$, which Kohayakawa, Simonovits, and Skokan proved tight for all sufficiently large odd $n$). In Radziszowski's survey (§6.3.1), **$R_3(C_9) = 33$** is the first open case.
+Erdős Problem #556 asks whether $R_3(C_n) \le 4n - 3$ for every odd $n \ge 5$, matching the known lower bound $4n - 3$, which Kohayakawa, Simonovits, and Skokan proved tight for all sufficiently large odd $n$. In Radziszowski's survey (§6.3.1), $R_3(C_9) = 33$ is the first open case.
 
-**What is proved here vs. what remains open:**
+Scope of the results in this folder:
 
-* **Proved unconditionally in Lean 4:** the known lower bound $R_3(C_9) \ge 33$ (via an explicit 3-edge-coloring of $K_{32}$ avoiding monochromatic $C_9$), an exact 2-color Ramsey threshold for split graphs (`splitForcesC9_iff`), and the 15-vertex conditional theorem on $K_{33}$ (every 3-coloring of $K_{33}$ containing 15 vertices whose internal edges omit one color must contain a monochromatic $C_9$).
-* **Reduction proved in Lean 4:** the full upper bound $R_3(C_9) \le 33$ reduces cleanly to two remaining cases on $K_{33}$, depending on whether some 14-vertex subset omits a color (`k33_iff_final_two_cases`).
-* **Still open:** the unrestricted upper bound $R_3(C_9) \le 33$.
+* **Proved unconditionally in Lean 4.** The lower bound $R_3(C_9) \ge 33$ (via an explicit 3-edge-coloring of $K_{32}$ avoiding monochromatic $C_9$), an exact 2-color Ramsey threshold for split graphs (`splitForcesC9_iff`), and the 15-vertex conditional theorem on $K_{33}$ (every 3-coloring of $K_{33}$ containing 15 vertices whose internal edges omit one color contains a monochromatic $C_9$).
+* **Reduction proved in Lean 4.** The full upper bound $R_3(C_9) \le 33$ reduces to two remaining cases on $K_{33}$, depending on whether some 14-vertex subset omits a color (`k33_iff_final_two_cases`).
+* **Still open.** The unrestricted upper bound $R_3(C_9) \le 33$.
 
 ## At a glance
 

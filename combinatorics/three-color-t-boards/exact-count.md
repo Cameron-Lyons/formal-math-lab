@@ -6,38 +6,38 @@ This document summarizes the kernel-checked Lean 4 structural theorems proved fo
 
 ## 1. Global orbit-size-12 theorem
 
-Every valid ternary board — not just the millions of boards in our splicing certificates — has **exactly 12 distinct images** under the 6 color permutations and horizontal reflection. In particular, $N$ is guaranteed to be a multiple of 12.
+Every valid ternary board has 12 distinct images under the 6 color permutations and horizontal reflection. In particular, $N$ is a multiple of 12.
 
-**Proof summary.** Because a board is valid, reading its 81 T windows defines a **bijection** between the 81 geometric placements and the 81 color patterns. Any symmetry fixing the board must fix the same number of placements and patterns:
+**Proof summary.** Because a board is valid, reading its 81 T windows defines a bijection between the 81 geometric placements and the 81 color patterns. Any symmetry fixing the board must fix the same number of placements and patterns:
 
-* **Without reflection:** all **81** placements are fixed, whereas only the identity fixes all 81 patterns (a color swap fixes 1 pattern; a 3-cycle fixes 0).
-* **With horizontal reflection:** reflection fixes the **9** center-column placements (one per lower row $r = 1, \ldots, 9$), whereas on patterns a reflection combined with a color permutation fixes **27, 3, or 0** patterns — never 9.
+* **Without reflection.** All 81 placements are fixed, whereas only the identity fixes all 81 patterns (a color swap fixes 1 pattern; a 3-cycle fixes 0).
+* **With horizontal reflection.** Reflection fixes the 9 center-column placements (one per lower row $r = 1, \ldots, 9$), whereas on patterns a reflection combined with a color permutation fixes 27, 3, or 0 patterns, never 9.
 
-Thus the stabilizer is always trivial, and the 12 symmetries produce 12 distinct valid boards.
+Thus the stabilizer is trivial, and the 12 symmetries produce 12 distinct valid boards.
 
 **Lean formalization.** [ExactSymmetry.lean](src/ExactSymmetry.lean) proves `TBoards.ExactSymmetry.stabilizer_trivial` inside Lean's kernel from `Valid b` alone. From the same hypothesis, [ExactOrbit.lean](src/ExactOrbit.lean) proves:
 
-* `TBoards.ExactOrbit.twelve_distinct_images`: `orbit b` has length 12, contains no duplicates, and consists entirely of valid boards.
+* `TBoards.ExactOrbit.twelve_distinct_images`: `orbit b` has length 12, contains no duplicates, and consists of valid boards.
 * `TBoards.ExactOrbit.length_eq_twelve_mul_canonical`: any duplicate-free list of valid boards closed under all 12 symmetries has length 12 times the sublist picked by any selector choosing one canonical image per orbit.
 
 ```sh
 lake build ExactSymmetry ExactOrbit
 ```
 
-Both modules build cleanly using only `propext`, `Classical.choice`, and `Quot.sound`.
+Both modules build using only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## 2. Exact reduced system of pattern counts (marginals)
 
-Write $N(a, b, c, d)$ for the number of times pattern $(a, b, c, d)$ appears on a board. Validity asks that all 81 counts equal 1. An **equivalent** system imposes:
+Write $N(a, b, c, d)$ for the number of times pattern $(a, b, c, d)$ appears on a board. Validity asks that all 81 counts equal 1. An equivalent system imposes:
 
-1. **16 binary-cube equations:** $N(a, b, c, d) = 1$ for every $(a, b, c, d) \in \{0, 1\}^4$.
-2. **65 selected three-coordinate margins equal to 3:** for the margin summing over coordinate $j \in \{0, 1, 2, 3\}$, keep only triples whose entries *before* $j$ lie in $\{0, 1\}$ ($27 + 18 + 12 + 8 = 65$ margins).
+1. **16 binary-cube equations.** $N(a, b, c, d) = 1$ for every $(a, b, c, d) \in \{0, 1\}^4$.
+2. **65 selected three-coordinate margins equal to 3.** For the margin summing over coordinate $j \in \{0, 1, 2, 3\}$, keep only triples whose entries before $j$ lie in $\{0, 1\}$ ($27 + 18 + 12 + 8 = 65$ margins).
 
 By induction on the number of `2`s in a pattern, locating its first `2` determines its count from two counts with fewer `2`s and one selected margin summing to 3.
 
-[ExactMarginals.lean](src/ExactMarginals.lean) proves this exact equivalence to `TBoards.Valid` for every board.
+[ExactMarginals.lean](src/ExactMarginals.lean) proves this equivalence to `TBoards.Valid` for every board.
 
-**Sharpness (binary-cube conditions cannot be dropped).** Triple margins alone do not characterize validity: [MarginalCounterexample.lean](src/MarginalCounterexample.lean) verifies inside Lean's kernel an explicit well-formed board whose **108** triple margins all equal 3 and which satisfies 15 of the 16 binary-cube equations, yet doubles `(1, 1, 1, 1)`.
+**Sharpness (binary-cube conditions cannot be dropped).** Triple margins alone do not characterize validity: [MarginalCounterexample.lean](src/MarginalCounterexample.lean) verifies inside Lean's kernel an explicit well-formed board whose 108 triple margins all equal 3 and which satisfies 15 of the 16 binary-cube equations, yet doubles `(1, 1, 1, 1)`.
 
 ```sh
 lake build ExactMarginals MarginalCounterexample
@@ -45,7 +45,7 @@ lake build ExactMarginals MarginalCounterexample
 
 ## 3. Exact parity and modular saturation
 
-**A board is valid if and only if every one of the 81 patterns occurs an odd number of times** — and more generally, if and only if every count is $\equiv 1 \pmod m$ for any integer $m > 1$. Each congruence forces every count to be at least 1, and having only 81 placements forces all 81 counts to equal 1.
+A board is valid if and only if every one of the 81 patterns occurs an odd number of times, and more generally if and only if every count is $\equiv 1 \pmod m$ for any integer $m > 1$. Each congruence forces every count to be at least 1, and having 81 placements forces all 81 counts to equal 1.
 
 [ExactParity.lean](src/ExactParity.lean) proves `TBoards.ExactParity.valid_iff_present`, `valid_iff_odd`, and `valid_iff_congruent_one` for arbitrary $m > 1$.
 

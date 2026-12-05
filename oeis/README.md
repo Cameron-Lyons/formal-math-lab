@@ -1,6 +1,6 @@
-# OEIS Formulas and Recurrences
+# OEIS formulas and recurrences
 
-Lean 4 proofs of exact closed forms and linear polynomial recurrences for sequences in the On-Line Encyclopedia of Integer Sequences.
+This directory contains Lean 4 proofs of exact closed forms and linear polynomial recurrences for sequences in the On-Line Encyclopedia of Integer Sequences.
 
 | Sequence | Result | Build command | Main declaration |
 | --- | --- | --- | --- |

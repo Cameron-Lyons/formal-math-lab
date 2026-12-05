@@ -22,7 +22,7 @@ from scripts.ci.packages import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import Collection, Iterable
 
 DOMAIN_DIRS: tuple[str, ...] = (
     "combinatorics",
@@ -488,12 +488,9 @@ def _git_tracked_files(repo_root: Path) -> list[str]:
     return [p for p in out.decode("utf-8").split("\0") if p]
 
 
-def check_repository(repo_root: Path = REPO_ROOT) -> list[str]:
-    """Run all strict static repository and Lean proof checks."""
+def check_root_config(repo_root: Path, tracked: Collection[str]) -> list[str]:
+    """Require a valid root `pyproject.toml` and a git-tracked `uv.lock`."""
     errors: list[str] = []
-    tracked = _git_tracked_files(repo_root)
-    tracked_set = set(tracked)
-
     pyproject_path = repo_root / "pyproject.toml"
     if not pyproject_path.is_file():
         errors.append("pyproject.toml: missing root project configuration")
@@ -502,9 +499,14 @@ def check_repository(repo_root: Path = REPO_ROOT) -> list[str]:
             tomllib.loads(pyproject_path.read_text(encoding="utf-8"))
         except tomllib.TOMLDecodeError as exc:
             errors.append(f"pyproject.toml: invalid TOML ({exc})")
-    if "uv.lock" not in tracked_set:
+    if "uv.lock" not in tracked:
         errors.append("uv.lock: lockfile must be tracked in git")
+    return errors
 
+
+def check_tracked_artifacts(repo_root: Path, tracked: Iterable[str]) -> list[str]:
+    """Reject tracked build/cache paths, compiled artifacts, and broken symlinks."""
+    errors: list[str] = []
     for rel in tracked:
         full = repo_root / rel
         parts = Path(rel).parts
@@ -514,8 +516,17 @@ def check_repository(repo_root: Path = REPO_ROOT) -> list[str]:
             errors.append(f"{rel}: forbidden compiled artifact tracked in git")
         if full.is_symlink() and not full.exists():
             errors.append(f"{rel}: broken symlink tracked in git")
+    return errors
 
-    readme_text = (repo_root / "README.md").read_text(encoding="utf-8")
+
+def read_domain_readmes(
+    repo_root: Path, readme_text: str
+) -> tuple[dict[str, str], list[str]]:
+    """Read every domain index README and check the root README links each domain.
+
+    A missing domain README is reported and read as empty text.
+    """
+    errors: list[str] = []
     domain_readmes: dict[str, str] = {}
     for domain in DOMAIN_DIRS:
         domain_readme_path = repo_root / domain / "README.md"
@@ -526,8 +537,12 @@ def check_repository(repo_root: Path = REPO_ROOT) -> list[str]:
             domain_readmes[domain] = domain_readme_path.read_text(encoding="utf-8")
             if f"{domain}/" not in readme_text:
                 errors.append(f"README.md: domain directory `{domain}/` is not linked")
+    return domain_readmes, errors
 
-    packages = discover_packages(repo_root)
+
+def check_package_config(packages: dict[str, LeanPackage]) -> list[str]:
+    """Check that packages exist and `packages.toml` names only real packages."""
+    errors: list[str] = []
     if not packages:
         errors.append("No Lean packages discovered in repository")
 
@@ -540,97 +555,124 @@ def check_repository(repo_root: Path = REPO_ROOT) -> list[str]:
         for cfg_pkg in sorted(CONFIGURED_PACKAGES)
         if cfg_pkg not in packages
     )
+    return errors
 
-    for pkg_rel, pkg in packages.items():
-        pkg_dir = repo_root / pkg_rel
-        if not TOOLCHAIN_RE.fullmatch(pkg.toolchain):
+
+def check_lakefile(pkg_rel: str, lakefile_path: Path) -> list[str]:
+    """Check a package's name, `warningAsError` setting, and source layout."""
+    errors: list[str] = []
+    try:
+        lf_data = tomllib.loads(lakefile_path.read_text(encoding="utf-8"))
+        pkg_name = lf_data.get("name")
+        if not isinstance(pkg_name, str) or not SNAKE_CASE_NAME_RE.fullmatch(pkg_name):
             errors.append(
-                f"{pkg_rel}/lean-toolchain: invalid pinned toolchain `{pkg.toolchain}`"
+                f"{pkg_rel}/lakefile.toml: `name` must be snake_case, got `{pkg_name}`"
             )
-
-        lakefile_path = pkg_dir / "lakefile.toml"
-        try:
-            lf_data = tomllib.loads(lakefile_path.read_text(encoding="utf-8"))
-            pkg_name = lf_data.get("name")
-            if not isinstance(pkg_name, str) or not SNAKE_CASE_NAME_RE.fullmatch(
-                pkg_name
-            ):
-                errors.append(
-                    f"{pkg_rel}/lakefile.toml: `name` must be snake_case, got `{pkg_name}`"
-                )
-            lean_opts = lf_data.get("leanOptions", {})
-            if not (
-                isinstance(lean_opts, dict) and lean_opts.get("warningAsError") is True
-            ):
-                errors.append(
-                    f"{pkg_rel}/lakefile.toml: must set `[leanOptions] warningAsError = true`"
-                )
-            if pkg_rel not in ALLOWED_SRC_DIR_PACKAGES:
-                has_src_dir = "srcDir" in lf_data or any(
-                    isinstance(entry, dict) and "srcDir" in entry
-                    for section in ("lean_lib", "lean_exe")
-                    for entry in lf_data.get(section, [])
-                    if isinstance(lf_data.get(section, []), list)
-                )
-                if has_src_dir:
-                    errors.append(
-                        f"{pkg_rel}/lakefile.toml: custom `srcDir` is disallowed; "
-                        "use Lake's default root layout"
-                    )
-        except tomllib.TOMLDecodeError as exc:
-            errors.append(f"{pkg_rel}/lakefile.toml: invalid TOML ({exc})")
-
-        manifest_path = pkg_dir / "lake-manifest.json"
-        if not manifest_path.is_file():
-            errors.append(f"{pkg_rel}/lake-manifest.json: missing manifest")
-        else:
-            try:
-                manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-            except json.JSONDecodeError as exc:
-                errors.append(f"{pkg_rel}/lake-manifest.json: invalid JSON ({exc})")
-            else:
-                for dep in manifest.get("packages", []):
-                    if not isinstance(dep, dict):
-                        continue
-                    if dep.get("type") == "git":
-                        rev = dep.get("rev", "")
-                        if not isinstance(rev, str) or not GIT_SHA_RE.fullmatch(rev):
-                            errors.append(
-                                f"{pkg_rel}/lake-manifest.json: dependency "
-                                f"`{dep.get('name')}` has unpinned rev `{rev}`"
-                            )
-
-        errors.extend(
-            f"{pkg_rel}/lakefile.toml: local path dependency `{dep_path}` "
-            "does not resolve to a Lean package"
-            for dep_path in pkg.local_deps
-            if dep_path not in packages
-        )
-
-        errors.extend(
-            f"{pkg_rel}/{extra_file}: configured EXTRA_LEAN_CHECK_FILES entry missing"
-            for extra_file in pkg.extra_check_files
-            if not (pkg_dir / extra_file).is_file()
-        )
-
-        errors.extend(
-            f"{pkg_rel}: nested Lean package inside `{other}` is forbidden"
-            for other in packages
-            if other != pkg_rel and pkg_rel.startswith(f"{other}/")
-        )
-
-        if not (pkg_dir / "README.md").is_file():
-            errors.append(f"{pkg_rel}/README.md: missing package README")
-
-        domain = pkg_rel.split("/", 1)[0]
-        sub_rel = pkg_rel.split("/", 1)[1] if "/" in pkg_rel else pkg_rel
-        if (
-            domain in domain_readmes
-            and sub_rel not in domain_readmes[domain]
-            and pkg_rel not in readme_text
+        lean_opts = lf_data.get("leanOptions", {})
+        if not (
+            isinstance(lean_opts, dict) and lean_opts.get("warningAsError") is True
         ):
-            errors.append(f"{domain}/README.md: Lean package `{pkg_rel}` is not listed")
+            errors.append(
+                f"{pkg_rel}/lakefile.toml: must set `[leanOptions] warningAsError = true`"
+            )
+        if pkg_rel not in ALLOWED_SRC_DIR_PACKAGES:
+            has_src_dir = "srcDir" in lf_data or any(
+                isinstance(entry, dict) and "srcDir" in entry
+                for section in ("lean_lib", "lean_exe")
+                for entry in lf_data.get(section, [])
+                if isinstance(lf_data.get(section, []), list)
+            )
+            if has_src_dir:
+                errors.append(
+                    f"{pkg_rel}/lakefile.toml: custom `srcDir` is disallowed; "
+                    "use Lake's default root layout"
+                )
+    except tomllib.TOMLDecodeError as exc:
+        errors.append(f"{pkg_rel}/lakefile.toml: invalid TOML ({exc})")
+    return errors
 
+
+def check_manifest(pkg_rel: str, manifest_path: Path) -> list[str]:
+    """Require a valid `lake-manifest.json` whose git dependencies pin full SHAs."""
+    if not manifest_path.is_file():
+        return [f"{pkg_rel}/lake-manifest.json: missing manifest"]
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        return [f"{pkg_rel}/lake-manifest.json: invalid JSON ({exc})"]
+    errors: list[str] = []
+    for dep in manifest.get("packages", []):
+        if not isinstance(dep, dict):
+            continue
+        if dep.get("type") == "git":
+            rev = dep.get("rev", "")
+            if not isinstance(rev, str) or not GIT_SHA_RE.fullmatch(rev):
+                errors.append(
+                    f"{pkg_rel}/lake-manifest.json: dependency "
+                    f"`{dep.get('name')}` has unpinned rev `{rev}`"
+                )
+    return errors
+
+
+def check_lean_package(
+    repo_root: Path,
+    pkg_rel: str,
+    pkg: LeanPackage,
+    packages: dict[str, LeanPackage],
+    readme_text: str,
+    domain_readmes: dict[str, str],
+) -> list[str]:
+    """Check one Lean package's metadata, dependencies, layout, and README coverage."""
+    errors: list[str] = []
+    pkg_dir = repo_root / pkg_rel
+    if not TOOLCHAIN_RE.fullmatch(pkg.toolchain):
+        errors.append(
+            f"{pkg_rel}/lean-toolchain: invalid pinned toolchain `{pkg.toolchain}`"
+        )
+
+    errors.extend(check_lakefile(pkg_rel, pkg_dir / "lakefile.toml"))
+    errors.extend(check_manifest(pkg_rel, pkg_dir / "lake-manifest.json"))
+
+    errors.extend(
+        f"{pkg_rel}/lakefile.toml: local path dependency `{dep_path}` "
+        "does not resolve to a Lean package"
+        for dep_path in pkg.local_deps
+        if dep_path not in packages
+    )
+
+    errors.extend(
+        f"{pkg_rel}/{extra_file}: configured EXTRA_LEAN_CHECK_FILES entry missing"
+        for extra_file in pkg.extra_check_files
+        if not (pkg_dir / extra_file).is_file()
+    )
+
+    errors.extend(
+        f"{pkg_rel}: nested Lean package inside `{other}` is forbidden"
+        for other in packages
+        if other != pkg_rel and pkg_rel.startswith(f"{other}/")
+    )
+
+    if not (pkg_dir / "README.md").is_file():
+        errors.append(f"{pkg_rel}/README.md: missing package README")
+
+    domain = pkg_rel.split("/", 1)[0]
+    sub_rel = pkg_rel.split("/", 1)[1] if "/" in pkg_rel else pkg_rel
+    if (
+        domain in domain_readmes
+        and sub_rel not in domain_readmes[domain]
+        and pkg_rel not in readme_text
+    ):
+        errors.append(f"{domain}/README.md: Lean package `{pkg_rel}` is not listed")
+    return errors
+
+
+def check_problem_directories_listed(
+    tracked: Iterable[str],
+    packages: dict[str, LeanPackage],
+    domain_readmes: dict[str, str],
+) -> list[str]:
+    """Require each non-Lean problem directory to be listed in its domain README."""
+    errors: list[str] = []
     for rel in sorted(tracked):
         if not rel.endswith("/README.md"):
             continue
@@ -648,7 +690,12 @@ def check_repository(repo_root: Path = REPO_ROOT) -> list[str]:
             errors.append(
                 f"{domain}/README.md: problem directory `{dir_rel}` is not listed"
             )
+    return errors
 
+
+def check_lean_proof_hygiene(repo_root: Path, tracked: Iterable[str]) -> list[str]:
+    """Scan every tracked `.lean` file and report stale `ALLOWED_AXIOMS` entries."""
+    errors: list[str] = []
     lean_files = sorted(rel for rel in tracked if rel.endswith(".lean"))
     seen_allowed_axioms: set[tuple[str, str]] = set()
     for rel in lean_files:
@@ -662,7 +709,31 @@ def check_repository(repo_root: Path = REPO_ROOT) -> list[str]:
         errors.append(
             f"scripts/ci/check_repo.py: stale ALLOWED_AXIOMS entry `{rel}:{name}`"
         )
+    return errors
 
+
+def check_repository(repo_root: Path = REPO_ROOT) -> list[str]:
+    """Run all strict static repository and Lean proof checks."""
+    tracked = _git_tracked_files(repo_root)
+
+    errors = check_root_config(repo_root, set(tracked))
+    errors.extend(check_tracked_artifacts(repo_root, tracked))
+
+    readme_text = (repo_root / "README.md").read_text(encoding="utf-8")
+    domain_readmes, domain_errors = read_domain_readmes(repo_root, readme_text)
+    errors.extend(domain_errors)
+
+    packages = discover_packages(repo_root)
+    errors.extend(check_package_config(packages))
+    for pkg_rel, pkg in packages.items():
+        errors.extend(
+            check_lean_package(
+                repo_root, pkg_rel, pkg, packages, readme_text, domain_readmes
+            )
+        )
+
+    errors.extend(check_problem_directories_listed(tracked, packages, domain_readmes))
+    errors.extend(check_lean_proof_hygiene(repo_root, tracked))
     errors.extend(check_lean_reachability(repo_root, packages, tracked))
     errors.extend(check_native_decide_disclosure(repo_root, packages, tracked))
     errors.extend(check_markdown_links(repo_root, tracked))

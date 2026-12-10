@@ -14,6 +14,7 @@ POINTS = 16
 LIMIT = 1 << POINTS
 FULL = LIMIT - 1
 TARGET = 125
+MAX_OMISSIONS = 13
 
 
 def progressions():
@@ -200,7 +201,7 @@ def verify(omissions):
 
 
 if __name__ == "__main__":
-    bound = int(sys.argv[1]) if len(sys.argv) > 1 else 13
+    bound = int(sys.argv[1]) if len(sys.argv) > 1 else MAX_OMISSIONS
     if not 2 <= bound < TARGET:
         raise SystemExit("Supply a maximum between 2 and 124.")
     for point in range(POINTS // 2):

@@ -23,6 +23,10 @@ PACKAGES_CONFIG_PATH = Path(__file__).resolve().with_name("packages.toml")
 EXCLUDED_ROOT_DIRS: frozenset[str] = frozenset(
     {".git", ".lake", ".ruff_cache", ".venv"}
 )
+# Lake `[leanOptions]` values are Lean `-D` options, not Package/LeanLib fields.
+# Commit 2c70aea had to move `precompileModules` out of `[leanOptions]` on
+# height-14; keep an allowlist so that class of mistake fails CI immediately.
+ALLOWED_LEAN_OPTIONS: frozenset[str] = frozenset({"warningAsError", "autoImplicit"})
 
 
 def load_package_config(path: Path = PACKAGES_CONFIG_PATH) -> dict[str, Any]:
@@ -268,6 +272,45 @@ def discover_packages(
         pkg_rel = rel_dir.as_posix()
         packages[pkg_rel] = _load_package(repo_root, pkg_rel)
     return dict(sorted(packages.items()))
+
+
+def check_lean_option_keys(
+    repo_root: Path = REPO_ROOT,
+    packages: dict[str, LeanPackage] | None = None,
+    *,
+    allowed: frozenset[str] = ALLOWED_LEAN_OPTIONS,
+) -> list[str]:
+    """Reject Lake Package/LeanLib fields misplaced under ``[leanOptions]``.
+
+    ``precompileModules``, ``srcDir``, and similar keys belong at package or
+    ``[[lean_lib]]`` level. Under ``[leanOptions]`` Lake treats them as Lean
+    ``-D`` flags, so the intended setting is silently ignored (see fix-up
+    commit ``2c70aea`` for height-14).
+    """
+    pkgs = packages if packages is not None else discover_packages(repo_root)
+    errors: list[str] = []
+    for pkg_rel in sorted(pkgs):
+        lakefile = repo_root / pkg_rel / "lakefile.toml"
+        try:
+            data = tomllib.loads(lakefile.read_text(encoding="utf-8"))
+        except tomllib.TOMLDecodeError:
+            continue
+        lean_opts = data.get("leanOptions", {})
+        if not isinstance(lean_opts, dict):
+            errors.append(
+                f"{pkg_rel}/lakefile.toml: `[leanOptions]` must be a table of "
+                f"Lean `-D` options (allowed: {', '.join(sorted(allowed))})"
+            )
+            continue
+        allowed_list = ", ".join(sorted(allowed))
+        errors.extend(
+            f"{pkg_rel}/lakefile.toml: `{key}` is not a Lean option; "
+            "move it out of `[leanOptions]` to the package root or "
+            f"`[[lean_lib]]` (allowed leanOptions: {allowed_list})"
+            for key in sorted(lean_opts)
+            if key not in allowed
+        )
+    return errors
 
 
 def _affects_lean_build(rel_path: str) -> bool:

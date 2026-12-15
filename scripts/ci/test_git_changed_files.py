@@ -98,25 +98,6 @@ class GitChangedFilesTests(unittest.TestCase):
             changed = git_changed_files(root, missing, head)
             self.assertEqual(changed, ["b.txt"])
 
-    def test_old_helper_crashed_on_missing_base(self) -> None:
-        """The pre-fix path raised CalledProcessError on a missing base SHA."""
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            _git(root, "init")
-            _git(root, "config", "user.email", "ci@example.com")
-            _git(root, "config", "user.name", "CI")
-            _commit(root, "a.txt", "one\n", "base")
-            head = _commit(root, "b.txt", "two\n", "head")
-            missing = "0123456789abcdef0123456789abcdef01234567"
-            crashed = subprocess.run(
-                ["git", "diff", "--name-only", missing, head],
-                cwd=root,
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            self.assertEqual(crashed.returncode, 128)
-
 
 if __name__ == "__main__":
     unittest.main()

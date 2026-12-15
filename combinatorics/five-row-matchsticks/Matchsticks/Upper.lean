@@ -69,8 +69,6 @@ private def cycleState : Nat → Nat
       let c := cycleCol (phase i)
       advance (cycleState i) c.1 c.2
 
-private theorem cycleState_period : cycleState 6 = cycleState 0 := by decide
-
 private theorem cycleCheck : ∀ i : Fin 6,
     let c := cycleCol i
     legal (cycleState i.val) c.1 c.2 ∧

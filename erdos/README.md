@@ -1,6 +1,6 @@
-# Erdős Problems
+# Erdős problems
 
-Lean 4 formalizations, structural reductions, and computational verifications for Erdős problems and their Formal Conjectures variants.
+This directory holds Lean 4 formalizations, structural reductions, and computational verifications for Erdős problems and their Formal Conjectures variants.
 
 ## Settled problems and variants
 
@@ -18,12 +18,12 @@ Lean 4 formalizations, structural reductions, and computational verifications fo
 
 | Problem | Result | Build / verification | Main declaration(s) |
 | --- | --- | --- | --- |
-| [#64 (power-of-two cycles)](64-power-of-two-cycles/) | Rules out counterexamples through 41 vertices ([order-41](64-power-of-two-cycles/notes/order-41.md)), proves triangle-packing and $P_{15} \sqcup K_1$-free reductions. | `lake build` + C++23 | `Erdos64.cycle_of_P15_plus_isolate_free`, `Erdos64.TrianglePacking.liftCycle` |
-| [#160 (coloring 4-term APs)](160-four-term-ap/) | Proves the growth exponent $\alpha = \lim \log h(N) / \log N$ exists as an infimum over odd cyclic groups + finite coloring certificates. | `lake exe cache get && lake build` | `GrowthLimit.exists_limit`, `PaletteMinima`, `Deletions`, `ProgressionFamilies` |
-| [#272 (AP-intersecting families)](272-ap-intersections/) | Exact maxima 82 ([N=13](272-ap-intersections/thirteen/)), 95 ([N=14](272-ap-intersections/fourteen/)), 109 ([N=15](272-ap-intersections/fifteen/)), and range $124$–$132$ ([N=16](272-ap-intersections/sixteen/)), plus general Szabó-formula regimes. | `lake build` + C++23 | `Erdos272.exists_family_82`, `Erdos272Fourteen.exists_family_95`, `Erdos272Fifteen.exists_family_109`, `Erdos272Sixteen.exists_family_124` |
-| [#311 (unit-fraction approximation to 1)](311-unit-fractions/) | Prime congruence characterization, iterated-grid & symmetric-gap asymptotics, four-record $\liminf$ bound $< 0.812741$, and certified exact values for $58 \le N \le 200$. | Python verifiers | — |
-| [#475 (Graham's rearrangement problem)](475-graham-rearrangement/) | Full proofs at primes 41, 43, 47, and 53, plus a constructive proof for all primes with at most 4 omitted nonzero residues. | C++23 + Python | — |
+| [#64 (power-of-two cycles)](64-power-of-two-cycles/) | Rules out counterexamples through 41 vertices ([order-41](64-power-of-two-cycles/notes/order-41.md)), proves triangle-packing and $P_{15} \sqcup K_1$-free reductions. | `lake build` and C++23 | `Erdos64.cycle_of_P15_plus_isolate_free`, `Erdos64.TrianglePacking.liftCycle` |
+| [#160 (coloring 4-term APs)](160-four-term-ap/) | Proves the growth exponent $\alpha = \lim \log h(N) / \log N$ exists as an infimum over odd cyclic groups and checks finite coloring certificates. | `lake exe cache get && lake build` | `GrowthLimit.exists_limit`, `PaletteMinima`, `Deletions`, `ProgressionFamilies` |
+| [#272 (AP-intersecting families)](272-ap-intersections/) | Exact maxima 82 ([N=13](272-ap-intersections/thirteen/)), 95 ([N=14](272-ap-intersections/fourteen/)), 109 ([N=15](272-ap-intersections/fifteen/)), and range $124$ to $132$ ([N=16](272-ap-intersections/sixteen/)), plus general Szabó-formula regimes. | `lake build` and C++23 | `Erdos272.exists_family_82`, `Erdos272Fourteen.exists_family_95`, `Erdos272Fifteen.exists_family_109`, `Erdos272Sixteen.exists_family_124` |
+| [#311 (unit-fraction approximation to 1)](311-unit-fractions/) | Prime congruence characterization, iterated-grid and symmetric-gap asymptotics, four-record $\liminf$ bound $< 0.812741$, and certified exact values for $58 \le N \le 200$. | Python verifiers | - |
+| [#475 (Graham's rearrangement problem)](475-graham-rearrangement/) | Full proofs at primes 41, 43, 47, and 53, plus a constructive proof for all primes with at most 4 omitted nonzero residues. | C++23 and Python | - |
 | [#556 ($R_3(C_9)$)](556-cycle-ramsey/) | Verifies $K_{32}$ lower bound and reduces $K_{33}$ to two cases. | `lake build` | `Ramsey556.monoC9_of_independent15`, `Ramsey556.k33_iff_final_two_cases` |
 | [#617 (missing colors in cliques)](617-missing-colors/) | Proved for $3 \le r \le 10$ and structured families for all $r \ge 3$. | `lake exe cache get && lake build` | `Erdos617.missing_of_at_most_ten_colors`, `Erdos617.missing_of_all_but_two_parallel_rows` |
 | [#677 (equal LCMs of consecutive integers)](677-equal-lcms/) | Classifies $k = 2, 3, 4$ in Lean and settles $k = 6$ with elliptic-curve arithmetic ([length-six](677-equal-lcms/cubic/length-six.md)). | `lake exe cache get && lake build` | `Erdos677.three_collision_iff`, `Erdos677.four_collision_iff`, `Erdos677.six_collision_iff_three_of_affine_cover` |
-| [#835 (17-color rainbow colorings at $k = 16$)](835-coloring-subsets/) | Rules out regular abelian groups of order 32, involutions with $\ge 4$ fixed points, orders 11 & 13, and structured order-17 cases. | `lake exe cache get && lake build` | `Erdos835.involution_moves_at_least_thirty`, `Erdos835.no_regular_abelian_symmetry` |
+| [#835 (17-color rainbow colorings at $k = 16$)](835-coloring-subsets/) | Rules out regular abelian groups of order 32, involutions with $\ge 4$ fixed points, orders 11 and 13, and structured order-17 cases. | `lake exe cache get && lake build` | `Erdos835.involution_moves_at_least_thirty`, `Erdos835.no_regular_abelian_symmetry` |

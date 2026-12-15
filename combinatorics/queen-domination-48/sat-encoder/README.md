@@ -5,7 +5,7 @@ This standalone Lean 4 package (`QueenDomSat`, Lean 4.36.0 stdlib only) encodes 
 - `QueenDomSat.enumCases n k` enumerates the frame cases (47,580 cases for $n = 48, k = 24$).
 - `QueenDomSat.caseFormula n k cs : Std.Sat.CNF Nat` builds the CNF formula for each case.
 
-It is shared as a local path dependency by both the kernel-checked soundness proof ([`../sat/`](../sat/)) and the compiled proof-carrying LRAT certificate checker ([`../sat-checker/`](../sat-checker/)).
+Both the kernel-checked soundness proof ([`../sat/`](../sat/)) and the compiled proof-carrying LRAT certificate checker ([`../sat-checker/`](../sat-checker/)) import it as a local path dependency.
 
 ## Build
 

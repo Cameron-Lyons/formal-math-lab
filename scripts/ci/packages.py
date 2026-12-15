@@ -23,6 +23,10 @@ PACKAGES_CONFIG_PATH = Path(__file__).resolve().with_name("packages.toml")
 EXCLUDED_ROOT_DIRS: frozenset[str] = frozenset(
     {".git", ".lake", ".ruff_cache", ".venv"}
 )
+# Lake `[leanOptions]` values are Lean `-D` options, not Package/LeanLib fields.
+# Commit 2c70aea had to move `precompileModules` out of `[leanOptions]` on
+# height-14; keep an allowlist so that class of mistake fails CI immediately.
+ALLOWED_LEAN_OPTIONS: frozenset[str] = frozenset({"warningAsError", "autoImplicit"})
 
 
 def load_package_config(path: Path = PACKAGES_CONFIG_PATH) -> dict[str, Any]:
@@ -270,6 +274,45 @@ def discover_packages(
     return dict(sorted(packages.items()))
 
 
+def check_lean_option_keys(
+    repo_root: Path = REPO_ROOT,
+    packages: dict[str, LeanPackage] | None = None,
+    *,
+    allowed: frozenset[str] = ALLOWED_LEAN_OPTIONS,
+) -> list[str]:
+    """Reject Lake Package/LeanLib fields misplaced under ``[leanOptions]``.
+
+    ``precompileModules``, ``srcDir``, and similar keys belong at package or
+    ``[[lean_lib]]`` level. Under ``[leanOptions]`` Lake treats them as Lean
+    ``-D`` flags, so the intended setting is silently ignored (see fix-up
+    commit ``2c70aea`` for height-14).
+    """
+    pkgs = packages if packages is not None else discover_packages(repo_root)
+    errors: list[str] = []
+    for pkg_rel in sorted(pkgs):
+        lakefile = repo_root / pkg_rel / "lakefile.toml"
+        try:
+            data = tomllib.loads(lakefile.read_text(encoding="utf-8"))
+        except tomllib.TOMLDecodeError:
+            continue
+        lean_opts = data.get("leanOptions", {})
+        if not isinstance(lean_opts, dict):
+            errors.append(
+                f"{pkg_rel}/lakefile.toml: `[leanOptions]` must be a table of "
+                f"Lean `-D` options (allowed: {', '.join(sorted(allowed))})"
+            )
+            continue
+        allowed_list = ", ".join(sorted(allowed))
+        errors.extend(
+            f"{pkg_rel}/lakefile.toml: `{key}` is not a Lean option; "
+            "move it out of `[leanOptions]` to the package root or "
+            f"`[[lean_lib]]` (allowed leanOptions: {allowed_list})"
+            for key in sorted(lean_opts)
+            if key not in allowed
+        )
+    return errors
+
+
 def _affects_lean_build(rel_path: str) -> bool:
     name = posixpath.basename(rel_path)
     if name in NON_LEAN_FILENAMES or name.startswith("LICENSE-"):
@@ -337,31 +380,71 @@ def affected_packages(
     return sorted(selected)
 
 
-def git_changed_files(repo_root: Path, base: str, head: str) -> list[str]:
-    """Return paths changed between ``base`` and ``head``."""
-    if not base or base == ZERO_SHA:
-        parent_check = subprocess.run(
-            ["git", "rev-parse", "--verify", f"{head}~1"],
+def _git_rev_exists(repo_root: Path, rev: str) -> bool:
+    res = subprocess.run(
+        ["git", "rev-parse", "--verify", f"{rev}^{{object}}"],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return res.returncode == 0
+
+
+def _git_fetch_revs(repo_root: Path, *revs: str) -> None:
+    """Best-effort fetch of commit SHAs that force-pushes may have dropped from tips."""
+    missing = [
+        rev
+        for rev in revs
+        if rev and rev != ZERO_SHA and not _git_rev_exists(repo_root, rev)
+    ]
+    if not missing:
+        return
+    # Prefer a full fetch so merge-base / three-dot diffs still work when the
+    # recovered commit shares history with HEAD. Fall back to a shallow fetch.
+    for args in (
+        ["git", "fetch", "--no-tags", "origin", *missing],
+        ["git", "fetch", "--no-tags", "--depth=1", "origin", *missing],
+    ):
+        subprocess.run(
+            args,
             cwd=repo_root,
             capture_output=True,
             text=True,
             check=False,
         )
-        if parent_check.returncode == 0:
-            cmd = ["git", "diff", "--name-only", f"{head}~1", head]
-        else:
-            cmd = [
-                "git",
-                "diff-tree",
-                "--no-commit-id",
-                "--name-only",
-                "-r",
-                head,
-            ]
-    else:
-        cmd = ["git", "diff", "--name-only", f"{base}...{head}"]
+        if all(_git_rev_exists(repo_root, rev) for rev in missing):
+            return
+
+
+def _git_diff_name_only(repo_root: Path, *args: str) -> list[str] | None:
+    res = subprocess.run(
+        ["git", "diff", "--name-only", *args],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if res.returncode == 0:
+        return res.stdout.splitlines()
+    return None
+
+
+def git_changed_files(repo_root: Path, base: str, head: str) -> list[str]:
+    """Return paths changed between ``base`` and ``head``.
+
+    Push events set ``base`` to ``github.event.before``. After a force-push that
+    SHA can be absent from the fetched branch tips, and a naive ``git diff``
+    exits 128 and aborts Lean package detection. Recover by fetching the
+    missing SHAs, then fall back to ``head~1`` when the old tip is gone.
+    """
+    if not base or base == ZERO_SHA:
+        if _git_rev_exists(repo_root, f"{head}~1"):
+            files = _git_diff_name_only(repo_root, f"{head}~1", head)
+            if files is not None:
+                return files
         res = subprocess.run(
-            cmd,
+            ["git", "diff-tree", "--no-commit-id", "--name-only", "-r", head],
             cwd=repo_root,
             capture_output=True,
             text=True,
@@ -369,10 +452,37 @@ def git_changed_files(repo_root: Path, base: str, head: str) -> list[str]:
         )
         if res.returncode == 0:
             return res.stdout.splitlines()
-        cmd = ["git", "diff", "--name-only", base, head]
+        msg = f"unable to list changes for head `{head}`"
+        raise RuntimeError(msg)
 
-    out = subprocess.check_output(cmd, cwd=repo_root, text=True)
-    return out.splitlines()
+    files = _git_diff_name_only(repo_root, f"{base}...{head}")
+    if files is not None:
+        return files
+    files = _git_diff_name_only(repo_root, base, head)
+    if files is not None:
+        return files
+
+    _git_fetch_revs(repo_root, base, head)
+    files = _git_diff_name_only(repo_root, f"{base}...{head}")
+    if files is not None:
+        return files
+    files = _git_diff_name_only(repo_root, base, head)
+    if files is not None:
+        return files
+
+    if _git_rev_exists(repo_root, f"{head}~1"):
+        print(
+            f"warning: git base `{base}` is unavailable after fetch; "
+            f"falling back to `{head}~1`..`{head}`",
+            file=sys.stderr,
+            flush=True,
+        )
+        files = _git_diff_name_only(repo_root, f"{head}~1", head)
+        if files is not None:
+            return files
+
+    msg = f"unable to diff base `{base}` against head `{head}`"
+    raise RuntimeError(msg)
 
 
 def build_matrix(

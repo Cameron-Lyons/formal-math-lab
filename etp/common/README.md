@@ -1,6 +1,6 @@
-# Shared order-10 magma SAT/LRAT infrastructure
+# Shared order-10 magma SAT and LRAT library
 
-Shared Lean 4 library used by [Equation 670 at order 10](../e670-order-10/) and [Equation 677 at orders 9 and 10](../e677-e255-order-9/) so the two heavy SAT proofs do not depend on one another.
+[Equation 670 at order 10](../e670-order-10/) and [Equation 677 at orders 9 and 10](../e677-e255-order-9/) share this Lean 4 library so the two heavy SAT proofs do not depend on one another.
 
 | Module | Contents |
 | --- | --- |

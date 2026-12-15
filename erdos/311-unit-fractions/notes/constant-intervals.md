@@ -1,6 +1,6 @@
 # Long intervals with the same attainable sums near 1
 
-Although $\delta(n)$ shrinks overall as more unit fractions become available, it does not shrink smoothly: it stays completely flat across surprisingly long runs of consecutive integers, even inside short intervals $[Y, Y + Y^\eta]$.
+Although $\delta(n)$ decreases as more unit fractions become available, it stays flat across long runs of consecutive integers, even inside short intervals $[Y, Y + Y^\eta]$.
 
 Let $J_n = E_n \cap [3/4, 5/4]$ be the set of sums in $[3/4, 5/4]$ of distinct reciprocals with denominators at most $n$, and let $\delta(n)$ be the least nonzero distance from $1$ to $J_n$. (For $n \ge 4$ this agrees with the global minimum over all of $E_n$, since $1 + 1/n \in J_n$.)
 
@@ -8,7 +8,7 @@ Let $J_n = E_n \cap [3/4, 5/4]$ be the set of sums in $[3/4, 5/4]$ of distinct r
 $$
 \gg_\eta \frac{\log Y}{\log\log\log Y}
 $$
-on which $J_n$—and hence $\delta(n)$—is constant.
+on which $J_n$, and hence $\delta(n)$, is constant.
 
 ---
 
@@ -20,20 +20,20 @@ n = j p^a, \qquad p \text{ prime}, \quad a \ge 1, \quad j \le T := C \log Y \, (
 $$
 where $C$ is an absolute constant.
 
-**How do we forbid this factorization for $H$ consecutive integers at once?** Suppose an integer $n \in (Y, 2Y]$ has a divisor $d$ satisfying three properties:
+To forbid this factorization for $H$ consecutive integers at once, suppose an integer $n \in (Y, 2Y]$ has a divisor $d$ satisfying three properties:
 1. $d > T$,
 2. $d$ is small compared to $Y$ (polynomial in $\log Y$, so $Td < Y$), and
 3. $\gcd(d, n/d) = 1$ (so $d$ and its complementary factor share no primes).
 
 Then $n = j p^a$ with $j \le T$ is **impossible**:
 * If $p \nmid d$, then $d$ must divide $j$, contradicting $d > T$.
-* If $p \mid d$, then $\gcd(d, n/d) = 1$ forces the *entire* $p$-part $p^a$ of $n$ to divide $d$, so $p^a \le d$ and therefore $n = j p^a \le T d < Y$, contradicting $n > Y$!
+* If $p \mid d$, then $\gcd(d, n/d) = 1$ forces the *entire* $p$-part $p^a$ of $n$ to divide $d$, so $p^a \le d$ and therefore $n = j p^a \le T d < Y$, contradicting $n > Y$.
 
-To create $H$ consecutive integers $Z + (A+1), \ldots, Z + (A+H)$ with this property simultaneously, we simply pick $A > T$, let $L = \operatorname{lcm}(A+1, \ldots, A+H)$, and choose $Z$ to be a multiple of $L^2$ near $Y$. Then for every $d = A + i$, $d^2 \mid Z$ guarantees
+To create $H$ consecutive integers $Z + (A+1), \ldots, Z + (A+H)$ with this property simultaneously, pick $A > T$, let $L = \operatorname{lcm}(A+1, \ldots, A+H)$, and choose $Z$ to be a multiple of $L^2$ near $Y$. Then for every $d = A + i$, $d^2 \mid Z$ guarantees
 $$
-\frac{Z + d}{d} = \frac{Z}{d} + 1 \equiv 1 \pmod d \implies \gcd\!\left(d, \frac{Z+d}{d}\right) = 1!
+\frac{Z + d}{d} = \frac{Z}{d} + 1 \equiv 1 \pmod d \implies \gcd\!\left(d, \frac{Z+d}{d}\right) = 1.
 $$
-All that remains is to make $H$ as large as possible while keeping $L^2 \le Y^{\eta/2}$ so that the block fits comfortably inside $[Y, Y + Y^\eta]$.
+It remains to make $H$ as large as possible while keeping $L^2 \le Y^{\eta/2}$ so that the block fits inside $[Y, Y + Y^\eta]$.
 
 ---
 
@@ -110,4 +110,4 @@ $$
 \ge \frac{cH}{2}
 \gg_{\eta, c} \frac{\log Y}{\log\log\log Y}.
 $$
-This rules out any linear approximation $-\log \delta(n) = cn + b + o(\log n / \log\log\log n)$ of positive slope. Erdős and Graham's conjectured limit $-\log \delta(n)/n \to c$ allows an error of $o(n)$, which easily accommodates these constant stretches. [Erdős Problem #311](https://www.erdosproblems.com/311)
+This rules out any linear approximation $-\log \delta(n) = cn + b + o(\log n / \log\log\log n)$ of positive slope. Erdős and Graham's conjectured limit $-\log \delta(n)/n \to c$ allows an error of $o(n)$, which accommodates these constant stretches ([Erdős Problem #311](https://www.erdosproblems.com/311)).

@@ -1,6 +1,6 @@
 # Manabe's subtraction games $\{3, 8, 11k + 1\}$ and $\{3, 8, 11k + 7\}$
 
-Pure Lean 4 kernel proofs of Manabe's positive-preperiod predictions (`arXiv:2609.05358v2`, Example 1) for both infinite residue classes modulo 11:
+This package gives pure Lean 4 kernel proofs of Manabe's positive-preperiod predictions (`arXiv:2609.05358v2`, Example 1) for both infinite residue classes modulo 11:
 
 | Family | Main theorem(s) | Result | Write-up |
 | --- | --- | --- | --- |

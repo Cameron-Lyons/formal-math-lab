@@ -1,6 +1,6 @@
 # A lower bound on the error along a subsequence
 
-Can $\delta(N)$ stay near its theoretical floor $1/\operatorname{lcm}(1, \ldots, N) = e^{-(1+o(1))N}$ for all large $N$? No—even without assuming that $-\log \delta(N)/N$ converges to a limit, we can force its **lower limit** $\sigma = \liminf_{N \to \infty} (-\log \delta(N))/N$ strictly below $0.813$, meaning $\delta(N) > e^{-0.813 N}$ infinitely often.
+Even without assuming that $-\log \delta(N)/N$ converges to a limit, its **lower limit** $\sigma = \liminf_{N \to \infty} (-\log \delta(N))/N$ lies strictly below $0.813$, meaning $\delta(N) > e^{-0.813 N}$ infinitely often.
 
 ## Main theorem
 
@@ -14,19 +14,19 @@ $$
 $$
 In particular, $\delta(N) > e^{-0.813 N}$ for infinitely many $N$.
 
-This argument extends Will Sawin's two-error bound of $\sigma \le 5/6 \approx 0.8333$ by comparing **three** consecutive record errors simultaneously. (Sawin's sharper bound of about $0.69$ assumes that the limiting rate exists.) [Sawin's discussion](https://www.erdosproblems.com/forum/thread/311)
+This argument extends Will Sawin's two-error bound of $\sigma \le 5/6 \approx 0.8333$ by comparing **three** consecutive record errors simultaneously. (Sawin's sharper bound of about $0.69$ assumes that the limiting rate exists; see [Sawin's discussion](https://www.erdosproblems.com/forum/thread/311).)
 
 ---
 
 ## Proof strategy and basic tool
 
-**The big idea.** Pick a sequence of "record" indices $n_1 < n_2 < \cdots$ where each new error drops by more than a factor of $4$ below the previous one. Clearing denominators at cutoff $X = n_j$ by $L = \operatorname{lcm}(1, \ldots, X)$ converts the last three record errors into three integers $(x, y, z)$ with $|x| > 4|y| > 16|z| > 0$.
+Pick a sequence of record indices $n_1 < n_2 < \cdots$ where each new error drops by more than a factor of $4$ below the previous one. Clearing denominators at cutoff $X = n_j$ by $L = \operatorname{lcm}(1, \ldots, X)$ converts the last three record errors into three integers $(x, y, z)$ with $|x| > 4|y| > 16|z| > 0$.
 
 Now form a list of distinct integer linear combinations of $x, y, z$ and take the product $V$ of all their pairwise differences:
-* **Upper bound:** Because $|x|, |y|, |z|$ are tiny compared to $L$ (thanks to $\sigma$), $V$ is much smaller than $L^{\text{degree}}$.
-* **Lower bound:** Modulo any large prime $p \in (X/3, X]$, each of $x, y, z$ can take only a handful of residue values (coming from multiples of $p$ up to $X$), which forces many collisions among our linear combinations and supplies high powers of $p$ dividing $V$.
+* **Upper bound.** Because $|x|, |y|, |z|$ are small compared to $L$ (from $\sigma$), $V$ is much smaller than $L^{\text{degree}}$.
+* **Lower bound.** Modulo any large prime $p \in (X/3, X]$, each of $x, y, z$ can take only a handful of residue values (coming from multiples of $p$ up to $X$), which forces collisions among our linear combinations and supplies high powers of $p$ dividing $V$.
 
-The ratio $r = \limsup n_{j+1}/n_j$ controls the trade-off between two records and three records: a large $r$ weakens the two-record bound $\sigma \le 5/(2r + 4)$, while a small $r$ packs three records close together and tightens the three-record bound. Balancing the two curves gives the stated constant.
+The ratio $r = \limsup n_{j+1}/n_j$ controls the trade-off between two records and three records. A large $r$ weakens the two-record bound $\sigma \le 5/(2r + 4)$, while a small $r$ packs three records close together and tightens the three-record bound. Balancing the two curves gives the stated constant.
 
 **Counting rule.** If two distinct integers agree modulo a prime $p$, their difference is a nonzero multiple of $p$. Therefore, if $m$ unordered pairs in a list of distinct integers agree modulo $p$, then $p^m$ divides the product of all pairwise differences of the list.
 
@@ -44,7 +44,7 @@ For each $j$, fix a signed error $u_j = \sum_{a \in A_j} 1/a - 1$ (with $A_j \su
 $$
 H_j \ge (\sigma - o(1)) n_{j+1}.
 $$
-We may assume $\sigma > 4/5$ (otherwise the theorem holds trivially). Fix a large index $j$ and put
+We may assume $\sigma > 4/5$ (otherwise the theorem holds). Fix a large index $j$ and put
 $$
 X = n_j, \qquad U = n_{j-1}, \qquad L = \operatorname{lcm}(1, \ldots, X).
 $$
@@ -56,7 +56,7 @@ are nonzero integers satisfying $|x| > 4|y|$ and $|y| > 4|z| > 0$. Throughout, w
 
 ---
 
-## Step 1: Count with two errors
+## Step 1. Count with two errors
 
 Consider any prime $p$ in the top dyadic range $X/2 < p \le X$. The *only* positive multiple of $p$ up to $X$ is $p$ itself, so each of $y$ and $z$ reduces modulo $p$ to either $0$ (if $p$ is omitted) or $L/p$ (if $p$ is included).
 
@@ -70,7 +70,7 @@ H_j + 2 H_{j-1} \le \left(\frac{5}{2} + o(1)\right) X.
 $$
 Substituting $H_{j-1} \ge (\sigma - o(1)) X$ and $H_j \ge (\sigma - o(1)) n_{j+1}$ shows that the ratio $n_{j+1}/n_j$ stays bounded, so $r := \limsup_{j \to \infty} n_{j+1}/n_j$ is finite and satisfies
 $$
-\sigma (r + 2) \le \frac{5}{2}, \qquad \text{i.e.,} \qquad \sigma \le \frac{5}{2r + 4}.
+\sigma (r + 2) \le \frac{5}{2}, \qquad \text{or} \qquad \sigma \le \frac{5}{2r + 4}.
 $$
 Since $n_{j+1} > n_j$ and $\sigma > 4/5$, this forces
 $$
@@ -79,9 +79,9 @@ $$
 
 ---
 
-## Step 2: Count with three errors
+## Step 2. Count with three errors
 
-Now bring in the third record $x$ and form the six integers
+Now include the third record $x$ and form the six integers
 $$
 x, \quad y, \quad z, \quad x + y, \quad x + z, \quad y + z.
 $$
@@ -102,19 +102,19 @@ $$
 
 We inspect primes in two ranges below $X$:
 
-* **Top range ($X/2 < p \le X$):** Divide the residues of $x, y, z$ modulo $p$ by the unit $L/p$ to obtain labels $(a, b, c) \in \{0, 1\}^3$. We claim at least **$6$ pairs** among the six sums $(a, b, c, a+b, a+c, b+c)$ coincide modulo $p$:
+* **Top range ($X/2 < p \le X$).** Divide the residues of $x, y, z$ modulo $p$ by the unit $L/p$ to obtain labels $(a, b, c) \in \{0, 1\}^3$. At least **$6$ pairs** among the six sums $(a, b, c, a+b, a+c, b+c)$ coincide modulo $p$:
   * *Zero $1$s* $(0, 0, 0)$: all six sums equal $0$, giving $\binom{6}{2} = 15$ equal pairs.
-  * *One $1$* (e.g., $(1, 0, 0)$): the six sums are $(1, 0, 0, 1, 1, 0)$—three $1$s and three $0$s, giving $\binom{3}{2} + \binom{3}{2} = 6$ equal pairs.
-  * *Two $1$s* (e.g., $(1, 1, 0)$): the six sums are $(1, 1, 0, 2, 1, 1)$—four of them equal $1$, giving at least $\binom{4}{2} = 6$ equal pairs.
-  * *Three $1$s* $(1, 1, 1)$: the six sums are $(1, 1, 1, 2, 2, 2)$—three $1$s and three $2$s, giving $\binom{3}{2} + \binom{3}{2} = 6$ equal pairs.
+  * *One $1$* (for example, $(1, 0, 0)$): the six sums are $(1, 0, 0, 1, 1, 0)$, three $1$s and three $0$s, giving $\binom{3}{2} + \binom{3}{2} = 6$ equal pairs.
+  * *Two $1$s* (for example, $(1, 1, 0)$): the six sums are $(1, 1, 0, 2, 1, 1)$, four of which equal $1$, giving at least $\binom{4}{2} = 6$ equal pairs.
+  * *Three $1$s* $(1, 1, 1)$: the six sums are $(1, 1, 1, 2, 2, 2)$, three $1$s and three $2$s, giving $\binom{3}{2} + \binom{3}{2} = 6$ equal pairs.
 
-* **Middle range ($X/3 < p \le X/2$):** Now the available multiples of $p$ up to $X$ are $p$ and $2p$. Dividing residues modulo $p$ by the unit $L/(2p)$ turns $L/p \mapsto 2$ and $L/(2p) \mapsto 1$, giving labels $(a, b, c) \in \{0, 1, 2, 3\}^3$.
+* **Middle range ($X/3 < p \le X/2$).** Now the available multiples of $p$ up to $X$ are $p$ and $2p$. Dividing residues modulo $p$ by the unit $L/(2p)$ turns $L/p \mapsto 2$ and $L/(2p) \mapsto 1$, giving labels $(a, b, c) \in \{0, 1, 2, 3\}^3$.
   * If some label is $0$ (say $a = 0$), then adding $a$ leaves the other two labels unchanged ($b = a + b$ and $c = a + c$), giving at least **$2$ equal pairs**.
   * If two labels are equal (say $a = b$), then they remain equal after adding the third ($a = b$ and $a + c = b + c$), again giving at least **$2$ equal pairs**.
   * Otherwise all three labels are nonzero and distinct, so they must be $\{1, 2, 3\}$ in some order, and $1 + 2 = 3$ still gives at least **$1$ equal pair**.
-  * **Bonus on the subrange $U/2 < p \le X/2$:** Because the two older records $x, y$ only use denominators up to $U = n_{j-1} < 2p$, the multiple $2p$ is *unavailable* to them! Thus their labels lie in $\{0, 2\}$—which guarantees either a $0$ or a repetition $(2, 2)$, lifting the collision count from $1$ to **$2$ equal pairs**!
+  * **Bonus on the subrange $U/2 < p \le X/2$.** Because the two older records $x, y$ only use denominators up to $U = n_{j-1} < 2p$, the multiple $2p$ is unavailable to them. Thus their labels lie in $\{0, 2\}$, which guarantees either a $0$ or a repetition $(2, 2)$, raising the collision count from $1$ to **$2$ equal pairs**.
 
-Because $U/X = n_{j-1}/n_j \ge 1/r - o(1) \ge 8/9 - o(1)$, we eventually have $U/2 > X/3$, so the subrange $(U/2, X/2]$ sits cleanly inside $(X/3, X/2]$. Summing the collision weights over $(X/2, X]$ (weight $6$, length $X/2$), $(X/3, X/2]$ (base weight $1$, length $X/6$), and the bonus on $(U/2, X/2]$ (extra weight $1$, length $(X - U)/2$), the counting rule and prime number theorem yield
+Because $U/X = n_{j-1}/n_j \ge 1/r - o(1) \ge 8/9 - o(1)$, we eventually have $U/2 > X/3$, so the subrange $(U/2, X/2]$ sits inside $(X/3, X/2]$. Summing the collision weights over $(X/2, X]$ (weight $6$, length $X/2$), $(X/3, X/2]$ (base weight $1$, length $X/6$), and the bonus on $(U/2, X/2]$ (extra weight $1$, length $(X - U)/2$), the counting rule and prime number theorem yield
 $$
 \log V \ge 6\!\left(\frac{X}{2}\right) + \frac{X}{6} + \frac{X - U}{2} + o(X)
 = \frac{11}{3} X - \frac{U}{2} + o(X).
@@ -127,7 +127,7 @@ $$
 
 ---
 
-## Step 3: Read off the constant
+## Step 3. Read off the constant
 
 Pass to a subsequence of indices $j$ along which $n_{j+1}/X = n_{j+1}/n_j \to r$. Substituting the three lower bounds
 $$
@@ -152,7 +152,7 @@ $$
 
 On the interval $r \in [1, 9/8]$:
 * $\frac{5}{2r + 4}$ is strictly **decreasing**.
-* $\frac{68r + 3}{12r^2 + 24r + 54}$ is strictly **increasing**: the numerator of its derivative is $24(150 - 3r - 34r^2)$, which stays strictly positive on $[1, 9/8]$.
+* $\frac{68r + 3}{12r^2 + 24r + 54}$ is strictly **increasing**, because the numerator of its derivative is $24(150 - 3r - 34r^2)$, which stays strictly positive on $[1, 9/8]$.
 
 Therefore the minimum of the two curves attains its maximum where they intersect:
 $$

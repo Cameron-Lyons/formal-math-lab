@@ -1,6 +1,6 @@
-# Longest Snakes on a $13 \times n$ Grid
+# Longest snakes on a $13 \times n$ grid
 
-On a rectangular grid of 13 rows and $n$ columns, a **snake** (in graph theory, an **induced path**) is a chain of distinct grid squares where consecutive squares share a horizontal or vertical edge, and **no two non-consecutive squares touch orthogonally** (touching diagonally at a corner is allowed, but sharing an edge is forbidden). For example, a C-shaped path leaves an empty "buffer" row between parallel segments so the snake never touches itself:
+On a rectangular grid of 13 rows and $n$ columns, a snake (in graph theory, an induced path) is a chain of distinct grid squares where consecutive squares share a horizontal or vertical edge and no two non-consecutive squares touch orthogonally (diagonal corner touches are allowed, but sharing an edge is forbidden). For example, a C-shaped path leaves an empty buffer row between parallel segments so the snake never touches itself:
 
 ```text
 # # #   <- valid 7-square snake (non-consecutive squares never share an edge)
@@ -10,7 +10,7 @@ On a rectangular grid of 13 rows and $n$ columns, a **snake** (in graph theory, 
 
 Let $L(n)$ be the maximum number of squares in a snake on a $13 \times n$ board.
 
-For widths $n = 1$ through $6$, the exact maxima are **13, 20, 28, 36, 43, 51**. For **every width $n \ge 7$**,
+For widths $n = 1$ through $6$, the exact maxima are 13, 20, 28, 36, 43, and 51. For every width $n \ge 7$,
 
 $$
 L(n) =
@@ -20,7 +20,7 @@ L(n) =
 \end{cases}
 $$
 
-In particular, adding 6 columns adds **exactly 48 squares** ($L(n + 6) = L(n) + 48$) for every $n \ge 7$ — packing $\frac{48}{13 \times 6} = \frac{8}{13} \approx 61.5\%$ of the grid in the limit.
+In particular, adding 6 columns adds 48 squares ($L(n + 6) = L(n) + 48$) for every $n \ge 7$, giving asymptotic density $\frac{48}{13 \times 6} = \frac{8}{13} \approx 61.5\%$.
 
 | | |
 | --- | --- |
@@ -32,58 +32,58 @@ In particular, adding 6 columns adds **exactly 48 squares** ($L(n + 6) = L(n) + 
 
 ---
 
-## Proof: Why one finite computation locks down every width
+## Proof: why one finite computation determines every width
 
-### The big idea
+### Overview
 
-Why does adding 6 columns eventually add a fixed 48 squares, no matter how wide the board becomes? Because the board has a **fixed height of 13 rows**. If you slice a snake vertically between columns $n$ and $n + 1$, only 13 squares sit on the cut — so there are only finitely many ways the left half of a partial snake can look at that boundary.
+Adding 6 columns eventually adds a fixed 48 squares because the board has fixed height 13. Slicing a snake vertically between columns $n$ and $n + 1$ crosses 13 squares, so there are finitely many boundary configurations for the left half of a partial snake.
 
-Once we compute the best possible score for every boundary state column by column, if we ever reach two widths (here **53** and **59**) where *every* reachable boundary state has improved by the **exact same constant** (+48 squares), that constant shift propagates automatically to every wider board forever.
+Once we compute the best score for every boundary state column by column, reaching two widths (here 53 and 59) where every reachable boundary state improves by the same constant (+48 squares) propagates that constant shift to every wider board.
 
 ### Frontier dynamic programming
 
 Scan the $13 \times n$ board from left to right, one column at a time. Because later columns can bridge separate pieces together, the left prefix of a snake may temporarily consist of several disconnected path segments.
 
-At the rightmost column scanned so far, record the prefix's **boundary** (frontier state):
+At the rightmost column scanned so far, record the prefix's boundary (frontier state):
 
-1. **Occupancy:** which of the 13 squares in the last column are occupied,
-2. **Degree saturation:** which occupied boundary squares already have **two** occupied neighbors (and therefore cannot accept another neighbor without branching), and
-3. **Connectivity:** which occupied boundary squares belong to the same connected component through the columns already scanned.
+1. **Occupancy.** Which of the 13 squares in the last column are occupied.
+2. **Degree saturation.** Which occupied boundary squares already have two occupied neighbors (and therefore cannot accept another neighbor without branching).
+3. **Connectivity.** Which occupied boundary squares belong to the same connected component through the columns already scanned.
 
-**Key invariance property:** *Two partial snakes with the same boundary allow the exact same set of legal endings.*
+**Invariance property.** Two partial snakes with the same boundary allow the same set of legal endings.
 
-Indeed, whenever a new square is filled in the next column, it automatically gains an edge to every already-occupied orthogonal neighbor:
+Whenever a new square is filled in the next column, it gains an edge to every already-occupied orthogonal neighbor:
 
-- The **degree** data tell us whether adding that square would push any square to degree 3 (illegal branch).
-- The **connectivity** data tell us whether it would touch the same component twice (illegal loop/cycle).
-- If a component disappears behind the boundary (having no occupied square in the new column), it can never connect to anything later; we keep such a prefix **only** if that component is the entire snake, in which case every remaining square to the right must stay empty.
+- The degree data determine whether adding that square would push any square to degree 3 (illegal branch).
+- The connectivity data determine whether it would touch the same component twice (illegal cycle).
+- If a component disappears behind the boundary (having no occupied square in the new column), it can never connect to anything later. We keep such a prefix only if that component is the entire snake, in which case every remaining square to the right must stay empty.
 - Because any nonempty snake can be shifted horizontally to touch column 1 without changing its length, we may restrict to snakes meeting the first column.
 
 ### The exact period identity at widths 53 and 59
 
-For each boundary state $s$, track $V(n)[s]$: the maximum number of squares in any legal width-$n$ prefix ending in boundary $s$ (or unreachable). Appending one more column updates the vector of scores by a fixed max-plus rule, maximizing over legal transitions and adding the number of new occupied squares.
+For each boundary state $s$, track $V(n)[s]$, the maximum number of squares in any legal width-$n$ prefix ending in boundary $s$ (or unreachable). Appending one more column updates the vector of scores by a fixed max-plus rule, maximizing over legal transitions and adding the number of new occupied squares.
 
-The primary C++ verifier ([frontier.cpp](frontier.cpp)) runs this dynamic program and discovers two finite facts:
+The primary C++ verifier ([frontier.cpp](frontier.cpp)) runs this dynamic program and establishes two finite facts:
 
-1. **Direct base check:** The formula for $L(n)$ holds at every width $n = 1, 2, \dots, 59$.
-2. **Uniform shift:** Widths **53** and **59** have the **exact same set of reachable boundary states**, and for **every** reachable boundary state, the best prefix at width 59 has **exactly 48 more squares** than at width 53. (The program compares all **514,021** boundary-state entries, including unreachable ones.)
+1. **Direct base check.** The formula for $L(n)$ holds at every width $n = 1, 2, \dots, 59$.
+2. **Uniform shift.** Widths 53 and 59 have the same set of reachable boundary states, and for every reachable boundary state, the best prefix at width 59 has 48 more squares than at width 53. The program compares all 514,021 boundary-state entries, including unreachable ones.
 
-Now attach *any* $k \ge 0$ additional columns to the right of both boards. For each boundary state $s$, the exact same legal endings are available on both the width-53 and width-59 boards, and any ending adds the exact same number of squares to both — so the best totals through boundary $s$ still differ by 48. Taking the maximum over all valid accepting boundaries yields
+Now attach any $k \ge 0$ additional columns to the right of both boards. For each boundary state $s$, the same legal endings are available on both the width-53 and width-59 boards, and any ending adds the same number of squares to both, so the best totals through boundary $s$ still differ by 48. Taking the maximum over all valid accepting boundaries yields
 
 $$
 L(59 + k) = L(53 + k) + 48 \qquad \text{for every } k \ge 0.
 $$
 
-Combined with the direct check for widths 1 through 59 (which already seeds all six residue classes modulo 6 at widths 53–58), this proves the formula for **every positive width $n$**.
+Combined with the direct check for widths 1 through 59 (which covers all six residue classes modulo 6 at widths 53 to 58), this proves the formula for every positive width $n$.
 
 ## Constructing an optimal snake
 
 To witness the lower bound constructively for every width $n \ge 1$, [construct_snake.py](construct_snake.py) provides:
 
-- **Individual optimal snakes** for widths 1 through 14, and
-- **A modular tiling for all widths $n \ge 15$:** six pairs of fixed left/right end caps (one pair per residue class modulo 6, with combined widths **15 through 20**), plus a single repeatable **6-column middle block**. Inserting as many copies of the 6-column block as needed between the ends adds **48 squares** per copy and restores the exact same boundary state.
+- **Individual optimal snakes** for widths 1 through 14.
+- **A modular tiling for all widths $n \ge 15$.** Six pairs of fixed left and right end caps (one pair per residue class modulo 6, with combined widths 15 through 20) and a single repeatable 6-column middle block. Inserting copies of the 6-column block between the ends adds 48 squares per copy and restores the same boundary state.
 
-The Python script directly verifies the six base snakes and the repeatable boundary directly from raw grid adjacency (no reliance on the C++ code).
+The Python script verifies the six base snakes and the repeatable boundary directly from raw grid adjacency without relying on the C++ code.
 
 ---
 

@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from scripts.ci.packages import REPO_ROOT
+from scripts.ci.packages import REPO_ROOT, check_lean_option_keys
 
 FAST_VERIFIERS: tuple[tuple[tuple[str, ...], str], ...] = (
     ((sys.executable, "-m", "evidence.verify.replay"), "combinatorics/three-stacks"),
@@ -40,6 +40,16 @@ def discover_test_files(repo_root: Path = REPO_ROOT) -> list[Path]:
 
 def main() -> int:
     """Run every discovered unittest suite and fast deterministic verifier."""
+    lakefile_errors = check_lean_option_keys(REPO_ROOT)
+    if lakefile_errors:
+        for err in lakefile_errors:
+            print(f"ERROR: {err}", file=sys.stderr)
+        print(
+            f"\nLake leanOptions check failed with {len(lakefile_errors)} error(s).",
+            file=sys.stderr,
+        )
+        return 1
+
     test_files = discover_test_files(REPO_ROOT)
     for rel_test in test_files:
         if rel_test.parts[:2] == ("scripts", "ci"):

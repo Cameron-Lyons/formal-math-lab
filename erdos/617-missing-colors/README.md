@@ -1,13 +1,13 @@
 # Erdős Problem #617: missing colors in cliques
 
-Color every edge of the complete graph $K_{r^2 + 1}$ (a graph on $r^2 + 1$ vertices where every pair of vertices is joined) with $r$ colors, where $r \ge 3$. **Erdős Problem #617**—posed by Erdős and Gyárfás (1999)—asks whether there must always exist $r + 1$ vertices whose **induced edges** (all edges with both endpoints inside those $r + 1$ vertices) **omit at least one color**.
+Color every edge of the complete graph $K_{r^2 + 1}$ with $r$ colors, where $r \ge 3$. Erdős Problem #617, posed by Erdős and Gyárfás (1999), asks whether there must exist $r + 1$ vertices whose induced edges omit at least one color.
 
-The general conjecture remains **open** for $r \ge 11$. This Lean 4 library settles all small cases up through $r = 10$, proves the conjecture for *every* $r \ge 3$ under several clique, degree, or line-graph assumptions, and tightly constrains any hypothetical counterexample:
+The general conjecture remains open for $r \ge 11$. This Lean 4 library settles all cases through $r = 10$, proves the conjecture for every $r \ge 3$ under several clique, degree, or line-graph assumptions, and restricts any hypothetical counterexample:
 
-* **Proved unconditionally in Lean 4:** the conjecture holds for every **$3 \le r \le 10$** (`missing_of_at_most_ten_colors`), extending prior results for $r = 3, 4$ (Erdős–Gyárfás) and $r = 5$ (prior formal verification).
-* **Proved for all $r \ge 3$ under structural hypotheses:** holds whenever one color contains $r - 2$ vertex-disjoint copies of $K_r$, or $r - q$ vertex-disjoint copies of $K_r$ with $1000(2q + 1)^2 < r$, or has small degree excess, or contains a spanning line graph of a low-multiplicity multigraph.
-* **Obstructions on any counterexample:** forces $r \ge 11$ and extracts a minimal obstruction of order $tr + 1$ inside a narrow parameter window.
-* **Still open:** unrestricted $r \ge 11$.
+* **Proved unconditionally in Lean 4.** The conjecture holds for every $3 \le r \le 10$ (`missing_of_at_most_ten_colors`), extending prior results for $r = 3, 4$ (Erdős-Gyárfás) and $r = 5$ (prior formal verification).
+* **Proved for all $r \ge 3$ under structural hypotheses.** It holds whenever one color contains $r - 2$ vertex-disjoint copies of $K_r$, or $r - q$ vertex-disjoint copies of $K_r$ with $1000(2q + 1)^2 < r$, or has small degree excess, or contains a spanning line graph of a low-multiplicity multigraph.
+* **Obstructions on any counterexample.** Any counterexample has $r \ge 11$ and yields a minimal obstruction of order $tr + 1$ inside a bounded parameter range.
+* **Still open.** Unrestricted $r \ge 11$.
 
 ## At a glance
 
@@ -16,14 +16,14 @@ The general conjecture remains **open** for $r \ge 11$. This Lean 4 library sett
 | Problem | Erdős Problem #617 (`erdosproblems.com/617`), Erdős-Gyárfás balanced coloring on $K_{r^2+1}$, `FormalConjectures/ErdosProblems/617.lean` |
 | Status | Proved for $3 \le r \le 10$ and several structural families; $r \ge 11$ is still open. |
 | Main theorems | `Erdos617.missing_of_at_most_ten_colors`, `Erdos617.missing_of_all_but_two_parallel_rows`, `Erdos617.missing_of_almost_parallel_full_cliques`, `Erdos617.missing_of_degree_excess`, `Erdos617.counterexample_rank_window` |
-| Verification | `lake exe cache get && lake build` (Lean 4.36.0 + mathlib) |
+| Verification | `lake exe cache get && lake build` (Lean 4.36.0 and mathlib) |
 | Prior art | Erdős and Gyárfás proved $r = 3, 4$; a separate formal verification covers $r = 5$. Priority for $6 \le r \le 10$ and the structural obstructions is unverified. |
 
 ## Main Lean results
 
 Import `Erdos617` to use the library. [Erdos617.lean](Erdos617.lean) lists all 29 modules and the counterexample obstructions.
 
-*Terminology note:* A color class is **regular** if every vertex has the same number of incident edges of that color; **vertex-disjoint copies of $K_r$** are groups of $r$ vertices that share no vertices and are internally monochromatic; and the **line graph** of a loopless multigraph turns each edge of the multigraph into a vertex, joining two vertices whenever their corresponding edges share an endpoint (with **multiplicity at most 5** meaning at most 5 parallel edges between any pair of vertices).
+**Terminology.** A color class is regular if every vertex has the same number of incident edges of that color; vertex-disjoint copies of $K_r$ are groups of $r$ vertices that share no vertices and are internally monochromatic; and the line graph of a loopless multigraph turns each edge of the multigraph into a vertex, joining two vertices whenever their corresponding edges share an endpoint (with multiplicity at most 5 meaning at most 5 parallel edges between any pair of vertices).
 
 | Lean declaration (namespace `Erdos617`) | Result |
 | --- | --- |

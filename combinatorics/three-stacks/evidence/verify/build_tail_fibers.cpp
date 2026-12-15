@@ -112,7 +112,7 @@ int main(int argc, char **argv) {
     packed.select(order);
     auto &row = directory[order];
     unsigned suffix_position = m - 1;
-    // The final left-to-right maximum is the tail’s largest card. Its digit
+    // The final left-to-right maximum is the tail's largest card. Its digit
     // in the source rank is zero, because no earlier value is larger.
     for (unsigned r = order; suffix_position && r % (suffix_position + 1);
          --suffix_position)

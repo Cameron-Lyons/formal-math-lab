@@ -1,16 +1,16 @@
 # Erdős Problem #602: Property B for countable sets without singleton intersections
 
-Take a family of **any** size (possibly uncountable) consisting of countably infinite sets, such that any two distinct sets share only finitely many points and never share **exactly one** point. Can we always 2-color the underlying points so that every set in the family contains both colors (that is, does the family have **Property B**, named after Felix Bernstein)?
+Take a family of any size (possibly uncountable) consisting of countably infinite sets, such that any two distinct sets share only finitely many points and never share one point. Can we always 2-color the underlying points so that every set in the family contains both colors (that is, does the family have Property B, named after Felix Bernstein)?
 
-In a 1987 paper of Erdős, Komjáth asked whether the answer is always yes. This project gives a machine-checked Lean 4 proof answering **yes in full**, working in ZFC with no extra set-theoretic assumptions such as the Continuum Hypothesis.
+In a 1987 paper of Erdős, Komjáth asked whether the answer is always yes. This project gives a machine-checked Lean 4 proof answering yes in full, working in ZFC with no extra set-theoretic assumptions such as the Continuum Hypothesis.
 
 | Field | Summary |
 | --- | --- |
 | Problem | Erdős Problem #602 (`erdosproblems.com/602`), Property B for almost disjoint countable sets with $\lvert A_i \cap A_j \rvert \ne 1$, `FormalConjectures/ErdosProblems/602.lean` |
 | Status | Headline statement proved for arbitrary index and ground types in independent universes. |
 | Main theorems | `main : type_of% @Erdos602.erdos_602`; general form `E602.exists_colouring` in [Erdos602.lean](Erdos602.lean) |
-| Verification | `lake exe cache get && lake build && LEAN_NUM_THREADS=1 lake env leanchecker Erdos602` (Lean 4.33.1 + Formal Conjectures) |
-| Prior art | Checked 25 November 2026: two limited searches found no earlier proof of the unrestricted statement. |
+| Verification | `lake exe cache get && lake build && LEAN_NUM_THREADS=1 lake env leanchecker Erdos602` (Lean 4.33.1 and Formal Conjectures) |
+| Prior art | Checked 25 November 2026. Two limited searches found no earlier proof of the unrestricted statement. |
 
 ## What Lean proves
 
@@ -21,13 +21,13 @@ In a 1987 paper of Erdős, Komjáth asked whether the answer is always yes. This
 
 ## How the proof works
 
-We build the 2-coloring in countable stages and extend to the entire family by **Zorn's lemma**. Call a set **split** once it contains points of both colors, and call a colored point **settled** once every set through it is split.
+We build the 2-coloring in countable stages and extend to the entire family by Zorn's lemma. Call a set split once it contains points of both colors, and call a colored point settled once every set through it is split.
 
-To settle a point $y$ of color $c$, we choose a **minimal hitting set** $J$ of uncolored points meeting every unsplit set through $y$ (meaning every $w \in J$ is the sole point of $J$ in some "private" unsplit set $A_{q(w)}$ through $y$) and paint $J$ with the opposite color $c'$. Two mechanisms—**guards** and **0/1 labels**—prevent this process from ever getting stuck or blowing up into an infinite cascade:
+To settle a point $y$ of color $c$, choose a minimal hitting set $J$ of uncolored points meeting every unsplit set through $y$ (meaning every $w \in J$ is the sole point of $J$ in some private unsplit set $A_{q(w)}$ through $y$) and paint $J$ with the opposite color $c'$. Two mechanisms, guards and 0/1 labels, keep this process finite and extendable:
 
-* **Guards keep $J$ countable and intersections finite.** Every colored point $z$ carries a *guard*: finitely many split sets whose union contains an uncolored point of every unsplit set through $z$. Drawing $J$ from the sets in $y$'s guard ensures that $J$ is countable and meets each unsplit set through $y$ in a nonempty *finite* set, so a minimal hitting set $J$ always exists.
-* **No singleton intersections $\implies$ instant 1-set guards for new points.** After painting $J$ with color $c'$, each $w \in J$ becomes the unique point of color $c'$ in its private newly split set $A_{q(w)}$. Because no two sets meet in a single point, every unsplit set through $w$ shares a second point with $A_{q(w)}$, which can have neither color $c'$ nor color $c$—so it must be uncolored! Thus $\{q(w)\}$ alone guards $w$.
-* **0/1 labels keep guard repairs finite.** Each split set carries a label $0$ or $1$: points of color $c$ are guarded only by sets of label $c$, and every set newly split by painting $J$ receives label $c'$. Existing points of color $c$ need no guard repair at all. Meanwhile, because $J$ lives inside finitely many label-$c$ sets and every guard of a color-$c'$ point consists of label-$c'$ sets (hence distinct sets!), finite pairwise intersections guarantee that each old guard loses only *finitely many* points to $J$. Adding the 1-set guards of those finitely many points repairs the guard cleanly!
+* **Guards keep $J$ countable and intersections finite.** Every colored point $z$ carries a guard: finitely many split sets whose union contains an uncolored point of every unsplit set through $z$. Drawing $J$ from the sets in $y$'s guard guarantees that $J$ is countable and meets each unsplit set through $y$ in a nonempty finite set, so a minimal hitting set $J$ always exists.
+* **No singleton intersections give 1-set guards for new points.** After painting $J$ with color $c'$, each $w \in J$ becomes the unique point of color $c'$ in its private newly split set $A_{q(w)}$. Because no two sets meet in a single point, every unsplit set through $w$ shares a second point with $A_{q(w)}$, which can have neither color $c'$ nor color $c$, so it must be uncolored. Thus $\{q(w)\}$ alone guards $w$.
+* **0/1 labels keep guard repairs finite.** Each split set carries a label $0$ or $1$: points of color $c$ are guarded only by sets of label $c$, and every set newly split by painting $J$ receives label $c'$. Existing points of color $c$ need no guard repair. Because $J$ lies inside finitely many label-$c$ sets and every guard of a color-$c'$ point consists of label-$c'$ sets (hence distinct sets), finite pairwise intersections guarantee that each old guard loses only finitely many points to $J$. Adding the 1-set guards of those finitely many points repairs the guard.
 
 Repeating this settling step $\omega$ times closes off a countable piece (settling every newly colored point), and Zorn's lemma on closed partial colorings splits every set in the family.
 

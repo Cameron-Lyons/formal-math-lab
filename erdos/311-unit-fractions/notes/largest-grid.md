@@ -1,8 +1,8 @@
 # The largest complete grid near 1
 
-Instead of hunting for a single lucky unit-fraction sum close to $1$, ask a more uniform question: *for which denominators $D$ can we represent **every** grid point $s/D$ in the interval $[1/2, 3/2]$ using distinct reciprocals from $1, 1/2, \ldots, 1/N$?*
+Instead of looking for a single unit-fraction sum close to $1$, consider the uniform question: for which denominators $D$ can every grid point $s/D$ in the interval $[1/2, 3/2]$ be represented using distinct reciprocals from $1, 1/2, \ldots, 1/N$?
 
-Call such an integer $D \ge 1$ **admissible**. Remarkably, the admissible denominators are not a messy collection of unrelated integers—for all sufficiently large $N$, there is a single **divisor-maximal denominator** $D_*$ such that $D$ is admissible if and only if $D \mid D_*$. Even better, we can pin down the size of $\log D_*$ to within a tiny power of $\log\log\log N$.
+Call such an integer $D \ge 1$ **admissible**. For all sufficiently large $N$, there is a single **divisor-maximal denominator** $D_*$ such that $D$ is admissible if and only if $D \mid D_*$, and $\log D_*$ is determined to within a small power of $\log\log\log N$.
 
 ## Main result
 
@@ -18,17 +18,17 @@ Let $L_j$ denote the $j$th iterated natural logarithm evaluated at $N$ (so $L_1 
    $$
    \frac{N}{L_1 L_2 L_3^2} \ll \log D_* \ll \frac{N L_3}{L_1 L_2}.
    $$
-   In particular, $\log D_* = N / \bigl(L_1 L_2^{1+o(1)}\bigr)$, leaving a gap of order at most $L_3^3$ between the lower and upper bounds. (Using the [variable-depth grid construction](iterated-grid.md) narrows the lower bound further to $N/B(N)$.)
+   In particular, $\log D_* = N / \bigl(L_1 L_2^{1+o(1)}\bigr)$, leaving a gap of order at most $L_3^3$ between the lower and upper bounds. (Using the [variable-depth grid construction](iterated-grid.md) narrows the lower bound to $N/B(N)$.)
 
 ---
 
 ## Exact maximality
 
-**The big idea.** Writing a grid point $s/D$ relative to $1$ as $1 + h/L$ gives $h = (s - D)(L/D)$. For a prime $p \le N$:
-* If $p \mid L/D$, then $h \equiv 0 \pmod p$ automatically—which is always allowed since $0 \in C_p$.
+Writing a grid point $s/D$ relative to $1$ as $1 + h/L$ gives $h = (s - D)(L/D)$. For a prime $p \le N$:
+* If $p \mid L/D$, then $h \equiv 0 \pmod p$ automatically, which is always allowed since $0 \in C_p$.
 * If $p \nmid L/D$, then as $s$ sweeps across $[D/2, 3D/2]$, $h \bmod p$ sweeps through *all* residues modulo $p$, which succeeds if and only if $C_p = \mathbb{F}_p$.
 
-Let us check both directions carefully.
+Both directions follow:
 
 * **Sufficiency ($D \mid D_* \implies D$ is admissible).** First take $D = D_*$. For any integer $s$ with $s/D_* \in [1/2, 3/2]$, write $s/D_* = 1 + h/L$, where $h = (s - D_*)(L/D_*)$ satisfies $|h| \le L/2$. By definition of $D_*$, every prime $p$ with $C_p \ne \mathbb{F}_p$ divides $L/D_*$, hence divides $h$; since $0 \in C_p$ always, those tests pass. At all other primes $C_p = \mathbb{F}_p$, so every residue passes automatically. By the [prime residue criterion](prime-residues.md), $s/D_* \in E_N$. For any divisor $D \mid D_*$, the grid of $D$ is a subset of the grid of $D_*$, so $D$ is admissible as well.
 
@@ -44,15 +44,15 @@ The [four-stage construction](../README.md#four-applications) produces a denomin
 
 ### Upper bound
 
-**Proof strategy.** To bound $D_*$ from above, we need to show that every sufficiently large prime $p \le N$ fails to cover all of $\mathbb{F}_p$ (so $C_p \ne \mathbb{F}_p$, meaning $p$ drops out of $D_*$). For $p > \sqrt{N}$, $C_p$ is simply the modulo-$p$ reduction of $E_{k_p}$ (scaled by $L/p$), where $k_p = \lfloor N/p \rfloor$. Thus $|C_p| \le |E_{k_p}|$. A naive subset count gives $|E_k| \le 2^k$, which only kills primes above $c N / \log N$ (as in [the basic obstruction](../README.md#why-a-grid-cannot-give-the-conjectured-rate)). By counting *distinct* sums in $E_k$ more carefully, we save an extra $\log k / \log\log k$ factor and kill every prime above $C N L_3 / (L_1 L_2)$.
+**Proof strategy.** To bound $D_*$ from above, we show that every sufficiently large prime $p \le N$ fails to cover all of $\mathbb{F}_p$ (so $C_p \ne \mathbb{F}_p$, meaning $p$ drops out of $D_*$). For $p > \sqrt{N}$, $C_p$ is the modulo-$p$ reduction of $E_{k_p}$ (scaled by $L/p$), where $k_p = \lfloor N/p \rfloor$. Thus $|C_p| \le |E_{k_p}|$. A subset count gives $|E_k| \le 2^k$, which only eliminates primes above $c N / \log N$ (as in [the basic obstruction](../README.md#why-a-grid-cannot-give-the-conjectured-rate)). Counting *distinct* sums in $E_k$ saves an extra $\log k / \log\log k$ factor and eliminates every prime above $C N L_3 / (L_1 L_2)$.
 
-**Step 1: Elementary bound on the number of distinct sums $|E_k|$.** Let $E_k$ be the set of distinct reciprocal subset sums using denominators at most $k$. We prove that for large $k$,
+**Step 1 (elementary bound on the number of distinct sums $|E_k|$).** Let $E_k$ be the set of distinct reciprocal subset sums using denominators at most $k$. We prove that for large $k$,
 $$
 \log |E_k| \ll \frac{k \log\log k}{\log k}.
 $$
-Set $y = k / \log k$ and $Q = \operatorname{lcm}(1, \ldots, \lfloor y \rfloor)$, and split the denominators $\{1, \ldots, k\}$ into two camps:
-* *Smooth denominators ($n \mid Q$):* Any subset sum of smooth denominators is a multiple of $1/Q$ lying in $[0, 1 + \log k]$, so they produce at most $1 + Q(1 + \log k)$ distinct values. By the prime number theorem, $\log Q \sim y = k/\log k$, so the logarithm of this count is $O(k / \log k)$.
-* *Rough denominators ($n \nmid Q$):* Every remaining integer $n \le k$ is divisible by some prime power $q \in (y, k]$. The number of such integers $n$ is at most
+Set $y = k / \log k$ and $Q = \operatorname{lcm}(1, \ldots, \lfloor y \rfloor)$, and split the denominators $\{1, \ldots, k\}$ into two sets:
+* *Smooth denominators ($n \mid Q$).* Any subset sum of smooth denominators is a multiple of $1/Q$ lying in $[0, 1 + \log k]$, so they produce at most $1 + Q(1 + \log k)$ distinct values. By the prime number theorem, $\log Q \sim y = k/\log k$, so the logarithm of this count is $O(k / \log k)$.
+* *Rough denominators ($n \nmid Q$).* Every remaining integer $n \le k$ is divisible by some prime power $q \in (y, k]$. The number of such integers $n$ is at most
   $$
   k \sum_{y < p \le k} \frac{1}{p} + k \sum_{\substack{y < p^a \le k \\ a \ge 2}} \frac{1}{p^a}.
   $$
@@ -60,7 +60,7 @@ Set $y = k / \log k$ and $Q = \operatorname{lcm}(1, \ldots, \lfloor y \rfloor)$,
 
 Each rough denominator can be either included or excluded ($2$ choices), so multiplying the smooth value count by $2^{O(k \log\log k / \log k)}$ gives $\log |E_k| \ll k \log\log k / \log k$.
 
-**Step 2: Eliminating all primes above $T$.** Put
+**Step 2 (eliminating all primes above $T$).** Put
 $$
 T = \frac{C N L_3}{L_1 L_2},
 $$
@@ -72,14 +72,14 @@ Since $C_p$ is obtained by reducing $E_{k_p}$ modulo $p$ and multiplying by the 
 $$
 \log |C_p| \le \log |E_K| \ll K \frac{\log\log K}{\log K} \le \frac{O(1)}{C} \log N.
 $$
-Here we used $\log K \sim L_2$ and $\log\log K \sim L_3$ for fixed $C$. Since $\log p > \log T \sim \log N$, choosing $C$ large enough guarantees $\log |C_p| < \log p$, i.e., $|C_p| < p$, for every prime $p > T$.
+Here we used $\log K \sim L_2$ and $\log\log K \sim L_3$ for fixed $C$. Since $\log p > \log T \sim \log N$, choosing $C$ large enough guarantees $\log |C_p| < \log p$, meaning $|C_p| < p$, for every prime $p > T$.
 
-**Step 3: Bounding $\log D_*$.** Every prime $p > T$ has $C_p \ne \mathbb{F}_p$ and appears in $L$ to exponent $1$, so it cancels completely out of $D_*$. The only prime powers that can survive in $D_*$ are:
-* primes $p \le T$ to the first power, contributing at most $\sum_{p \le T} \log p = O(T)$ by Chebyshev's bound / the prime number theorem; and
+**Step 3 (bounding $\log D_*$).** Every prime $p > T$ has $C_p \ne \mathbb{F}_p$ and appears in $L$ to exponent $1$, so it cancels out of $D_*$. The only prime powers that can survive in $D_*$ are:
+* primes $p \le T$ to the first power, contributing at most $\sum_{p \le T} \log p = O(T)$ by Chebyshev's bound and the prime number theorem; and
 * higher powers of primes $p \le \sqrt{N}$, contributing at most $O(\sqrt{N} \log N)$ in total since each prime power in $L$ is at most $N$.
 
 Combining these bounds gives $\log D_* \ll T = C N L_3 / (L_1 L_2)$, completing the proof. $\square$
 
 ---
 
-In particular, the best complete grid near $1$ guarantees an error $1/D_*$ at $1$, with $\log D_* = N / (L_1 L_2^{1+o(1)})$. An isolated sum from a non-grid residue class can still land far closer to $1$; estimating how much closer is the remaining challenge in Erdős Problem #311.
+In particular, the best complete grid near $1$ guarantees an error $1/D_*$ at $1$, with $\log D_* = N / (L_1 L_2^{1+o(1)})$. An isolated sum from a non-grid residue class can still land closer to $1$; estimating how much closer is the remaining problem in Erdős Problem #311.

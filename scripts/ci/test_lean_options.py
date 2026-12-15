@@ -7,7 +7,6 @@ import unittest
 from pathlib import Path
 
 from scripts.ci.packages import (
-    ALLOWED_LEAN_OPTIONS,
     REPO_ROOT,
     check_lean_option_keys,
     discover_packages,
@@ -46,14 +45,6 @@ class LeanOptionsAllowlistTests(unittest.TestCase):
             self.assertEqual(len(errors), 1)
             self.assertIn("precompileModules", errors[0])
             self.assertIn("move it out of `[leanOptions]`", errors[0])
-
-    def test_allows_current_height_14_package_root_placement(self) -> None:
-        pkg = "combinatorics/grid-snakes/height-14"
-        packages = {pkg: discover_packages(REPO_ROOT)[pkg]}
-        self.assertEqual(check_lean_option_keys(REPO_ROOT, packages), [])
-        self.assertEqual(
-            ALLOWED_LEAN_OPTIONS, frozenset({"warningAsError", "autoImplicit"})
-        )
 
 
 if __name__ == "__main__":

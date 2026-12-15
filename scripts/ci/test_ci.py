@@ -12,6 +12,9 @@ from scripts.ci.check_c_cpp import (
     classify_sources,
 )
 from scripts.ci.check_repo import (
+    CORE_ONLY_PACKAGES,
+    check_actionlint_config,
+    check_core_only_packages,
     check_lean_reachability,
     check_markdown_links,
     check_native_decide_disclosure,
@@ -168,6 +171,97 @@ class StaticLinkChecksumAndReachabilityTests(unittest.TestCase):
             )
             self.assertEqual(len(errors), 1)
             self.assertIn("demo/Orphan.lean", errors[0])
+
+    def test_core_only_package_rejects_external_dependency_of_local_dep(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, extra in (
+                ("checker", '\n[[require]]\nname = "enc"\npath = "../enc"\n'),
+                ("enc", ""),
+            ):
+                pkg = root / name
+                pkg.mkdir()
+                (pkg / "lean-toolchain").write_text(
+                    "leanprover/lean4:v4.36.0\n", encoding="utf-8"
+                )
+                (pkg / "lakefile.toml").write_text(
+                    f'name = "{name}"\n\n[leanOptions]\nwarningAsError = true\n{extra}',
+                    encoding="utf-8",
+                )
+                (pkg / "lake-manifest.json").write_text(
+                    '{"packages": []}', encoding="utf-8"
+                )
+            packages = discover_packages(root, tracked_only=False)
+            self.assertEqual(check_core_only_packages(root, packages, ["checker"]), [])
+
+            with (root / "enc" / "lakefile.toml").open("a", encoding="utf-8") as f:
+                f.write(
+                    '\n[[require]]\nname = "mathlib"\n'
+                    'git = "https://github.com/leanprover-community/mathlib4"\n'
+                )
+            (root / "enc" / "lake-manifest.json").write_text(
+                '{"packages": [{"type": "git", "name": "mathlib", "rev": "'
+                + "0" * 40
+                + '"}]}',
+                encoding="utf-8",
+            )
+            errors = check_core_only_packages(root, packages, ["checker"])
+            self.assertEqual(len(errors), 2)
+            self.assertTrue(errors[0].startswith("enc/lakefile.toml:"))
+            self.assertTrue(errors[1].startswith("enc/lake-manifest.json:"))
+            for err in errors:
+                self.assertIn("`mathlib`", err)
+                self.assertIn("`checker`", err)
+
+            self.assertIn(
+                "stale CORE_ONLY_PACKAGES entry `gone`",
+                check_core_only_packages(root, packages, ["gone"])[0],
+            )
+
+    def test_core_only_packages_include_lrat_checker(self) -> None:
+        self.assertIn(
+            "combinatorics/queen-domination-48/sat-checker", CORE_ONLY_PACKAGES
+        )
+
+    def test_actionlint_override_must_match_pinned_version(self) -> None:
+        pin = "docker://rhysd/actionlint@sha256:" + "a" * 64
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            workflows = root / ".github" / "workflows"
+            workflows.mkdir(parents=True)
+            config = root / ".github" / "actionlint.yaml"
+            config.write_text(
+                "# actionlint 1.7.12 does not yet list this label.\n"
+                "self-hosted-runner:\n  labels:\n    - ubuntu-26.04\n",
+                encoding="utf-8",
+            )
+            ci = workflows / "ci.yml"
+            ci.write_text(
+                "jobs:\n  lint:\n    runs-on: ubuntu-26.04\n"
+                f"    steps:\n      - uses: {pin} # 1.7.12\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(check_actionlint_config(root), [])
+
+            ci.write_text(
+                ci.read_text(encoding="utf-8").replace("1.7.12", "1.7.13"),
+                encoding="utf-8",
+            )
+            errors = check_actionlint_config(root)
+            self.assertEqual(len(errors), 1)
+            self.assertIn("actionlint 1.7.12", errors[0])
+            self.assertIn("pins actionlint 1.7.13", errors[0])
+
+            ci.write_text(
+                f"jobs:\n  lint:\n    runs-on: ubuntu-24.04\n"
+                f"    steps:\n      - uses: {pin} # 1.7.12\n",
+                encoding="utf-8",
+            )
+            errors = check_actionlint_config(root)
+            self.assertEqual(len(errors), 1)
+            self.assertIn("runner label `ubuntu-26.04` is not used", errors[0])
 
 
 class PackageDiscoveryTests(unittest.TestCase):

@@ -2,12 +2,15 @@
 
 from functools import cache
 
+from verify_near import MAX_OMISSIONS
+
 N = 16
 LIMIT = 1 << N
 FULL_DOMAIN = (1 << LIMIT) - 1
 TARGET = 125
 DUPLICATES = 12
-OMISSIONS = 14  # proved independently by verify_near.py
+# verify_near.py excludes every point omitted at most MAX_OMISSIONS times.
+OMISSIONS = MAX_OMISSIONS + 1
 
 
 def progressions():

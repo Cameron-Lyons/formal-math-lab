@@ -2,6 +2,7 @@
 // Verify rank.weights as in rank-mark.md and the small-set bound as in five-or-more.md.
 // Verify the size limit for targets >= 130 with large_members 12 130.
 // Build with c++ -O3 -std=c++20 profile_bound.cpp -o profile_bound.
+#include "five_or_more_bound.hpp"
 #include <algorithm>
 #include <array>
 #include <bit>
@@ -309,7 +310,8 @@ class ProfileGraph {
                     for (int b = 0; b < words; ++b) restricted[b] = possible[b] & group[b];
                     return color_fits(restricted, minimum - contains(group, i) - contains(group, j));
                 };
-                if (!enough(marked, goal - PairDimension) || !enough(smalls, goal - 93) ||
+                if (!enough(marked, goal - PairDimension) ||
+                    !enough(smalls, goal - erdos272_private::at_least_five_bound) ||
                     !color_fits(possible, goal - 2)) {
                     delete_edge(i, j); ++removed;
                 }

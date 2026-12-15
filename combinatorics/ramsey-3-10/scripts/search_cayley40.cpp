@@ -23,7 +23,7 @@ struct Graph40 {
 
     // Find an independent set of size >= k, returning its bitmask (or 0 if none exists)
     uint64_t find_indep_ge(uint64_t P, int k) const {
-        if (k <= 0) return 0; // handled by caller
+        if (k <= 0) return 0; // reached from the branch below once forced picks leave k == 1
         int sz = __builtin_popcountll(P);
         if (sz < k) return 0;
         if (k == 1) return (1ULL << __builtin_ctzll(P));
